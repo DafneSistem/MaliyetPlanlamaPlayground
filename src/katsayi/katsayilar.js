@@ -1,7 +1,7 @@
 /* Katsayı setleri ve çalışma kopyası (React kancası).
  *
  *  - SET: bir JSON dosyası = { format, ad, varyasyon, yer, donem, yonetmelik, yazar, tarih, aciklama, katsayilar }
- *  - DOSYA SETLERİ: katsayilar/*.json — derlemede pakete gömülür (salt okunur).
+ *  - DOSYA SETLERİ: src/katsayi/setler/*.json — derlemede pakete gömülür (salt okunur).
  *  - YEREL SETLER: panelden "Yeni varyasyon" / "JSON yükle" ile eklenir, tarayıcıda (localStorage) saklanır.
  *  - ÇALIŞMA KOPYASI: seçili setin düzenlenebilir kopyası; hesap bunu kullanır. Kaydedilmedikçe set değişmez,
  *    ama sayfa yenilense de localStorage'da korunur.
@@ -11,7 +11,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 export const FORMAT = 'maliyet-katsayi-seti/2', FORMAT_ON = 'maliyet-katsayi-seti/', KEY = 'maliyet.katsayi.v1';
 export const META = ['ad', 'varyasyon', 'yer', 'donem', 'yonetmelik', 'yazar', 'tarih', 'aciklama'];
 
-const dosyalar = import.meta.glob('../katsayilar/*.json', { eager: true, import: 'default' });
+const dosyalar = import.meta.glob('./setler/*.json', { eager: true, import: 'default' });
 const DOSYA_SETLERI = Object.keys(dosyalar).sort().map(yol => {
   const dosya = yol.split('/').pop();
   return { ...dosyalar[yol], dosya, id: 'dosya:' + dosya, kaynak: 'dosya' };
@@ -102,7 +102,7 @@ export function useKatsayilar() {
     const blob = new Blob([JSON.stringify(paket, null, 2) + '\n'], { type: 'application/json;charset=utf-8' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = slug(paket.ad + ' ' + paket.varyasyon) + '.json'; document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-    bildir('İndirildi: ' + a.download + ' — kalıcı yapmak için katsayilar/ klasörüne koyup yeniden derleyin.');
+    bildir('İndirildi: ' + a.download + ' — kalıcı yapmak için src/katsayi/setler/ klasörüne koyup yeniden derleyin.');
   }, [set, degisenler, D.calisma, paketle, bildir]);
   const yukle = useCallback(async dosyalarListesi => {
     const yeni = {}; let son = null, n = 0;

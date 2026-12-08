@@ -1,8 +1,8 @@
 /* AI ile bina bilgisi doldurma (Google Gemini). Şema ve sistem istemi SUNUCUDA durur (istemciden alınmaz): fonksiyon genel amaçlı bir LLM'e dönüşemez.
- * AI yalnız src/alanlar.js'teki girdi alanlarını seçebilir; katsayılara/modele dokunan hiçbir yol yoktur.
+ * AI yalnız src/hesap/alanlar.js'teki girdi alanlarını seçebilir; katsayılara/modele dokunan hiçbir yol yoktur.
  * Model zinciri: sırayla denenir (lite öncelikli); bir model yanıt vermezse (kota, hata, zaman aşımı, boş/bozuk çıktı)
  * kullanıcıya hissettirmeden sıradakine geçilir. */
-import { aiDogrula, aiSemasi } from '../../src/alanlar.js';
+import { aiDogrula, aiSemasi } from '../../src/hesap/alanlar.js';
 
 export const MAX_PROMPT = 500;
 

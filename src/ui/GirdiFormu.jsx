@@ -1,4 +1,4 @@
-import { PILL, SAYI, SEC, SEGAD } from './alanlar.js';
+import { PILL, SAYI, SEC, SEGAD } from '../hesap/alanlar.js';
 import { fmt } from './Kartlar.jsx';
 
 /* f: form durumu (metin), ayarla(yama): kuralları uygulayıp günceller, paket(seg): segment paketini yükler */

@@ -1,11 +1,11 @@
 /* Hızlı doğrulama: node test/test.js
  * Varsayılan girdide eski örnek sayfadaki değerleri üretiyor mu? Etiketler tam mı? */
 import fs from 'node:fs';
-import { calc } from '../src/model.js';
-import { KATSAYI_ETIKET } from '../src/katsayi-etiketleri.js';
-import { varsayilanForm, girdiyeCevir } from '../src/alanlar.js';
+import { calc } from '../src/hesap/model.js';
+import { KATSAYI_ETIKET } from '../src/katsayi/katsayi-etiketleri.js';
+import { varsayilanForm, girdiyeCevir } from '../src/hesap/alanlar.js';
 
-const set = JSON.parse(fs.readFileSync(new URL('../katsayilar/varsayilan.json', import.meta.url), 'utf8'));
+const set = JSON.parse(fs.readFileSync(new URL('../src/katsayi/setler/varsayilan.json', import.meta.url), 'utf8'));
 const g = { alan: 1500, kat: 5, bina: 1, katy: 2.9, arsa: 0, peyzaj: 70, bolge: 1, niz: 'b1', otp: 'var', nondaire: 0, hiz: 'normal',
   beton: 1, demir: 116, cephe: 1, dograma: 1, korkuluk: 1, panjur: 0, parke: 1, islak: 1, cati: 1, asansor: 1, kapidolap: 0, tezgah: 0,
   asmatavan: 0, klima: 0, iksa: 450, ankastre: 0, akilli: 0, ges: 0, gg: 11, kdv: 20, fbeton: 0, fdemir: 0, fhafriyat: 0 };

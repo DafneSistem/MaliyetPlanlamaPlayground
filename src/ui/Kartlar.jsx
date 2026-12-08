@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSayi } from './hareket.js';
-import { PRESET } from './alanlar.js';
+import { PRESET } from '../hesap/alanlar.js';
 
 export const fmt = n => Math.round(n).toLocaleString('tr-TR');
 const bicimTL = v => fmt(v) + ' ₺', bicimSayi = fmt;

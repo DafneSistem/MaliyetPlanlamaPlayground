@@ -6,9 +6,9 @@ import { gunlukle } from '../netlify/lib/gas.js';
 import { hazirla } from '../netlify/functions/ai-doldur.js';
 import robotSor from '../netlify/functions/robot-sor.js';
 import robotDogrula from '../netlify/functions/robot-dogrula.js';
-import { aiDogrula, kurallar, varsayilanForm, girdiyeCevir } from '../src/alanlar.js';
-import { aiUygula } from '../src/ai.js';
-import { calc } from '../src/model.js';
+import { aiDogrula, kurallar, varsayilanForm, girdiyeCevir } from '../src/hesap/alanlar.js';
+import { aiUygula } from '../src/ai/ai.js';
+import { calc } from '../src/hesap/model.js';
 import fs from 'node:fs';
 
 process.env.ROBOT_SIRRI = 'test-sirri-test-sirri-test-sirri-123'; process.env.GEMINI_API_KEY = 'sahte';
@@ -141,10 +141,10 @@ dogru('gas: URL yoksa sessizce atlar', (await gunlukle({ a: 1 }, { url: '', toke
 dogru('gas: ağ hatası yutulur', (await gunlukle({ a: 1 }, { url: 'u', token: 'T', istek: async () => { throw new Error('x'); } })) === false);
 
 /* ---- aiUygula: kurallar + katsayılar değişmez ---- */
-const f0 = varsayilanForm(), kat0 = JSON.stringify(JSON.parse(fs.readFileSync(new URL('../katsayilar/varsayilan.json', import.meta.url), 'utf8')).katsayilar);
+const f0 = varsayilanForm(), kat0 = JSON.stringify(JSON.parse(fs.readFileSync(new URL('../src/katsayi/setler/varsayilan.json', import.meta.url), 'utf8')).katsayilar);
 const u = aiUygula(kurallar(f0), { alan: '1000', bina: '5', nondaire: '200', otp: 'yok', seg: 'Aplus', cephe: '2' }, 'pro');
 dogru('aiUygula: paket + ayrıntı + kurallar', u.form.seg === 'Aplus' && u.form.cephe === '2' && u.form.panjur === '350' && u.form.ozel === true && u.form.bina === '2' && u.form.otp === 'var', JSON.stringify(u.form));
-const katSonra = JSON.stringify(JSON.parse(fs.readFileSync(new URL('../katsayilar/varsayilan.json', import.meta.url), 'utf8')).katsayilar);
+const katSonra = JSON.stringify(JSON.parse(fs.readFileSync(new URL('../src/katsayi/setler/varsayilan.json', import.meta.url), 'utf8')).katsayilar);
 dogru('katsayılar dosyası değişmedi', kat0 === katSonra);
 const r1 = calc(girdiyeCevir(u.form, 'pro'), JSON.parse(kat0)); dogru('AI doldurmuş form hesaba girer', r1.toplam > 0 && isFinite(r1.toplam));
 console.log(hata ? 'HATALAR VAR' : 'TAMAM');

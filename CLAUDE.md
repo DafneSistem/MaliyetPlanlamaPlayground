@@ -15,7 +15,7 @@ Bu proje onun yerine geçen yeniden yapımdır. **Netlify'da yayınlanır** (sı
 
 ## 2. Durum (2026-12-08)
 
-- ✅ Hesap çekirdeği çalışıyor (`src/model.js`), varsayılan girdide eski örneği veriyor (`npm test`).
+- ✅ Hesap çekirdeği çalışıyor (`src/hesap/model.js`), varsayılan girdide eski örneği veriyor (`npm test`).
 - ✅ React'a taşındı (Vite + JS); görünüm/sonuçlar eski sürümle birebir doğrulandı.
 - ✅ AI destekli bina bilgisi doldurma + robot (şekil çizme) kontrolü + GAS günlüğü kodu yazıldı ve sahte istemciyle uçtan uca test edildi. **Canlı Gemini/GAS/Netlify çağrısı henüz yapılmadı** (kurulum §9).
 - ✅ Katsayı paneli (sağ kenar), set/varyasyon yönetimi, JSON içe/dışa aktarma çalışıyor.
@@ -30,18 +30,15 @@ index.html                    Vite giriş sayfası
 vite.config.js, package.json  Vite + React (JS); `npm test` = test/test.js + test/ai-test.js
 netlify.toml                  build, functions dizini, dev ayarı
 public/                       logo kare.png / logo kare.ico (header logosu: CSS yan boşluğu kırpar / favicon), fonts/ (Geist, yerel)
-src/model.js                  HESAP ÇEKİRDEĞİ — saf fonksiyon calc(girdi, katsayilar). Arayüzden bağımsız; tarayıcı ve testler aynı dosyayı kullanır.
-src/alanlar.js                bina bilgisi girdilerinin TEK tanımı (form, hesap girdisi, AI şeması/doğrulama, segment paketi, arayüz kuralları)
-src/App.jsx                   durum + sekmeler (Hızlı Tahmin/Detaylı Analiz) + AI sonucunu animasyonla forma yazma
-src/GirdiFormu.jsx            bina bilgileri formu (alanlar.js'ten)
-src/Kartlar.jsx               4 ana kart, kontrol kartı, aylık tablo, çıktı JSON
-src/Grafikler.jsx + grafikler.js   4 SVG grafik (saf çizim fonksiyonları: metin üretir) + fare ipucu
-src/KatsayiPaneli.jsx + katsayilar.js   sağ kenar paneli + set/çalışma kopyası kancası (localStorage, JSON içe/dışa aktarma)
-src/katsayi-etiketleri.js     katsayı yolu → [ad, açıklama, durum rozeti, ? rozeti etki metni ≤50 kr]
-src/hareket.js                minimum GSAP: açılış, sekme geçişi, sayı geçişi; AI anı: flash/sirayla/süpürme (hareket azaltılmışsa anında yazar)
-src/ai.js, AiCubugu.jsx, RobotKontrol.jsx   AI çubuğu, şekil-çizme robot kontrolü, aiUygula (saf), uç çağrıları
-src/stil.css                  tema (#025f1d vurgu, nötr yüzeyler, Geist)
-katsayilar/*.json             katsayı setleri (derlemede import.meta.glob ile gömülür)
+src/main.jsx, App.jsx         giriş + durum + sekmeler (Hızlı Tahmin/Detaylı Analiz) + AI sonucunu animasyonla forma yazma
+src/hesap/                    HESAP: model.js (saf calc(girdi, katsayilar); tarayıcı ve testler aynı dosyayı kullanır),
+                              alanlar.js (bina bilgisi girdilerinin TEK tanımı: form, hesap girdisi, AI şeması/doğrulama, segment paketi, arayüz kuralları)
+src/katsayi/                  KATSAYI: katsayilar.js (set/çalışma kopyası kancası, localStorage, JSON içe/dışa aktarma),
+                              katsayi-etiketleri.js (yol → [ad, açıklama, rozet, ? etki metni ≤50 kr]), KatsayiPaneli.jsx (sağ kenar paneli),
+                              setler/*.json (katsayı setleri; import.meta.glob ile gömülür)
+src/ai/                       AI: ai.js (aiUygula saf, uç çağrıları), AiCubugu.jsx, RobotKontrol.jsx (şekil-çizme robot kontrolü)
+src/ui/                       ARAYÜZ: GirdiFormu.jsx, Kartlar.jsx (4 ana kart, kontrol, aylık tablo, çıktı JSON), Grafikler.jsx + grafikler.js
+                              (4 SVG grafik, saf çizim fonksiyonları + fare ipucu), hareket.js (minimum GSAP), stil.css (tema #025f1d, Geist)
 netlify/functions/            robot-sor.js, robot-dogrula.js, ai-doldur.js  (/api/...)
 netlify/lib/                  imza.js (HMAC), sekil.js (şekil eşleyici), ai.js (istem+şema+doğrulama), gas.js, depo.js (Blobs/bellek), ortak.js
 gas/Kod.js, appsscript.json, README.md  Google Apps Script günlük web uygulaması (kurulumu kullanıcı yapar)
@@ -61,17 +58,17 @@ Bir **set** = bir `.json` dosyası:
 - Set adı + **yer / dönem / yönetmelik / varyasyon** alanları, aynı katsayıların yere, zamana ve yönetmeliğe göre farklı setlerini ayırt etmek içindir (serbest metin).
 - `maliyet-katsayi-seti/1` (eski, `.txt`) dosyalar da içe aktarılır; eksik üst bilgi alanları boş kalır.
 - Eksik anahtarlar `varsayilan.json`'dan tamamlanır (yeni katsayı eklenince eski setler bozulmaz).
-- **Dosya setleri**: `katsayilar/*.json`. Derlemede `import.meta.glob` ile pakete gömülür (senkron script'i yok). Salt okunurdur.
+- **Dosya setleri**: `src/katsayi/setler/*.json`. Derlemede `import.meta.glob` ile pakete gömülür (senkron script'i yok). Salt okunurdur.
 - **Yerel setler**: panelden "Yeni varyasyon…" veya "JSON yükle" ile eklenir; tarayıcıda (localStorage) saklanır,
   başka bilgisayara taşınmaz.
-- **Kalıcı paylaşım akışı**: panelde ayarla → "JSON indir" → dosyayı `katsayilar/` klasörüne koy → yeniden derle/yayınla.
+- **Kalıcı paylaşım akışı**: panelde ayarla → "JSON indir" → dosyayı `src/katsayi/setler/` klasörüne koy → yeniden derle/yayınla.
 - Panelde düzenleme anında hesaba yansır. Çalışma kopyası kaydedilmese de sayfa yenilemede korunur.
 - Katsayılar **global tek düz liste**dir; Hızlı Tahmin ve Detaylı Analiz sekmeleri AYNI katsayıları kullanır, sekmeye göre süzme/ayrım yoktur.
 - **Sekmeler** (Hızlı Tahmin / Detaylı Analiz; iç adlar `hak`/`pro`, `body.promode`) yalnızca girdi ve görünüm detayı farkıdır: Detaylı Analiz = tüm girdiler, tüm paneller, yoğun. Hızlı Tahmin = detay girdiler (iksa, beton, cephe, iç imalat, ilaveler, GG/KDV) gizli;
   hesap segment paketinden (`PRESET`, `app.js`) ve varsayılanlardan (GG 11, KDV 20, iksa=`ref.iksa`) beslenir.
 - Her katsayının rozeti: **✓ doğrulanmış**, **◐ kalibre**, **? varsayım** (üstüne gelince neyi etkilediği yazar, ≤50 karakter).
-- Yeni katsayı eklerken: `model.js` içinde kullan → `katsayilar/varsayilan.json`'a ekle →
-  `src/katsayi-etiketleri.js`'e etiket ekle (varsayımsa etki metni ≤50 kr) → `npm test`
+- Yeni katsayı eklerken: `model.js` içinde kullan → `src/katsayi/setler/varsayilan.json`'a ekle →
+  `src/katsayi/katsayi-etiketleri.js`'e etiket ekle (varsayımsa etki metni ≤50 kr) → `npm test`
   (test, etiketlerin varlığını ve etki uzunluğunu denetler).
 
 **Genel fiyat seviyesini** değiştirmek için `ref.imalat` (referans girdideki toplam imalat ₺) ölçeklenir.
@@ -106,16 +103,16 @@ toplam 62.925.017 ₺ · imalat 47.753.675 ₺ · GG 5.252.904 ₺ · KDV 9.918.
    (Eski sitenin canlı sürümü hâlâ çalışıyorsa, farklı girdilerle sorgulayıp sonuç tablosu çıkarmak en hızlı yol.)
 2. `hesapla.php`'yi kurtarma girişimi (hosting yedekleri / sağlayıcı desteği) sürüyorsa bulunursa, **katsayılar oradan alınmalı**
    ve bu modelin varsayımları onunla değiştirilmeli.
-3. Segment preset'leri (`src/alanlar.js` → `PRESET`) arayüzde sabit; katsayı setine taşınabilir.
+3. Segment preset'leri (`src/hesap/alanlar.js` → `PRESET`) arayüzde sabit; katsayı setine taşınabilir.
 4. Ödeme/vade, GG/KDV kuralları küçük ama gerçek iş kuralı: değiştirirken teknik ofisle teyit edin.
 
 ## 7. Geliştirme notları
 
-- `src/model.js` saf fonksiyon olarak kalır; arayüz React bileşenleri. Katsayı seti formatı geriye uyumlu (`/1` ve `/2` okunur).
+- `src/hesap/model.js` saf fonksiyon olarak kalır; arayüz React bileşenleri. Katsayı seti formatı geriye uyumlu (`/1` ve `/2` okunur).
 - Çalıştırma: `npm install` → `.env` oluştur (§9'daki değişkenler) → `npm run dev`. `vite.config.js` içindeki `yerelApi` eklentisi `/api/*` isteklerini `netlify/functions` işleyicilerine yönlendirir; **Netlify CLI gerekmez**. `.env` değişirse dev sunucusunu yeniden başlatın. Derleme: `npm run build` → `dist/`. Yayında aynı fonksiyonları Netlify çalıştırır.
 - Test: `npm test` (Node 18+; ağ ve ücretli çağrı yok).
 - Dosya adı ve metinler Türkçe; kod yorumları da Türkçe.
-- Bina bilgisi girdisi eklerken/değiştirirken **yalnız `src/alanlar.js`** güncellenir: form, hesap girdisi ve AI şeması oradan beslenir.
+- Bina bilgisi girdisi eklerken/değiştirirken **yalnız `src/hesap/alanlar.js`** güncellenir: form, hesap girdisi ve AI şeması oradan beslenir.
 - Grafikler `dangerouslySetInnerHTML` ile basılan SVG metnidir; metin yalnız sayılardan ve `esc`'lenmiş adlardan üretilir. Kullanıcı metnini oraya koymayın.
 
 ## 8. Çalışma günlüğü
@@ -131,6 +128,7 @@ toplam 62.925.017 ₺ · imalat 47.753.675 ₺ · GG 5.252.904 ₺ · KDV 9.918.
 | 2026-12-08 | unslop tasarımı: #025f1d vurgu + nötr yüzeyler (yalnız açık tema), Geist yazı tipi, logo + favicon, sekme adları Hızlı Tahmin/Detaylı Analiz (sade/yoğun görünüm), minimum GSAP (`js/hareket.js`), grafik renkleri tek vurgu. |
 | 2026-12-08 | Örnekteki 4 grafik eklendi (`js/grafikler.js`): nakit akışı, inşaat maliyet kırılımı, aylık işçi sayısı, adam-gün. |
 | 2026-12-08 | **React'a geçiş** (Vite + JS): `js/*` → `src/*`, katsayı setleri `import.meta.glob` ile gömülür (`senkronla.js` kalktı), testler ESM; eski ve yeni sürüm ekran görüntüsü + etkileşim (alan/segment/kural/katsayı paneli/yerel set/yenileme) karşılaştırıldı, sonuçlar birebir. Eski sürüm `_eski/`'de. |
+| 2026-12-08 | **Dizin yeniden düzeni**: `src/` düz yapıdan `hesap/`, `katsayi/` (setler dahil, kökteki `katsayilar/` buraya taşındı), `ai/`, `ui/` klasörlerine ayrıldı; yalnız taşıma + import yolları, davranış değişmedi. |
 | 2026-12-08 | **AI bina bilgisi doldurma**: AI çubuğu (Enter), sunucu tarafı şema+doğrulama (`netlify/functions/ai-doldur.js`, Google Gemini, JSON kipi + şema, model zinciri ve sessiz yedekleme), AI yalnız `alanlar.js` alanlarını seçer (katsayıya dokunamaz), GSAP dolum animasyonu. **Robot kontrolü**: küçük karede istenen şekli çiz (sunucuda eşleşir, tek kullanımlık soru, 20 dk oturum belirteci, oturum/günlük kota). **GAS günlüğü**: `gas/Kod.gs` + token'lı sunucudan sunucuya POST. Testler sahte istemciyle; canlı çağrı yapılmadı. |
 | 2026-12-08 | GAS günlüğü: `gas/Kod.gs` → `gas/Kod.js` (git mv), `gas/appsscript.json` eklendi (web uygulaması, ANYONE_ANONYMOUS); `gas/.clasp.json` ve `gas/deploy.ps1` (elle çalıştırılan dağıtım betiği) .gitignore. |
 | 2026-12-08 | Model zinciri lite öncelikli yapıldı (3.5-flash-lite → 3.1-flash-lite → 2.5-flash-lite → 3.6-flash), model başına süre 6→4 sn; var olmayan `gemini-3-flash` çıkarıldı; GAS günlüğüne `Kurulum.js` (kurulum) ve console günlükleri eklendi. |

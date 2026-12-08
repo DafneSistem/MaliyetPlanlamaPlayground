@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { aiDoldur, belirtecOku, belirtecSil, belirtecYaz } from './ai.js';
-import { suprme } from './hareket.js';
+import { suprme } from '../ui/hareket.js';
 import { RobotKontrol } from './RobotKontrol.jsx';
 
 const ORNEK = 'Örn. Kadıköy\'de 2.400 m² arsa, 7 katlı, otoparklı, orta-üst segment, hızlı bitsin';

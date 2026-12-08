@@ -58,7 +58,7 @@ export function KatsayiPaneli({ K }) {
         <select id="kset" value={set.id} onChange={setDegis}>{liste.map(x => <option key={x.id} value={x.id}>{x.ad}{x.varyasyon ? ' · ' + x.varyasyon : ''}{x.kaynak === 'yerel' ? '  · yerel' : ''}</option>)}</select>
         <div className="kmeta" id="kmeta"><b>{set.ad}</b>{set.varyasyon ? ' · ' + set.varyasyon : ''}<br />
           Yer: {set.yer || '—'} · Dönem: {set.donem || '—'} · Yönetmelik: {set.yonetmelik || '—'}<br />
-          Hazırlayan: {set.yazar || '—'} · Tarih: {set.tarih || '—'} · Kaynak: {set.kaynak === 'dosya' ? 'katsayilar/' + set.dosya : 'yerel (tarayıcı)'}<br />{set.aciklama || ''}
+          Hazırlayan: {set.yazar || '—'} · Tarih: {set.tarih || '—'} · Kaynak: {set.kaynak === 'dosya' ? 'src/katsayi/setler/' + set.dosya : 'yerel (tarayıcı)'}<br />{set.aciklama || ''}
           <br /><span className="mut">Varsayılandan fark: {fark} katsayı{dg ? <> · <b>kaydedilmemiş değişiklik: {dg}</b></> : null}</span></div>
         <div className="karama"><input type="search" id="kara" placeholder="Katsayı ara…" value={ara} onChange={e => setAra(e.target.value)} />
           <label><input type="checkbox" id="kfark" checked={sadeceFark} onChange={e => setSadeceFark(e.target.checked)} /> yalnız değişenler</label></div>

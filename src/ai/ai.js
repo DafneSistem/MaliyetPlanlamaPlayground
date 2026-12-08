@@ -1,6 +1,6 @@
 /* Yapay zekâ çıktısını forma uygulama (saf) + sunucu uçları için istemci yardımcıları.
  * AI yalnız form alanlarını (alanlar.js) değiştirebilir; katsayılara dokunan bir yol yoktur. */
-import { aiDogrula, kurallar, PRESET, paketUygula } from './alanlar.js';
+import { aiDogrula, kurallar, PRESET, paketUygula } from '../hesap/alanlar.js';
 
 /* f: mevcut form durumu, alanlar: sunucudan gelen (aiDogrula'dan geçmiş) düz nesne.
  * Sıra: önce segment paketi, sonra ayrıntı alanları (kullanıcının açık isteği paketi ezer), en sonda kurallar. */

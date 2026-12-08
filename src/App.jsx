@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { calc } from './model.js';
-import { girdiyeCevir, kurallar, paketUygula, varsayilanForm } from './alanlar.js';
-import { useKatsayilar } from './katsayilar.js';
-import { flash, gecis, giris, kartlariKaldir, sirayla } from './hareket.js';
-import { aiUygula } from './ai.js';
-import { AiCubugu } from './AiCubugu.jsx';
-import { GirdiFormu } from './GirdiFormu.jsx';
-import { AdamGunKarti, IsciKarti, KirilimKarti, NakitKarti } from './Grafikler.jsx';
-import { AylikTablo, CiktiJson, KontrolKarti, Kartlar } from './Kartlar.jsx';
-import { KatsayiPaneli } from './KatsayiPaneli.jsx';
+import { calc } from './hesap/model.js';
+import { girdiyeCevir, kurallar, paketUygula, varsayilanForm } from './hesap/alanlar.js';
+import { useKatsayilar } from './katsayi/katsayilar.js';
+import { flash, gecis, giris, kartlariKaldir, sirayla } from './ui/hareket.js';
+import { aiUygula } from './ai/ai.js';
+import { AiCubugu } from './ai/AiCubugu.jsx';
+import { GirdiFormu } from './ui/GirdiFormu.jsx';
+import { AdamGunKarti, IsciKarti, KirilimKarti, NakitKarti } from './ui/Grafikler.jsx';
+import { AylikTablo, CiktiJson, KontrolKarti, Kartlar } from './ui/Kartlar.jsx';
+import { KatsayiPaneli } from './katsayi/KatsayiPaneli.jsx';
 
 export default function App() {
   const K = useKatsayilar();
