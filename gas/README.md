@@ -5,10 +5,8 @@ bu adrese **sunucudan sunucuya** token'lı POST atar; tarayıcı hiç görmez, C
 Bu klasörü ve Google tarafını **siz** kurarsınız (otomatik oluşturulmaz).
 
 1. Günlüğün yazılacağı boş bir Google E-Tablo oluşturun. Adres çubuğundaki `/d/` ile `/edit` arasındaki kimliği not edin.
-2. script.google.com → Yeni proje → `Kod.gs` içeriğini bu klasördeki [Kod.gs](Kod.gs) ile değiştirin.
-3. Proje Ayarları → Betik Özellikleri → ekleyin:
-   - `TOKEN` = uzun rastgele bir metin (örn. `node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"`)
-   - `SAYFA_ID` = 1. adımdaki E-Tablo kimliği
+2. script.google.com → Yeni proje (bağımsız, bound değil) → kodu bu klasördeki [Kod.js](Kod.js) ile değiştirin. `clasp` ile: bu klasörde `.clasp.json` (git'e girmez) + `clasp push`; `appsscript.json` hazır.
+3. Proje Ayarları → Betik Özellikleri → `SAYFA_ID` = 1. adımdaki E-Tablo kimliği. Sonra düzenleyicide `Kurulum.js` → `kurulum` işlevini bir kez çalıştırın (izinleri onaylayın): `TOKEN`'ı üretir (Yürütme günlüğünde görünür, Netlify'daki `GAS_TOKEN`'a kopyalayın) ve "Günlük" sayfasını + başlık satırını yoksa oluşturur. (`TOKEN`'ı elle de ekleyebilirsiniz; varsa değiştirilmez.) Sayfa/başlık eksikse ilk kayıtta da otomatik oluşur.
 4. Dağıt → Yeni dağıtım → Tür: Web uygulaması → Çalıştıran: **Ben** → Erişim: **Herkes** → Dağıt (izinleri onaylayın).
 5. Çıkan `https://script.google.com/macros/s/.../exec` adresi `.env` içinde `GAS_URL`, 3. adımdaki token `GAS_TOKEN` olur
    (Netlify ortam değişkenlerine de aynıları girilir).

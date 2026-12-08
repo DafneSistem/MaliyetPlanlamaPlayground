@@ -13,16 +13,26 @@ function doPost(e) {
   var cevap = function (o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); };
   try {
     var props = PropertiesService.getScriptProperties(), govde = JSON.parse(e.postData.contents);
-    if (!props.getProperty('TOKEN') || govde.token !== props.getProperty('TOKEN')) return cevap({ ok: false });
+    if (!props.getProperty('TOKEN') || govde.token !== props.getProperty('TOKEN')) { console.warn('Token eksik ya da yanlış, kayıt yazılmadı.'); return cevap({ ok: false }); }
     var lock = LockService.getScriptLock(); lock.waitLock(5000);
     try {
-      var sayfa = SpreadsheetApp.openById(props.getProperty('SAYFA_ID')).getSheetByName('Günlük') || SpreadsheetApp.openById(props.getProperty('SAYFA_ID')).insertSheet('Günlük');
-      if (sayfa.getLastRow() === 0) sayfa.appendRow(BASLIK);
+      var sayfa = sayfaHazirla_(props.getProperty('SAYFA_ID'));
       // Formül enjeksiyonuna karşı metin olarak yaz (= + - @ ile başlayan değerlerin önüne ' koy)
       sayfa.appendRow(BASLIK.map(function (k) { var v = govde[k] == null ? '' : String(govde[k]); return /^[=+\-@]/.test(v) ? "'" + v : v; }));
     } finally { lock.releaseLock(); }
     return cevap({ ok: true });
-  } catch (err) { return cevap({ ok: false }); }
+  } catch (err) { console.error('Günlük yazılamadı:', err && err.message); return cevap({ ok: false }); }
+}
+
+/* "Günlük" sayfası yoksa açar; 1. satır BASLIK değilse başlığı ekler (veri varsa üstüne satır ekler, hiçbir şeyi ezmez). */
+function sayfaHazirla_(sayfaId) {
+  var tablo = SpreadsheetApp.openById(sayfaId), sayfa = tablo.getSheetByName('Günlük') || tablo.insertSheet('Günlük');
+  var ilk = sayfa.getLastRow() === 0 ? [] : sayfa.getRange(1, 1, 1, BASLIK.length).getValues()[0];
+  if (ilk.join('|') !== BASLIK.join('|')) {
+    if (sayfa.getLastRow() > 0) sayfa.insertRowBefore(1);
+    sayfa.getRange(1, 1, 1, BASLIK.length).setValues([BASLIK]);
+  }
+  return sayfa;
 }
 
 // Tarayıcıdan elle açılırsa hiçbir bilgi vermez

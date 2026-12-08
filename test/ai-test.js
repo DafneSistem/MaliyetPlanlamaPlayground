@@ -86,7 +86,7 @@ const sahte = (davranislar) => ({ models: { generateContent: async (p) => {
 } } });
 const hataKodu = st => Object.assign(new Error('h'), { status: st });
 const M = VARSAYILAN_MODELLER;
-dogru('model zinciri güçlüden güçsüze, 7 kullanılabilir model', M.length === 7 && M[0] === 'gemini-4-hydrogen' && M.at(-1) === 'gemini-2.5-flash-lite' && !M.some(m => /neon|carbon|argon|3\.1-pro|gemini-2-flash/.test(m)));
+dogru('model zinciri lite öncelikli, 4 kullanılabilir model', M.length === 4 && M[0] === 'gemini-3.5-flash-lite' && M.at(-1) === 'gemini-3.6-flash' && !M.some(m => /neon|carbon|argon|3\.1-pro|gemini-2-flash/.test(m)));
 dogru('GEMINI_MODELLER ile liste değişir', modelListesi('a, b').join() === 'a,b' && modelListesi('') === M);
 
 const s1 = await doldur({ prompt: 'İzmir 3000 m2 8 katlı lüks', mod: 'pro' }, { istemci: sahte({ [M[0]]: yanitla() }) });

@@ -1,14 +1,14 @@
 /* AI ile bina bilgisi doldurma (Google Gemini). Şema ve sistem istemi SUNUCUDA durur (istemciden alınmaz): fonksiyon genel amaçlı bir LLM'e dönüşemez.
  * AI yalnız src/alanlar.js'teki girdi alanlarını seçebilir; katsayılara/modele dokunan hiçbir yol yoktur.
- * Model zinciri: en güçlüden en güçsüze sırayla denenir; bir model yanıt vermezse (kota, hata, zaman aşımı, boş/bozuk çıktı)
+ * Model zinciri: sırayla denenir (lite öncelikli); bir model yanıt vermezse (kota, hata, zaman aşımı, boş/bozuk çıktı)
  * kullanıcıya hissettirmeden sıradakine geçilir. */
 import { aiDogrula, aiSemasi } from '../../src/alanlar.js';
 
 export const MAX_PROMPT = 500;
 
-/* Erişilebilir (kotası olan) modeller, güçlüden güçsüze. Değiştirmek için GEMINI_MODELLER (virgülle ayrılmış kimlikler).
+/* Erişilebilir (kotası olan) modeller; görev basit (şemalı alan doldurma) olduğu için hızlı/lite modeller önde, güçlü model son yedek. Değiştirmek için GEMINI_MODELLER (virgülle ayrılmış kimlikler).
  * Kimlik yanlışsa o model 404 verir ve zincir sessizce devam eder. */
-export const VARSAYILAN_MODELLER = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite'];
+export const VARSAYILAN_MODELLER = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite', 'gemini-3.6-flash'];
 export const modelListesi = (env = process.env.GEMINI_MODELLER) => (env ? env.split(',').map(s => s.trim()).filter(Boolean) : VARSAYILAN_MODELLER);
 
 const SISTEM = `Sen, kentsel dönüşüm (konut) inşaat maliyet aracının "bina bilgileri" formunu kullanıcı yerine dolduran bir asistansın.
@@ -49,7 +49,7 @@ function ayristir(y, mod) {
 
 /* istemci: Gemini SDK (`new GoogleGenAI()`) ya da test sahtesi ({ models: { generateContent } }).
  * Dönüş: { alanlar, notlar, jeton, model, denemeler } ya da { hata, durum, denemeler }. denemeler günlük içindir, kullanıcıya gitmez. */
-export async function doldur({ prompt, mod }, { istemci, modeller = modelListesi(), modelSure = 6000, toplamSure = 9000, simdi = Date.now }) {
+export async function doldur({ prompt, mod }, { istemci, modeller = modelListesi(), modelSure = 4000, toplamSure = 9000, simdi = Date.now }) {
   const denemeler = [], t0 = simdi(), sistem = `${SISTEM}\n\nAlan listesi ("alan" adı: açıklama):\n${katalog(mod)}`, s = sema(mod);
   const icerik = [{ role: 'user', parts: [{ text: `<proje_tarifi>\n${prompt}\n</proje_tarifi>` }] }];
   for (const model of modeller) {
