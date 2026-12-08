@@ -1,0 +1,29 @@
+/**
+ * Maliyet Hesaplayıcı — kullanım günlüğü (Google Apps Script web uygulaması)
+ *
+ * Kurulum (README.md'de adım adım): yeni bir Apps Script projesi → bu kodu yapıştır → Proje Ayarları > Betik Özellikleri:
+ *   TOKEN = (uzun rastgele bir metin; Netlify'daki GAS_TOKEN ile AYNI)
+ *   SAYFA_ID = (günlüğün yazılacağı Google E-Tablo kimliği, adres çubuğundaki /d/ ile /edit arası)
+ * Dağıt > Yeni dağıtım > Web uygulaması: "Şu kullanıcı olarak çalıştır: Ben", "Erişim: Herkes".
+ * Çıkan /exec adresi Netlify'daki GAS_URL olur. Token yoksa/yanlışsa kayıt yazılmaz.
+ */
+var BASLIK = ['zaman', 'prompt', 'mod', 'model', 'denemeler', 'alanlar', 'notlar', 'girdi_jeton', 'cikti_jeton', 'sure_ms', 'durum', 'oturum', 'ip'];
+
+function doPost(e) {
+  var cevap = function (o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); };
+  try {
+    var props = PropertiesService.getScriptProperties(), govde = JSON.parse(e.postData.contents);
+    if (!props.getProperty('TOKEN') || govde.token !== props.getProperty('TOKEN')) return cevap({ ok: false });
+    var lock = LockService.getScriptLock(); lock.waitLock(5000);
+    try {
+      var sayfa = SpreadsheetApp.openById(props.getProperty('SAYFA_ID')).getSheetByName('Günlük') || SpreadsheetApp.openById(props.getProperty('SAYFA_ID')).insertSheet('Günlük');
+      if (sayfa.getLastRow() === 0) sayfa.appendRow(BASLIK);
+      // Formül enjeksiyonuna karşı metin olarak yaz (= + - @ ile başlayan değerlerin önüne ' koy)
+      sayfa.appendRow(BASLIK.map(function (k) { var v = govde[k] == null ? '' : String(govde[k]); return /^[=+\-@]/.test(v) ? "'" + v : v; }));
+    } finally { lock.releaseLock(); }
+    return cevap({ ok: true });
+  } catch (err) { return cevap({ ok: false }); }
+}
+
+// Tarayıcıdan elle açılırsa hiçbir bilgi vermez
+function doGet() { return ContentService.createTextOutput('ok'); }

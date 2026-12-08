@@ -1,0 +1,20 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "createdAt": "2026-12-08T10:41:54.204Z",
+        "reason": "assistant decision, not user-confirmed: Geist is the unslop token-table pick for precise/calm/technical character; internal offline tool, vendored locally with Turkish glyph coverage verified"
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist mono",
+        "createdAt": "2026-12-08T10:41:54.302Z",
+        "reason": "assistant decision, not user-confirmed: Geist Mono is the unslop token-table partner for figures/meta; used only for numbers, latin + latin-ext vendored"
+      }
+    ]
+  }
+}

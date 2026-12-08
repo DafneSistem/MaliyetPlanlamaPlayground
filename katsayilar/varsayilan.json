@@ -1,0 +1,156 @@
+{
+  "format": "maliyet-katsayi-seti/2",
+  "ad": "Varsayılan (kalibre)",
+  "varyasyon": "Temel",
+  "yer": "İstanbul (referans)",
+  "donem": "2026 Aralık",
+  "yonetmelik": "Belirtilmedi",
+  "yazar": "Yeniden yapım (Claude)",
+  "tarih": "2026-12-08",
+  "aciklama": "Eski hesapla.php çıktılarından doğrulanan kurallar + varsayılan girdide örnek sayfaya kalibre edilmiş varsayımlar. Girdi hassasiyetleri (kat, bölge, ağırlıklar) VARSAYIMDIR.",
+  "katsayilar": {
+    "ref": {
+      "alan": 1500,
+      "kat": 5,
+      "katy": 2.9,
+      "bina": 1,
+      "imalat": 47753675,
+      "iksa": 450,
+      "demir": 116,
+      "fbeton": 4500,
+      "fdemir": 26000,
+      "fhafriyat": 600
+    },
+    "mekM2": 3231.240453,
+    "elkM2": 1845.047925,
+    "mdPerM2": {
+      "ins": 1.6875,
+      "mek": 0.2375,
+      "elk": 0.225
+    },
+    "mdInsExp": 1,
+    "isGunuAy": 24,
+    "nondaireCarpan": 0.45,
+    "nondaireMekElk": 0.6,
+    "w": {
+      "betonarme": 0.28,
+      "sabitInce": 0.22,
+      "cephe": 0.07,
+      "dograma": 0.05,
+      "korkuluk": 0.02,
+      "parke": 0.05,
+      "islak": 0.08,
+      "cati": 0.04,
+      "asansor": 0.04,
+      "genel": 0.15
+    },
+    "betonM3M2": 0.36,
+    "hafriyatM3M2": 0.9,
+    "katSabit": 0.88,
+    "katYayilan": 0.12,
+    "katyEtki": 0.6,
+    "binaArtis": 0.03,
+    "nizam": {
+      "ayrik": 1.04,
+      "kose": 1.02,
+      "b1": 1,
+      "b2": 0.97
+    },
+    "hiz": {
+      "hizli": {
+        "maliyet": 1.04,
+        "sure": 0.85
+      },
+      "normal": {
+        "maliyet": 1,
+        "sure": 1
+      },
+      "yavas": {
+        "maliyet": 0.97,
+        "sure": 1.25
+      }
+    },
+    "otpYokCarpan": 0.96,
+    "olcekUs": -0.03,
+    "sure": {
+      "sabit": 6,
+      "kat": 1.1,
+      "alan": 1.5,
+      "alanUs": 0.6,
+      "min": 4,
+      "max": 60
+    },
+    "ggKdvDisi": 0.65,
+    "prof": {
+      "ins": [
+        3.351820054945055,
+        9.915293144355646,
+        7.465417395104896,
+        7.465417395104896,
+        7.465417395104896,
+        9.929005135489513,
+        10.235916739510484,
+        9.756717335972857,
+        9.812690540158366,
+        7.16661481900453,
+        7.166614819004521,
+        7.074604072398195,
+        4.866346153846151
+      ],
+      "mek": [
+        0,
+        0,
+        0,
+        0.13955662393162446,
+        1.3955662393162394,
+        1.3955662393162394,
+        1.3955662393162385,
+        1.3955662393162405,
+        1.3955662393162385,
+        2.286372481684984,
+        2.084287240537239,
+        2.084287240537242,
+        1.2714152167277148
+      ],
+      "elk": [
+        0,
+        0,
+        0,
+        0,
+        1.0864339464882946,
+        1.2933737458193983,
+        1.2933737458193972,
+        1.2933737458193992,
+        1.536763168896319,
+        2.81455764005017,
+        1.702256218645484,
+        1.5211838942307707,
+        1.5211838942307683
+      ]
+    },
+    "insKir": [
+      [
+        "Kaba Yapı",
+        0.48
+      ],
+      [
+        "Kaba İnce",
+        0.14
+      ],
+      [
+        "İnce Yapı",
+        0.28
+      ],
+      [
+        "Cephe & Doğrama",
+        0.1
+      ]
+    ],
+    "ver": "v3-rebuild",
+    "odeme": {
+      "hakedisOrani": 0.95,
+      "teminatAy1": 0.03,
+      "teminatAy2": 0.02
+    }
+  }
+}
