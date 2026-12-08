@@ -60,12 +60,13 @@ export async function doldur({ prompt, mod }, { istemci, modeller = modelListesi
           systemInstruction: sistem, responseMimeType: 'application/json', ...(semali ? { responseJsonSchema: s } : {}),
           maxOutputTokens: 4096, abortSignal: AbortSignal.timeout(modelSure) } });
         const a = ayristir(y, mod);
-        if (a.durum) { denemeler.push(`${model}:${a.durum}`); break; }
+        if (a.durum) { denemeler.push(`${model}:${a.durum}`); console.error('Gemini yanıtı kullanılamadı:', model, a.durum, y?.candidates?.[0]?.finishReason, String(y?.text).slice(0, 200)); break; }
         denemeler.push(`${model}:ok`);
         return { ...a, model, denemeler };
       } catch (e) {
         const st = e?.status ?? e?.name ?? 'hata';
         denemeler.push(`${model}:http-${st}${semali ? '' : '(semasiz)'}`);
+        console.error('Gemini hatası:', model, st, String(e?.message).slice(0, 300));  // Netlify log'unda sebep görünsün (anahtar mesajda geçmez)
         if (semali && st === 400) continue;
         break;
       }
