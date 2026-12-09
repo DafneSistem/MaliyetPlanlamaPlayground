@@ -5,6 +5,9 @@ import { RobotKontrol } from './RobotKontrol.jsx';
 
 const ORNEK = 'Örn. Kadıköy\'de 2.400 m² arsa, 7 katlı, otoparklı, orta-üst segment, hızlı bitsin';
 
+// AI bu alanları kendiliğinden doldurmaz (varsayılan otomatik değerler kalır); her AI sonucunda kullanıcıya kontrol hatırlatılır.
+const DIS_NOT = 'Kira yardımı (süre, malik sayısı) ve taşınma masrafı otomatik değerlerle hesaplandı; Detaylı Analiz › "Dış maliyetler" bölümünden kontrol edin.';
+
 /* Projeyi serbest metinle anlat → Enter → AI bina bilgilerini seçer (katsayılara dokunmaz). uygula(alanlar): Promise */
 export function AiCubugu({ mod, uygula }) {
   const [metin, setMetin] = useState(''), [bekle, setBekle] = useState(false), [hata, setHata] = useState(''), [notlar, setNotlar] = useState([]), [robot, setRobot] = useState(false);
@@ -26,7 +29,7 @@ export function AiCubugu({ mod, uygula }) {
     const bos = !y.alanlar || !Object.keys(y.alanlar).length;
     if (bos) setHata('Metinden doldurulacak bina bilgisi çıkarılamadı. Alan, kat ya da segment gibi bilgileri ekleyin.');
     else await uygula(y.alanlar);
-    setNotlar(y.notlar || []); setBekle(false);
+    setNotlar([...(y.notlar || []), ...(bos ? [] : [DIS_NOT])]); setBekle(false);
   }
   const gonder = () => { const p = metin.trim(); if (p && !bekle) calistir(p); };
 

@@ -17,7 +17,12 @@ export const SAYI = {   // sayı kutuları; ai: [alt, üst] yapay zekâ çıktı
   fdemir:    { ad: 'Demir ₺/ton (açık override)', ai: [1, 1000000], attr: { placeholder: 'ref' }, v: '', pro: true, fiyat: true },
   fhafriyat: { ad: 'Hafriyat ₺/m³ (açık override)', ai: [1, 100000], attr: { placeholder: 'ref' }, v: '', pro: true, fiyat: true },
   gg:        { ad: 'Genel gider %', ai: [0, 40], attr: { step: 0.5 }, v: '11', pro: true, fiyat: true },
-  kdv:       { ad: 'KDV %', ai: [0, 40], attr: {}, v: '20', pro: true, fiyat: true }
+  kdv:       { ad: 'KDV %', ai: [0, 40], attr: {}, v: '20', pro: true, fiyat: true },
+  // dış maliyetler: boş = otomatik (katsayı: dis.*). fiyat:true → AI bunları kendiliğinden tahmin etmez; istemci hatırlatma notu ekler (AiCubugu).
+  malik:     { ad: 'Malik sayısı (ev sahibi)', ai: [1, 2000], attr: { min: 1, step: 1, placeholder: 'oto' }, v: '', pro: true, fiyat: true, oto: true },
+  kiraAy:    { ad: 'Kira yardımı süresi (ay)', ai: [0, 120], attr: { min: 0, step: 1, placeholder: 'oto' }, v: '', pro: true, fiyat: true, oto: true },
+  kira:      { ad: 'Kira yardımı (₺/ay, malik başı)', ai: [0, 500000], attr: { min: 0, placeholder: 'oto' }, v: '', pro: true, fiyat: true, oto: true },
+  tasinma:   { ad: 'Taşınma masrafı (₺, malik başı, tek sefer)', ai: [0, 500000], attr: { min: 0, placeholder: 'oto' }, v: '', pro: true, fiyat: true, oto: true }
 };
 
 export const SEC = {    // açılır listeler
@@ -93,10 +98,10 @@ export function kurallar(f) {
 /* form durumu → Maliyet.calc girdisi. mod 'hak': gizli detay alanlar hesaba girmez (segment paketi + varsayılanlar). */
 export function girdiyeCevir(f, mod) {
   const g = { seg: f.seg, niz: f.niz, otp: f.otp, hiz: f.hiz };
-  for (const k in SAYI) g[k] = parseFloat(f[k]) || 0;
+  for (const k in SAYI) g[k] = SAYI[k].oto && (f[k] === '' || isNaN(parseFloat(f[k]))) ? null : parseFloat(f[k]) || 0;  // oto alan boşsa null = otomatik
   for (const k in SEC) g[k] = SEC[k].sec.find(s => s.k === f[k])?.v ?? SEC[k].sec[0].v;
   g.demir = g.demir || 116;
-  if (mod === 'hak') Object.assign(g, PRESET[f.seg], { fbeton: 0, fdemir: 0, fhafriyat: 0, demir: 116, iksa: null, gg: 11, kdv: 20 });
+  if (mod === 'hak') Object.assign(g, PRESET[f.seg], { fbeton: 0, fdemir: 0, fhafriyat: 0, demir: 116, iksa: null, gg: 11, kdv: 20, malik: null, kiraAy: null, kira: null, tasinma: null });
   return g;
 }
 
@@ -126,7 +131,7 @@ export function aiDogrula(ham, mod) {
     if (k in SAYI) {
       const a = SAYI[k]; if (a.pro && !pro) continue;
       const n = typeof v === 'number' ? v : parseFloat(v); if (!isFinite(n)) continue;
-      cikti[k] = String(Math.min(a.ai[1], Math.max(a.ai[0], k === 'kat' || k === 'bina' ? Math.round(n) : n)));
+      cikti[k] = String(Math.min(a.ai[1], Math.max(a.ai[0], k === 'kat' || k === 'bina' || k === 'malik' || k === 'kiraAy' ? Math.round(n) : n)));
     } else if (k in SEC) {
       if (SEC[k].pro && !pro) continue;
       if (SEC[k].sec.some(s => s.k === String(v))) cikti[k] = String(v);

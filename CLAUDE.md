@@ -36,6 +36,7 @@ src/hesap/                    HESAP: model.js (saf calc(girdi, katsayilar); tara
 src/katsayi/                  KATSAYI: katsayilar.js (set/çalışma kopyası kancası, localStorage, JSON içe/dışa aktarma),
                               katsayi-etiketleri.js (yol → [ad, açıklama, rozet, ? etki metni ≤50 kr]), KatsayiPaneli.jsx (sağ kenar paneli),
                               setler/*.json (katsayı setleri; import.meta.glob ile gömülür)
+src/harita/                   HESAP HARİTASI: harita.js (düğümler + oklar + statik örnek sayılar; TEK veri kaynağı), HesapHaritasi.jsx (tam ekran şema; başlıktaki "Hesap haritası" düğmesi)
 src/ai/                       AI: ai.js (aiUygula saf, uç çağrıları), AiCubugu.jsx, RobotKontrol.jsx (şekil-çizme robot kontrolü)
 src/ui/                       ARAYÜZ: GirdiFormu.jsx, Kartlar.jsx (4 ana kart, kontrol, aylık tablo, çıktı JSON), Grafikler.jsx + grafikler.js
                               (4 SVG grafik, saf çizim fonksiyonları + fare ipucu), hareket.js (minimum GSAP), stil.css (tema #025f1d, Geist)
@@ -96,6 +97,22 @@ toplam 62.925.017 ₺ · imalat 47.753.675 ₺ · GG 5.252.904 ₺ · KDV 9.918.
 (modelde `kur` kullanılmıyor, çıktıda `null`). `ver` etiketindeki "aplus23200" anlamı belirsiz.
 Örnek sayfa ile JSON'un girdileri aynı değil (JSON girdileri bilinmiyor): imalat oranı 0,9791, inşaat adam-günü oranı 0,964.
 
+## 5b. Hesap mantığı kaydı ve belgeleme kuralı (KALICI KURAL)
+
+Her yeni hesap mantığı **dört yerde** belgelenir (yönetici "bu nasıl hesaplandı, nereden geldi" diye sorunca haritayı açıp gösterir; agentic oturumlarda karışıklık olmasın):
+1. **`src/hesap/model.js` başlık yorumu** — formül, adım adım (aşağıdaki gibi).
+2. **`src/katsayi/katsayi-etiketleri.js`** — her katsayının açıklaması formülü ve birimini yazar (katsayı panelinde görünür); varsayımsa ≤50 kr etki metni.
+3. **`src/harita/harita.js` — Hesap haritası**: yeni hesap adımı = yeni düğüm (`kol`, `tur`, `durum`, `formul`, `ornek`, `girdi` okları). Yeni girdi/katsayı grubu da düğüm olur. Formül model.js ile birebir aynı olmalı; `ornek` referans girdi + varsayılan setle gömülür. `sayi: { deger, al }` verilen düğümleri `test/test.js` hesap çıktısıyla karşılaştırır; verilmeyenler model/katsayı değişince **elle** güncellenir. Düğüm `durum`u: ✓ eski çıktıdan doğrulanmış · ◐ kalibre · ? varsayım · + eski sistemde yok.
+   **Değişkenler tıklanabilir**: `formul`/`ornek` satırlarında değişken adı `{ad}` biçiminde yazılır (ör. `{elkTL}`, `{ref.alan}`); haritada tıklanınca tüm kutularda vurgulanır, kutu seçimiyle birlikte de çalışır. Her `{ad}` için açıklama zorunlu: katsayılar `katsayi-etiketleri.js`'ten, girdi/ara hesaplar `harita.js` → `DEGISKEN` tablosundan (test eksiği yakalar). Ad model.js'teki değişken/katsayı yoludur; düz sözcüklere `{}` konmaz.
+4. **Bu bölüm** — mantığın tek satırlık özeti + hangi girdi/katsayıdan beslendiği.
+
+| Mantık | Formül | Girdi (form) → boşsa katsayı |
+|---|---|---|
+| **Dış maliyetler** (inşaat toplamı dışında; KDV/GG yok; nakit akışına girmez) | `kira = kira₺/ay × malik × kira süresi(ay)`; `taşınma = birim₺ × malik` (tek sefer); `genel toplam = toplam + kira + taşınma` | `malik` → `dis.malikM2` (alan ÷ 120, yuvarla) · `kiraAy` → `dis.kiraSureOrani` (inşaat süresi × 0,7, yuvarla) · `kira` → `dis.kiraAylik` (25.000) · `tasinma` → `dis.tasinmaBirim` (30.000) |
+
+- Dış maliyet alanları `alanlar.js`'te `oto: true` (boş = otomatik, `0` yazılırsa gerçekten 0) ve `fiyat: true` (AI kendiliğinden doldurmaz). Her AI sonucunda `AiCubugu.jsx` sabit bir hatırlatma notu ekler: bu alanları kontrol edin.
+- Başlıktaki "Toplam (KDV dahil)", ±%8 aralığı, nakit akışı ve kontrol kartı **yalnız inşaat** üzerindedir; dış maliyetler ayrı satırlarda ve "Dış maliyetler dahil toplam"da görünür.
+
 ## 6. Bilinen eksikler / sıradaki adımlar
 
 1. **Kalibrasyon**: elde farklı girdilerle alınmış gerçek eski sonuçlar (kat/alan/segment/bölge değişimleri) toplanıp
@@ -133,6 +150,9 @@ toplam 62.925.017 ₺ · imalat 47.753.675 ₺ · GG 5.252.904 ₺ · KDV 9.918.
 | 2026-12-08 | GAS günlüğü: `gas/Kod.gs` → `gas/Kod.js` (git mv), `gas/appsscript.json` eklendi (web uygulaması, ANYONE_ANONYMOUS); `gas/.clasp.json` ve `gas/deploy.ps1` (elle çalıştırılan dağıtım betiği) .gitignore. |
 | 2026-12-08 | Model zinciri lite öncelikli yapıldı (3.5-flash-lite → 3.1-flash-lite → 2.5-flash-lite → 3.6-flash), model başına süre 6→4 sn; var olmayan `gemini-3-flash` çıkarıldı; GAS günlüğüne `Kurulum.js` (kurulum) ve console günlükleri eklendi. |
 | 2026-12-08 | AI sağlayıcısı Anthropic'ten **Google Gemini**'ye (`@google/genai`) geçti; model zinciri güçlüden güçsüze (`netlify/lib/ai.js` → `VARSAYILAN_MODELLER`, `GEMINI_MODELLER` ile değişir), kota/hata/zaman aşımı/boş-bozuk çıktıda kullanıcıya hissettirmeden sıradaki modele geçilir; GAS_URL/GAS_TOKEN yoksa günlük sessizce atlanır; `_eski/` ve kökteki logo kopyaları silindi. |
+| 2026-12-08 | **Dış maliyetler** (GG/KDV'nin altında, Detaylı Analiz): kira yardımı (₺/ay × malik × ay; süre varsayılanı inşaat süresinin %70'i) ve taşınma (₺ × malik, tek sefer). Yeni `dis.*` katsayıları (varsayım), `calc` çıktısında `dis`, kartlarda ayrı satırlar + "dış maliyetler dahil toplam", AI sonrası sabit kontrol hatırlatması. Belgeleme kuralı §5b eklendi. Not: `test/ai-test.js` 5 model bekliyor, zincirde 4 var (önceden de kırıktı). |
+| 2026-12-08 | **Hesap haritası** (`src/harita/`): hesap motorunun statik, tam ekran şeması (43 düğüm, 88 ok; girdi → katsayı → hesap adımları → ekran çıktısı), her düğümde formül + referans girdiyle gömülü örnek + eski çıktıyla uyum rozeti (✓ ◐ ? +). Düğüme tıklayınca kaynakları/etkilediği yerler vurgulanır; yakınlaştırma/sığdırma. Başlıkta "Katsayılar"ın yanında düğme. Örnek sayılar `test/test.js` ile hesap çıktısına karşı denetlenir. Belgeleme kuralı §5b dört yere çıktı. |
+| 2026-12-09 | **Haritada tıklanabilir değişkenler**: formül/örnek satırlarındaki `{ad}` (140 değişken) tıklanınca her kutuda sarı vurgulanır; değişkeni içeren kutular ve aralarındaki oklar belirgin, diğerleri soluk; kutu zinciriyle birlikte katmanlı solma (zincir dışı ×0,35, değişkensiz ×0,45). Üstte açıklama çubuğu (tür, anlam, kaç kutuda geçtiği, "tanım" bağlantısı). Boşluğa tıklayınca ikisi de temizlenir. `harita.js`: `DEGISKEN` tablosu, `aciklama()`, `KULLANIM`, `TANIM`; test her değişkenin açıklamasını denetler. |
 
 ## 9. Yayın, sırlar ve AI güvenliği
 

@@ -21,7 +21,10 @@ export function Kartlar({ r, g }) {
       <div className="card satirlar">
         <div><span>İmalat (GG hariç)</span><b id="t-imalat">{fmt(r.imalat)} ₺</b></div><div><span>Genel gider</span><b id="t-gg">{fmt(r.gg)} ₺</b></div>
         <div><span>KDV</span><b id="t-kdv">{fmt(r.kdv)} ₺</b></div><div><span>Aralık ±%8</span><b id="t-aralik">{fmt(r.toplam * 0.92)} – {fmt(r.toplam * 1.08)}</b><i className="olcu" aria-hidden="true" /></div>
-        <div className="mut not-metin"><b>Yalnızca inşaat (yapım) maliyetidir.</b> Ruhsat, proje, yapı denetim, arsa, harçlar ve resmî giderler ile yüklenici kârı hariçtir. Süre yalnızca sahadaki yapım süresidir. Ön tahmindir.</div>
+        <div><span>Kira yardımı</span><b id="t-kira">{fmt(r.dis.kira)} ₺</b><span>{fmt(r.dis.kiraBirim)} ₺ × {r.dis.malik} malik × {r.dis.kiraAy} ay</span></div>
+        <div><span>Taşınma masrafı</span><b id="t-tasinma">{fmt(r.dis.tasinma)} ₺</b><span>{fmt(r.dis.tasinmaBirim)} ₺ × {r.dis.malik} malik (tek sefer)</span></div>
+        <div><span>Dış maliyetler dahil toplam</span><b id="t-genel">{fmt(r.dis.genel)} ₺</b><span>İnşaat toplamı + kira + taşınma</span></div>
+        <div className="mut not-metin"><b>Üstteki toplam yalnızca inşaat (yapım) maliyetidir.</b> Kira yardımı ve taşınma masrafı ayrıca eklenir (KDV'siz, nakit akışı dışı). Ruhsat, proje, yapı denetim, arsa, harçlar ve resmî giderler ile yüklenici kârı hariçtir. Süre yalnızca sahadaki yapım süresidir. Ön tahmindir.</div>
       </div>
     </>
   );

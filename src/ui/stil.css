@@ -162,3 +162,43 @@ body.panel-acik #kpanel{display:flex}
 .modal-kutu p{margin:0 0 12px;font-size:13px;line-height:20px}
 .robot-tuval{display:block;border:1px solid var(--line2);border-radius:12px;background:var(--bg);touch-action:none;cursor:crosshair;max-width:100%}
 .robot-mesaj{min-height:20px;margin-top:8px;font-size:12px;line-height:16px}
+
+/* ---- Hesap haritası (src/harita) ---- */
+.rozet.yeni{color:var(--warn);border-color:var(--warn)}
+.harita{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column}
+.hbas{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:12px 24px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.hbas h2{margin:0;font-size:16px;line-height:20px;font-weight:500}.hbas .hint{max-width:820px}
+.hkontrol{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hzoom{min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+.hlejant{display:flex;gap:16px;flex-wrap:wrap;align-items:center;padding:8px 24px;background:var(--card);border-bottom:1px solid var(--line);font-size:12px;line-height:16px;color:var(--ink2)}
+.hlejant>span{display:inline-flex;align-items:center}.hlejant .rozet{margin:0 6px 0 0}
+.hnok{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.hnok.girdi,.hd.girdi{--hr:var(--n2)}.hnok.katsayi,.hd.katsayi{--hr:#b7791f}.hnok.hesap,.hd.hesap{--hr:var(--acc)}
+.hnok{background:var(--hr)}
+.hkaydir{flex:1;overflow:auto;position:relative}
+.hsahne{position:relative}
+.hkanvas{position:absolute;left:0;top:0;transform-origin:0 0;display:flex;align-items:center;gap:64px;padding:24px;width:max-content}
+.hoklar{position:absolute;left:0;top:0;z-index:0;pointer-events:none;overflow:visible}
+.hok{fill:none;stroke:var(--n3);stroke-width:1.5;transition:stroke .15s var(--ease),opacity .15s var(--ease)}
+.hok.aktif{stroke:var(--acc);stroke-width:2.5}.hok.aktif.deg{stroke:#d9a400;stroke-width:3}.hok.sol{opacity:.12}
+.hkol{width:284px;display:flex;flex-direction:column;gap:16px;position:relative;z-index:1}
+.hkolbas{font-size:12px;line-height:16px;font-weight:500;color:var(--mut);text-align:center}
+.hd{background:var(--card);border:1px solid var(--line2);border-radius:8px;padding:12px;cursor:pointer;transition:opacity .15s var(--ease),box-shadow .15s var(--ease)}
+.hd:hover{box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.hd.secili{outline:2px solid var(--acc);outline-offset:1px}.hd.sol{opacity:.25}
+.hd-tur::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--hr);margin-right:6px}
+.hd.katsayi{background:#fdf9f1}
+.hd-ust{display:flex;justify-content:space-between;align-items:center;font-size:11px;line-height:16px;color:var(--mut)}
+.hd h3{margin:4px 0;font-size:14px;line-height:20px;font-weight:500}
+.hd-ne{margin:0 0 8px;font-size:12px;line-height:16px;color:var(--ink2)}
+.hd-formul{font:12px/16px var(--mono);background:var(--raised);border-radius:6px;padding:8px;overflow-wrap:anywhere}
+.hd-formul div+div{margin-top:4px}
+.hd-ornek{margin-top:8px;font:12px/16px var(--mono);background:var(--acc-soft);border-radius:6px;padding:8px;overflow-wrap:anywhere}
+.hd-ornek b{display:block;font:500 11px/16px var(--sans);color:var(--acc)}.hd-ornek div+div{margin-top:4px}
+.hd-alt{margin-top:8px;font-size:11px;line-height:16px;color:var(--mut)}.hd-alt code{font:11px/16px var(--mono)}
+/* tıklanabilir değişken: kutuların formül/örnek satırlarında {ad} */
+.hv{cursor:pointer;border-radius:3px;border-bottom:1px dotted var(--n2);transition:background-color .15s var(--ease),box-shadow .15s var(--ease)}
+.hv:hover{background:var(--acc-soft)}
+.hv.on{background:#ffe08a;border-bottom-color:transparent;box-shadow:0 0 0 1px #d9a400;font-weight:500;color:var(--ink)}
+.hgovde{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+.hdeg{position:absolute;top:0;left:0;right:0;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.08);display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:8px 24px;background:#fff8e1;border-bottom:1px solid var(--line);font-size:12px;line-height:16px;color:var(--ink)}
+.hdeg .rozet{margin:0}.hdeg .act{height:28px;padding:0 12px;margin-left:auto}

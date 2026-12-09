@@ -12,6 +12,14 @@
  *   ödeme: p[i+1] = hakedisOrani*üretim[i];  p[ay+1] = teminatAy1*Σ;  p[ay+2] = teminatAy2*Σ
  *   adam-gün = Σ(aylık işçi) * isGunuAy
  *
+ * DIŞ MALİYETLER (varsayım; inşaat toplamına DAHİL DEĞİL, KDV/GG uygulanmaz, nakit akışına girmez):
+ *   malik    = form değeri ?? yuvarla(alan / dis.malikM2)
+ *   kiraAy   = form değeri ?? yuvarla(ay * dis.kiraSureOrani)          (ay = inşaat süresi)
+ *   kira     = kiraBirim(₺/ay) * malik * kiraAy
+ *   taşınma  = tasinmaBirim(₺) * malik                                  (tek seferlik)
+ *   genel    = toplam + kira + taşınma
+ * Yeni bir hesap mantığı eklenirken: formülü buraya, açıklamasını katsayi-etiketleri.js'e, düğümünü src/harita/harita.js'e, kaydını CLAUDE.md §5b'ye yazın.
+ *
  * KALİBRE / VARSAYIM: girdi hassasiyetleri (kat, bölge, segment ağırlıkları...) orijinal
  * hesapla.php kayıp olduğu için VARSAYIMDIR; yalnızca varsayılan girdide örnek sayfaya kalibredir.
  * ===================================================================================== */
@@ -73,6 +81,13 @@
     let ay = Math.round((S.sabit + S.kat * kat + S.alan * Math.pow(Math.max(alan, 1) / R.alan, S.alanUs)) * hizS);
     ay = Math.max(S.min, Math.min(S.max, ay));
 
+    // --- dış maliyetler: inşaat toplamının dışında; KDV/GG yok, nakit akışına girmez. Form alanı boşsa (null/undefined) katsayıdan otomatik ---
+    const D = C.dis, auto = (v, otomatik) => (v == null ? otomatik : Math.max(0, +v));
+    const malik = auto(g.malik, Math.round(alan / D.malikM2)), kiraAy = auto(g.kiraAy, Math.round(ay * D.kiraSureOrani));
+    const kiraBirim = auto(g.kira, D.kiraAylik), tasinmaBirim = auto(g.tasinma, D.tasinmaBirim);
+    const kira = kiraBirim * malik * kiraAy, tasinma = tasinmaBirim * malik;   // taşınma tek seferlik: süreyle çarpılmaz
+    const dis = { malik, kiraAy, kiraBirim, tasinmaBirim, kira, tasinma, toplam: kira + tasinma, genel: toplam + kira + tasinma, malikM2: D.malikM2, sureOrani: D.kiraSureOrani };
+
     // --- adam-gün & işçi ---
     const md = {
       ins: C.mdPerM2.ins * alan * Math.pow((insTL / bolge / Math.max(alan, 1)) / refInsM2, C.mdInsExp),
@@ -98,7 +113,7 @@
       disiplin: { ins: insTL, mek: mekTL, elk: elkTL, ins_pct: pct.ins, mek_pct: pct.mek, elk_pct: pct.elk },
       adamgun: { ins: md.ins, mek: md.mek, elk: md.elk, top, isciAvg: Math.round(top / G / ay) },
       insKir: C.insKir.map(([ad, p]) => ({ ad, tl: insTL * p, pct: p })),
-      cf, wf
+      dis, cf, wf
     };
   }
 

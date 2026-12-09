@@ -151,6 +151,12 @@
       "hakedisOrani": 0.95,
       "teminatAy1": 0.03,
       "teminatAy2": 0.02
+    },
+    "dis": {
+      "kiraAylik": 25000,
+      "kiraSureOrani": 0.7,
+      "tasinmaBirim": 30000,
+      "malikM2": 120
     }
   }
 }

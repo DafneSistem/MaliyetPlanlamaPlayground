@@ -9,10 +9,12 @@ import { GirdiFormu } from './ui/GirdiFormu.jsx';
 import { AdamGunKarti, IsciKarti, KirilimKarti, NakitKarti } from './ui/Grafikler.jsx';
 import { AylikTablo, CiktiJson, KontrolKarti, Kartlar } from './ui/Kartlar.jsx';
 import { KatsayiPaneli } from './katsayi/KatsayiPaneli.jsx';
+import { HesapHaritasi } from './harita/HesapHaritasi.jsx';
 
 export default function App() {
   const K = useKatsayilar();
   const [f, setF] = useState(() => kurallar(varsayilanForm()));
+  const [harita, setHarita] = useState(false);  // hesap haritası (statik şema) açık mı
   const [mod, setMod] = useState('pro');  // iç adlar: 'hak' = Hızlı Tahmin, 'pro' = Detaylı Analiz
   const ayarla = useCallback(yama => setF(p => kurallar({ ...p, ...yama })), []);
   const paket = useCallback(seg => setF(p => kurallar(paketUygula(p, seg))), []);
@@ -56,6 +58,8 @@ export default function App() {
               <button className={'tab' + (mod === 'hak' ? ' aktif' : '')} role="tab" id="tab-hak" aria-selected={mod === 'hak'} onClick={() => modDegistir('hak')}>Hızlı Tahmin</button>
               <button className={'tab' + (mod === 'pro' ? ' aktif' : '')} role="tab" id="tab-pro" aria-selected={mod === 'pro'} onClick={() => modDegistir('pro')}>Detaylı Analiz</button>
             </div>
+            <button className="act ikincil" id="hac" onClick={() => setHarita(true)}>
+              <svg className="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2.5" /><circle cx="19" cy="18" r="2.5" /><path d="M7.5 6H13a4 4 0 0 1 4 4v5.5" /></svg>Hesap haritası</button>
             <button className="act ikincil" id="kac" onClick={() => K.acikYap(a => !a)}>
               <svg className="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4" /></svg>Katsayılar</button>
           </div>
@@ -64,7 +68,7 @@ export default function App() {
         <AiCubugu mod={mod} uygula={aiUygulaAnimli} />
 
         <div className="layout">
-          <div><GirdiFormu f={f} mod={mod} ayarla={ayarla} paket={paket} /></div>
+          <div><GirdiFormu f={f} mod={mod} ayarla={ayarla} paket={paket} dis={r?.dis} /></div>
           <div>
             {hata && <div className="card"><span className="bad">Hesap hatası: {hata}</span></div>}
             {r && <>
@@ -80,6 +84,7 @@ export default function App() {
         </div>
       </div>
       <KatsayiPaneli K={K} />
+      {harita && <HesapHaritasi kapat={() => setHarita(false)} />}
     </>
   );
 }

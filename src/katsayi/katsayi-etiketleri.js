@@ -63,7 +63,13 @@ export const KATSAYI_ETIKET = {
   'odeme.hakedisOrani': ['Ödeme — hakediş oranı', 'Aylık üretimin bir ay sonra ödenen payı.', 'dogrulanmis', ''],
   'odeme.teminatAy1':   ['Ödeme — teminat 1. dilim', 'Üretim toplamının, bitişten 1 ay sonra ödenen payı.', 'dogrulanmis', ''],
   'odeme.teminatAy2':   ['Ödeme — teminat 2. dilim', 'Bitişten 2 ay sonra. Üç oran toplamı 1 olmalı.', 'dogrulanmis', ''],
-  'prof.ins':      ['İşçi profili — inşaat (13 ay)', 'Aylık işçi ağırlıkları; başka sürelere yeniden örneklenir.', 'dogrulanmis', ''],
+  // DIŞ MALİYETLER: inşaat toplamının (imalat+GG+KDV) DIŞINDA, ayrıca eklenir; KDV/GG uygulanmaz, nakit akışına girmez.
+  // Formdaki ilgili alan boşsa bu katsayılardan otomatik değer üretilir (açık değer her zaman önceliklidir).
+  'dis.kiraAylik':     ['Kira yardımı — aylık tutar (₺/malik)', 'KİRA YARDIMI = aylık tutar × malik sayısı × süre (ay). Her malike her ay ödenen kira. Formda "Kira ₺/ay" boşsa bu kullanılır. KDV eklenmez.', 'varsayim', 'Kira yardımı toplamı (₺)'],
+  'dis.kiraSureOrani': ['Kira yardımı — süre oranı', 'Kira süresi (ay) = yuvarla(inşaat süresi × oran). 0,7 → inşaatın %70\'i. Formda "Kira süresi" boşsa kullanılır.', 'varsayim', 'Kira süresi (ay) ve kira toplamı'],
+  'dis.tasinmaBirim':  ['Taşınma masrafı — birim (₺/malik)', 'TAŞINMA = birim masraf × malik sayısı. TEK SEFERLİDİR (süreyle çarpılmaz). Formda "Taşınma ₺" boşsa kullanılır.', 'varsayim', 'Taşınma masrafı toplamı (₺)'],
+  'dis.malikM2':       ['Malik sayısı — alan başına (m²)', 'Malik sayısı = yuvarla(toplam inşaat alanı ÷ bu değer). Formda "Malik sayısı" boşsa kullanılır (karttaki "~daire" ile aynı kural).', 'varsayim', 'Malik sayısı → kira ve taşınma toplamı'],
+  'prof.ins':     ['İşçi profili — inşaat (13 ay)', 'Aylık işçi ağırlıkları; başka sürelere yeniden örneklenir.', 'dogrulanmis', ''],
   'prof.mek':      ['İşçi profili — mekanik (13 ay)', '', 'dogrulanmis', ''],
   'prof.elk':      ['İşçi profili — elektrik (13 ay)', '', 'dogrulanmis', ''],
   'insKir':        ['İnşaat kırılımı oranları', '[ad, oran] çiftleri; grafik/özet için. Toplam 1,00.', 'dogrulanmis', ''],
