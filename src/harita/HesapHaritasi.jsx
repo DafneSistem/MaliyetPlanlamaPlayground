@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { aciklama, DUGUMLER, HESAPLI_ORNEKLER, KOLON_AD, KULLANIM, OKLAR, ornekSatirlari, TANIM, TUR } from './harita.js';
+import { aciklama, DUGUMLER, KOLON_AD, KULLANIM, OKLAR, ornekSatirlari, TANIM, TUR } from './harita.js';
 
 const KOLLAR = KOLON_AD.map((ad, i) => ({ ad, dugumler: DUGUMLER.filter(d => d.kol === i) }));
 const DUGUM = Object.fromEntries(DUGUMLER.map(d => [d.id, d]));
@@ -19,11 +19,11 @@ const yol = (a, b) => {
   return `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`;
 };
 
-/* Hesap motorunun statik haritası (veri: harita.js).
+/* Hesap motorunun haritası (veri: harita.js). Kutulardaki sayılar App'in o anki girdisi (g), hesabı (r) ve katsayılarıdır (C): form/panel değişince harita da değişir.
  * İki bağımsız seçim: KUTU (tıkla → zinciri: kaynakları ve etkilediği yerler) ve DEĞİŞKEN (formüldeki {ad}'a tıkla → her kutuda vurgulanır).
  * İkisi birlikte de çalışır: soluk kutuda değişken soluk, belirgin kutuda belirgin görünür. Boşluğa tıklayınca ikisi de temizlenir. */
-export function HesapHaritasi({ kapat }) {
-  const [oi, setOi] = useState(0), ornekler = HESAPLI_ORNEKLER, O = ornekler[oi];
+export function HesapHaritasi({ kapat, g, r, C, setAd, degisen }) {
+  const O = { g, r, C };
   const [sec, setSec] = useState(null), [dv, setDv] = useState(null), [z, setZ] = useState(null), [kutu, setKutu] = useState({}), [boyut, setBoyut] = useState({ w: 0, h: 0 });
   const kanvas = useRef(null), kaydir = useRef(null), dugumRef = useRef({});
 
@@ -76,9 +76,8 @@ export function HesapHaritasi({ kapat }) {
   return (
     <div className="harita" role="dialog" aria-label="Hesap haritası">
       <div className="hbas">
-        <div><h2>Hesap haritası</h2><div className="hint">Örnek girdi seçin: kutulardaki sayılar seçili örneğin girdileri ve varsayılan katsayı setiyle hesaplanmıştır (statik harita; formdan bağımsız).</div>
-          <div className="horn" role="group" aria-label="Örnek girdi">{ornekler.map((e, i) => <button key={e.id} className={'act ikincil' + (i === oi ? ' secili' : '')} aria-pressed={i === oi} onClick={() => setOi(i)}>{i + 1}. {e.ad}</button>)}</div>
-          <div className="hint horn-ozet"><b>{O.ozet}</b> — {O.ne} Sonuç: <b>{Math.round(O.r.dis.genel).toLocaleString('tr-TR')} ₺</b> (inşaat {Math.round(O.r.toplam).toLocaleString('tr-TR')} ₺ + dış maliyetler {Math.round(O.r.dis.toplam).toLocaleString('tr-TR')} ₺) · {O.r.ay} ay · {Math.round(O.r.adamgun.top).toLocaleString('tr-TR')} adam-gün</div></div>
+        <div><h2>Hesap haritası</h2><div className="hint">Kutulardaki sayılar formdaki güncel girdiyle ve katsayı panelindeki güncel katsayılarla hesaplanır; ikisinden birini değiştirince harita da değişir.</div>
+          <div className="hint horn-ozet"><b>Set: {setAd}{degisen ? ` — özelleştirilmiş (${degisen} değişiklik)` : ''}</b> · {O.g.alan.toLocaleString('tr-TR')} m² · {O.g.kat} kat · {O.g.bina} blok — Sonuç: <b>{Math.round(r.dis.genel).toLocaleString('tr-TR')} ₺</b> (inşaat {Math.round(r.toplam).toLocaleString('tr-TR')} ₺ + dış maliyetler {Math.round(r.dis.toplam).toLocaleString('tr-TR')} ₺) · {r.ay} ay · {Math.round(r.adamgun.top).toLocaleString('tr-TR')} adam-gün</div></div>
         <div className="hkontrol">
           <button className="act ikincil" aria-label="Uzaklaştır" onClick={() => zoom(-.1)}>−</button>
           <span className="mut hzoom">%{Math.round(zz * 100)}</span>

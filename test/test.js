@@ -3,7 +3,8 @@
 import fs from 'node:fs';
 import { calc, DIS_MALIYET } from '../src/hesap/model.js';
 import { KATSAYI_ETIKET } from '../src/katsayi/katsayi-etiketleri.js';
-import { varsayilanForm, girdiyeCevir } from '../src/hesap/alanlar.js';
+import { varsayilanForm, girdiyeCevir, paketUygula } from '../src/hesap/alanlar.js';
+import { BILGI, BILGI_MAX } from '../src/ui/bilgi.js';
 import { aciklama, DUGUMLER, HESAPLI_ORNEKLER, KULLANIM, OKLAR, ornekSatirlari, TANIM } from '../src/harita/harita.js';
 
 const oku = f => JSON.parse(fs.readFileSync(new URL(f, import.meta.url), 'utf8'));
@@ -39,6 +40,27 @@ if (!DIS_MALIYET) {
   dogru('dış: hızlı tahminde gizli alanlar hesaba girmez', rh.malik === d.malik && rh.kiraBirim === d.kiraBirim);
   const ro = calc({ ...gT, malik: 10, kiraAy: 0, kira: 20000, tasinma: 0 }, set.katsayilar).dis;
   dogru('dış: açık değer (0 dahil) otomatiği ezer', ro.kira === 0 && ro.tasinma === 0 && ro.malik === 10);
+}
+
+// 4b) inşaat kırılımı: Σkalem = inşaat bedeli; taban noktada insKir payları; segment ve seçimlerle değişir
+{
+  const kir = rr => rr.insKir.map(k => k.pct), top = rr => rr.insKir.reduce((x, k) => x + k.tl, 0);
+  const taban = kir(r), p0 = set.katsayilar.insKir.map(x => x[1]);
+  dogru('kırılım: taban payları = insKir', taban.every((p, i) => Math.abs(p - p0[i]) < 1e-9), taban.map(p => p.toFixed(3)).join('/'));
+  const gs = { ...varsayilanForm() };
+  const seg = sk => calc(girdiyeCevir(paketUygula(gs, sk), 'pro'), set.katsayilar), A = seg('A'), Ap = seg('Aplus'), E = seg('E');
+  const ince = rr => rr.insKir[2].pct + rr.insKir[3].pct;
+  dogru('kırılım: ince+cephe payı: E < A < A+', ince(Ap) > ince(A) && ince(E) < ince(A), [E, A, Ap].map(x => ince(x).toFixed(3)).join(' < '));
+  const rx = calc({ ...gT, bolge: 0.95, alan: 12000, kat: 8, bina: 2, nondaire: 500, arsa: 4000, iksa: 750, cephe: 1.7, parke: 2, panjur: 150, fbeton: 4200, hiz: 'hizli' }, set.katsayilar);
+  dogru('kırılım: Σkalem = inşaat bedeli (karma girdi)', Math.abs(top(rx) - rx.disiplin.ins) < 1e-3 && Math.abs(kir(rx).reduce((x, y) => x + y, 0) - 1) < 1e-9);
+  dogru('kırılım: otopark yok → kaba yapı payı düşer', calc({ ...gT, otp: 'yok' }, set.katsayilar).insKir[0].pct < taban[0]);
+}
+
+// 4c) bilgi rozeti metinleri: boş değil, en çok 50 karakter; kartlarda kullanılan her id kayıtlı
+{
+  const kotu = Object.entries(BILGI).filter(([, m]) => !m || m.length > BILGI_MAX);
+  const kullanilan = [...fs.readFileSync(new URL('../src/ui/Grafikler.jsx', import.meta.url), 'utf8').matchAll(/<Bilgi id="([^"]+)"/g)].map(m => m[1]);
+  dogru('bilgi rozeti: metinler 1–50 karakter, kullanılan id kayıtlı', kotu.length === 0 && kullanilan.every(i => i in BILGI), kotu.map(([i]) => i).join(','));
 }
 
 // 5) hesap haritası: oklar var olan düğümlere gider ve soldan sağa akar; 3 örnek; satırlarda NaN yok

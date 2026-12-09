@@ -15,6 +15,8 @@
  *   ins₺/m² = R·Fy·Fh · (yapı + ek)
  *   mek₺/m² = R·Fh · (taban.mek·seg.mek + Z·Σ secenek.mek[k]·(seçim_k−1) + ilaveCarpan·klima)      (kat/blok/kat yüksekliğinden bağımsız)
  *   elk₺/m² = R·Fh · (taban.elk·seg.elk + ilaveCarpan·(akıllı ev + GES·clamp(ref.kat/kat, ges.katMin, ges.katMax)))
+ *   kırılım  = ins₺/m² bileşenleri 4 kaleme dağıtılır (toplam değişmez): taban = yapı + Fku·Fbu·ilaveCarpan·ref.iksa → insKir paylarıyla;
+ *              seçenek ve ilave farkları (Z·secenek.ins·(seçim−1), ilaveCarpan·ilave, iksa/fiyat farkları) insKirEsle[kalem] ile ilgili kaleme eklenir; hepsi R·Fy·Fh·bolge·eff ile ölçeklenir
  *   peyzaj₺ = max(0, arsa − alan/kat) · peyzaj · kur            (₺ gibi etiketli ama kur çarpanlı; arsa taban alanından küçükse 0)
  *   disiplin₺ = bölge · (₺/m² · (alan − nondaireCarpan·daireDışı))   (+ peyzaj, inşaata)
  *   gg = imalat·GG% ; kdv = (imalat + gg·(1−ggKdvDisi))·KDV% ; toplam = imalat + gg + kdv    
@@ -86,6 +88,12 @@ function calc(g, C) {
   const hafriyatFark = g.fhafriyat > 0 && otpVar ? F.hafriyatM3 * (g.fhafriyat - F.hafriyat0) : 0;
   const ek = Fku * Fbu * (optIns + U0 * (ilaveIns + iksaNom + betonFark + demirFark + hafriyatFark));
   const insM2 = R * Fy * Fh * (yapi + ek);
+  // kırılım (₺/m², ölçek öncesi): taban pay + farklar ilgili kaleme; Σ = yapi + ek
+  const fk = Fku * Fbu, KE = C.insKirEsle, kal = C.insKir.map(([, p]) => p * (yapi + fk * U0 * R0.iksa));
+  const kaleme = (k, v) => { kal[KE[k] ?? 0] += v; };
+  for (const [k, v] of Object.entries(C.secenek.ins)) kaleme(k, fk * Z * v * secv(k));
+  for (const k of ['panjur', 'ankastre', 'tezgah', 'kapidolap', 'asmatavan']) kaleme(k, fk * U0 * (g[k] || 0));
+  kaleme('iksa', fk * U0 * (iksaNom - R0.iksa)); kaleme('fbeton', fk * U0 * betonFark); kaleme('fdemir', fk * U0 * demirFark); kaleme('fhafriyat', fk * U0 * hafriyatFark);
 
   // --- mekanik / elektrik birimi (kat, blok, kat yüksekliğinden bağımsız) ---
   const optMek = Z * Object.entries(C.secenek.mek).reduce((t, [k, v]) => t + v * secv(k), 0);
@@ -138,7 +146,7 @@ function calc(g, C) {
     ver: C.ver, toplam, m2: alan > 0 ? toplam / alan : 0, imalat, gg, kdv, ay, grand: toplam, kur: C.peyzaj.kur, peyzaj: peyzajTL,
     disiplin: { ins: insTL, mek: mekTL, elk: elkTL, ins_pct: pct.ins, mek_pct: pct.mek, elk_pct: pct.elk },
     adamgun: { ins: md.ins, mek: md.mek, elk: md.elk, top, isciAvg: Math.round(top / G / ay) },
-    insKir: C.insKir.map(([ad, p]) => ({ ad, tl: insTL * p, pct: p })),
+    insKir: C.insKir.map(([ad], i) => { const tl = bolge * eff * R * Fy * Fh * kal[i] + (KE.peyzaj === i ? peyzajTL : 0); return { ad, tl, pct: insTL > 0 ? tl / insTL : 0 }; }),
     dis, cf, wf,
     ara: { bn, optMek, gesKat, agK, R, m, mb, Fku, Fbu, Fk, Fb, Fn, Fy, Fh, Fotp, Z, yapi, optIns, ek, insM2, mekM2, elkM2, eff, ayHam, agInsM2, agMekM2, agElkM2, peyzajTL, iksaNom, ilaveIns, betonFark, demirFark, hafriyatFark }
   };

@@ -345,6 +345,25 @@
         0.1
       ]
     ],
+    "insKirEsle": {
+      "cephe": 3,
+      "dograma": 3,
+      "korkuluk": 3,
+      "panjur": 3,
+      "parke": 2,
+      "islak": 2,
+      "ankastre": 2,
+      "tezgah": 2,
+      "kapidolap": 2,
+      "asmatavan": 2,
+      "cati": 1,
+      "beton": 0,
+      "iksa": 0,
+      "fbeton": 0,
+      "fdemir": 0,
+      "fhafriyat": 0,
+      "peyzaj": 3
+    },
     "ver": "v4-canli-faz1",
     "odeme": {
       "hakedisOrani": 0.95,

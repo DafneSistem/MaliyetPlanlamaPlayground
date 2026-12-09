@@ -16,6 +16,10 @@ const secEtiket = Object.fromEntries([['ins', Object.keys(SEC_AD).filter(k => k 
 const PAKET = Object.fromEntries(Object.keys(SEGAD).flatMap(s => ['cephe', 'parke', 'islak', 'beton', 'asansor'].map(k => [
   'seg.' + s + '.paket.' + k, ['Segment ' + SEGAD[s] + ' — paket seçimi: ' + SEC_AD[k], 'Segmentin hazır paketindeki seçim çarpanı (alanlar.js › PRESET ile aynı). Adam-günde seçim farkı bu değere göre alınır.', 'kalibre', '']])));
 
+const KIR_AD = { ...SEC_AD, panjur: 'Motorlu panjur', ankastre: 'Ankastre', tezgah: 'Mutfak tezgâhı', kapidolap: 'Kapı & dolap', asmatavan: 'Asma tavan', iksa: 'İksa / temel', fbeton: 'Beton fiyatı farkı', fdemir: 'Demir fiyat/oran farkı', fhafriyat: 'Hafriyat fiyatı farkı', peyzaj: 'Peyzaj' };
+const kirEtiket = Object.fromEntries(Object.entries(KIR_AD).filter(([k]) => k !== 'asansor').map(([k, ad]) => [
+  'insKirEsle.' + k, ['Kırılım kalemi — ' + ad, 'Bu girdinin taban değerinden farkı hangi kırılım kalemine yazılır: 0 Kaba Yapı · 1 Kaba İnce · 2 İnce Yapı · 3 Cephe & Doğrama.', 'varsayim', 'Bu kalemin kırılım grafiğindeki payı']]));
+
 export const KATSAYI_ETIKET = {
   'ref.alan':      ['Referans alan (m²)', 'Ölçek eğrisinin 1,0 kabul ettiği alan (taban senaryo).', 'kalibre', ''],
   'ref.kat':       ['Referans kat sayısı', 'Kat tablosu ve GES etkisi bu değere göre ölçülür.', 'kalibre', ''],
@@ -54,6 +58,7 @@ export const KATSAYI_ETIKET = {
   ...segEtiket,
   ...PAKET,
   ...secEtiket,
+  ...kirEtiket,
   'ilaveCarpan':   ['İlave/iksa/fiyat farkı birim çarpanı', 'Panjur, ankastre, tezgah, iksa farkı, beton/demir/hafriyat farkı gibi ₺/m² girişlerinin gerçek ₺/m² karşılığı (≈1,458; alan/kat/hızla ölçeklenir).', 'kalibre', ''],
   'fiyat.beton0':  ['Referans beton fiyatı (₺/m³)', 'Kullanıcı beton fiyatı girerse fark bu değere göre hesaplanır.', 'kalibre', ''],
   'fiyat.demir0':  ['Referans demir fiyatı (₺/ton)', '', 'kalibre', ''],
@@ -97,6 +102,6 @@ export const KATSAYI_ETIKET = {
   'prof.ins':     ['İşçi profili — inşaat (13 ay)', 'Aylık işçi ağırlıkları; başka sürelere yeniden örneklenir.', 'dogrulanmis', ''],
   'prof.mek':      ['İşçi profili — mekanik (13 ay)', '', 'dogrulanmis', ''],
   'prof.elk':      ['İşçi profili — elektrik (13 ay)', '', 'dogrulanmis', ''],
-  'insKir':        ['İnşaat kırılımı oranları', '[ad, oran] çiftleri; grafik/özet için. Toplam 1,00.', 'dogrulanmis', ''],
+  'insKir':        ['İnşaat kırılımı — taban payları', '[ad, oran] çiftleri: taban noktada (Standart paket, referans girdiler) inşaat bedelinin kalemlere dağılımı; toplam 1,00. Seçim ve ilave farkları insKirEsle ile kalemlere eklenir; toplam değişmez.', 'dogrulanmis', ''],
   'ver':           ['Sürüm etiketi', 'Çıktı JSON\'unda "ver" olarak görünür.', 'kalibre', '']
 };

@@ -4,10 +4,11 @@
  *   id      benzersiz anahtar            kol   sütun (0 = girdi, 1 = katsayı, 2.. = hesap; ok her zaman soldan sağa → kaynağın kolu < hedefin kolu)
  *   tur     'girdi' | 'katsayi' | 'hesap'  (rengi belirler)
  *   formul  satır satır formül (model.js ile birebir aynı)
- *   ornek   SEÇİLİ ÖRNEĞİN sayılarıyla satırlar: `o => [...]`, o = { g (girdi), r (calc çıktısı), C (katsayılar) }. Sayılar hesaptan canlı üretilir (statik metin yok).
+ *   ornek   GÜNCEL girdi/katsayıların sayılarıyla satırlar: `o => [...]`, o = { g (girdi), r (calc çıktısı), C (katsayılar) }. Sayılar hesaptan canlı üretilir (statik metin yok).
  *   ekran   (ops.) bu değerin ekranda görüldüğü yer
  *
- * ÖRNEKLER: 3 örnek girdi, tek (varsayılan) katsayı seti. Harita statiktir: formdaki girdiden/katsayı panelinden etkilenmez; ileride gerçek veriye bağlanacak.
+ * CANLI: harita arayüzde formdaki GÜNCEL girdiyle (g) ve katsayı panelindeki GÜNCEL katsayılarla (C) hesaplanmış r'yi alır; formu ya da paneli değiştirince harita da değişir.
+ * ORNEKLER yalnız dizin/test senaryosudur (arayüzde gösterilmez): değişken dizini ve NaN denetimi için farklı girdi dallarını kapsar.
  *
  * DEĞİŞKENLER: formul/ornek satırlarında `{ad}` biçiminde yazılan her ad TIKLANABİLİR değişkendir; tıklanınca tüm kutularda vurgulanır.
  *   Ad, model.js'teki değişken/katsayı yoludur (ör. {elkTL}, {ref.alan}). Her ad için bir açıklama ZORUNLUDUR: katsayılar için katsayi-etiketleri.js,
@@ -19,7 +20,7 @@ import { calc, DIS_MALIYET, olcekDegeri } from '../hesap/model.js';
 import { girdiyeCevir, paketUygula, PILL, SEGAD, varsayilanForm } from '../hesap/alanlar.js';
 import VARSAYILAN from '../katsayi/setler/varsayilan.json' with { type: 'json' };
 
-/* ---------- 3 örnek girdi ---------- */
+/* ---------- dizin/test senaryoları (arayüzde gösterilmez) ---------- */
 export const ORNEKLER = [
   { id: 'taban', ad: 'Taban', ozet: '3.000 m² · 5 kat · 1 blok · Standart · İstanbul', seg: 'A', ov: {},
     ne: 'Taban nokta: tüm seçimler varsayılan, tüm çarpanlar 1,00 civarındadır; diğer örnekler bu noktadan sapmayı gösterir.' },
@@ -67,6 +68,7 @@ export const DEGISKEN = {
   'GG%': ['girdi', 'Genel gider oranı (%)'], 'KDV%': ['girdi', 'KDV oranı (%)'],
   malik: ['girdi', 'Malik (ev sahibi) sayısı. Boşsa alan ÷ dis.malikM2 ile otomatik'], kiraAy: ['girdi', 'Kira yardımı süresi (ay). Boşsa inşaat süresi × dis.kiraSureOrani ile otomatik'],
   kiraBirim: ['girdi', 'Kira yardımı, malik başına aylık (₺). Formdaki "Kira ₺/ay"; boşsa dis.kiraAylik'], tasinmaBirim: ['girdi', 'Taşınma masrafı, malik başına tek sefer (₺). Formdaki "Taşınma ₺"; boşsa dis.tasinmaBirim'],
+  insKirEsle: ['katsayi', 'Kırılım eşlemesi: her girdinin taban farkı hangi kalemde görünür (0 Kaba Yapı · 1 Kaba İnce · 2 İnce Yapı · 3 Cephe & Doğrama); katsayı panelinde insKirEsle.* olarak düzenlenir'],
   // katsayı tabloları (tek yoldan okunmayanlar)
   nizam: ['katsayi', 'Nizam çarpanı tablosu: ayrık 1,012 · köşe 1,005 · 1 bitişik 1,000 · 2 bitişik 0,991 (nizam.*)'],
   'hiz.maliyet': ['katsayi', 'Seçili hızın maliyet çarpanı: hızlı 1,04 · normal 1,00 · ekonomik 0,98 (hiz.*.maliyet)'],
@@ -149,8 +151,8 @@ const DUGUMLER_TEMEL = [
     ornek: ({ C }) => [`{sure.a} ${t(C.sure.a, 1)} · {sure.b} ${t(C.sure.b, 2)} · {sure.kat} ${t(C.sure.kat, 4)} · {sure.katTavan} ${C.sure.katTavan}`, `{sure.min} ${C.sure.min} – {sure.max} ${C.sure.max} ay`], ne: 'Süre alanla logaritmik artar; kat 1–10 arası süreyi değiştirmez.' },
   { id: 'k-isci', kol: 1, tur: 'katsayi', ad: 'ag.* · işçi profili', formul: ['{ag.ins} · {ag.mek} · {ag.elk}: adam-gün/m²', '{ag.katOrani}, {ag.cephe}, {ag.parke}, {ag.islak}, {ag.beton}, {ag.demirKg}, {ag.iksa}, {ag.mekIslak}, {ag.mekAsansor}', '{isGunuAy}', '{prof.ins} / {prof.mek} / {prof.elk}: 13 aylık işçi profili (Σ=1\'e normalize, başka süreye yeniden örneklenir)'],
     ornek: ({ C }) => [`{ag.ins} ${t(C.ag.ins, 4)} · {ag.mek} ${t(C.ag.mek, 4)} · {ag.elk} ${t(C.ag.elk, 3)} · {isGunuAy} ${C.isGunuAy} gün/ay`, `{ag.katOrani} ${C.ag.katOrani} · {ag.cephe} ${t(C.ag.cephe, 4)} · {ag.beton} ${t(C.ag.beton, 4)} · {ag.iksa} ${C.ag.iksa}`], ne: 'Adam-gün m² başınadır: alandan, kat yüksekliğinden, hızdan ve fiyattan bağımsız.' },
-  { id: 'k-oran', kol: 1, tur: 'katsayi', ad: 'KDV dışı pay · ödeme · kırılım', formul: ['{ggKdvDisi} 0,65', '{odeme.hakedisOrani} 0,95 · {odeme.teminatAy1} 0,03 · {odeme.teminatAy2} 0,02', '{insKir}: kaba yapı .48 · kaba-ince .14 · ince .28 · cephe-doğrama .10'],
-    ornek: () => ['0,65 · 0,95/0,03/0,02 · 48/14/28/10'], ne: 'KDV dışı pay, ödeme vadesi ve kırılım oranları sabit iş kurallarıdır.' },
+  { id: 'k-oran', kol: 1, tur: 'katsayi', ad: 'KDV dışı pay · ödeme · kırılım', formul: ['{ggKdvDisi} 0,65', '{odeme.hakedisOrani} 0,95 · {odeme.teminatAy1} 0,03 · {odeme.teminatAy2} 0,02', '{insKir}: taban payları (kaba yapı · kaba-ince · ince · cephe-doğrama)', '{insKirEsle}: seçim/ilave farkı hangi kaleme yazılır (0–3)'],
+    ornek: ({ C }) => [`${t(C.ggKdvDisi, 2)} · ${t(C.odeme.hakedisOrani, 2)}/${t(C.odeme.teminatAy1, 2)}/${t(C.odeme.teminatAy2, 2)}`, `{insKir} ${C.insKir.map(([, p]) => Math.round(p * 100)).join('/')} (taban)`], ne: 'KDV dışı pay ve ödeme vadesi sabit iş kurallarıdır. Kırılım payları yalnız taban noktadır; girdilere göre değişir (h-kir).' },
 
   // ---------- KOL 2: ön hesaplar ----------
   { id: 'h-daire', kol: 2, tur: 'hesap', ad: 'Daire alanı', formul: ['{nd} = min({alan}, {nondaire})', '{daire} = {alan} − {nd}', '{eff} = {alan} − {nondaireCarpan} × {nd}'], girdi: ['g-alan', 'k-fiyat'],
@@ -185,8 +187,8 @@ const DUGUMLER_TEMEL = [
   // ---------- KOL 6 ----------
   { id: 'h-imalat', kol: 6, tur: 'hesap', ad: 'İmalat (GG hariç)', formul: ['{imalat} = {insTL} + {mekTL} + {elkTL}'], girdi: ['h-instl', 'h-mekelk'], ekran: 'İmalat (GG hariç) satırı',
     ornek: ({ r }) => [`${t(r.disiplin.ins)} + ${t(r.disiplin.mek)} + ${t(r.disiplin.elk)}`, `{imalat} = ${t(r.imalat)} ₺`], ne: 'GG ve KDV\'nin hesaplandığı matrah.', dosya: 'model.js › imalat' },
-  { id: 'h-kir', kol: 6, tur: 'hesap', ad: 'İnşaat kırılımı', formul: ['kalem = {insTL} × {insKir}', 'kaba yapı .48 · kaba-ince .14 · ince .28 · cephe-doğrama .10'], girdi: ['h-instl', 'k-oran'], ekran: 'İnşaat maliyet kırılımı grafiği',
-    ornek: ({ r }) => r.insKir.map(k => `${k.ad}: ${t(k.tl)} ₺`), ne: 'Yalnız gösterim; toplamı değiştirmez.', dosya: 'model.js › insKir' },
+  { id: 'h-kir', kol: 6, tur: 'hesap', ad: 'İnşaat kırılımı', formul: ['taban = {yapi} + Fku·Fbu·ilaveCarpan·{ref.iksa}  →  {insKir} paylarıyla 4 kaleme', 'seçim ve ilave farkları ({optIns}, ilaveler, iksa/fiyat farkları) {insKirEsle} ile ilgili kaleme eklenir', 'kalem = {bolge} × eff × {R} × {Fy} × {Fh} × kalem₺/m²  (Σ kalem = {insTL})'], girdi: ['h-instl', 'h-yapi', 'h-ek', 'k-oran'], ekran: 'İnşaat maliyet kırılımı grafiği',
+    ornek: ({ r }) => r.insKir.map(k => `${k.ad}: ${t(k.tl)} ₺ (%${t(k.pct * 100, 1)})`), ne: 'Dağılım girdilere göre değişir (ör. A+ seçince ince yapı ve cephe payı artar); toplam değişmez.', dosya: 'model.js › insKir' },
   { id: 'h-adamgun', kol: 6, tur: 'hesap', ad: 'Adam-gün', formul: ['{agK} = (1 + {ag.katOrani} × ({m} − 1)) × (1 + (min({bina}, {bina.tavan}) − 1) × {bina.ag}[{kat}])', '{agInsM2} = ({ag.ins} − {ag.iksa} × {ref.iksa}) × {seg.agIns} × {agK} + seçenek payları (cephe, parke, ıslak, beton; paket seçimine göre fark) + {ag.demirKg} × ({demir} − {ref.demir}) + {ag.iksa} × {iksaNom}', '{agMekM2} = {ag.mek} × {seg.agMek} + {ag.mekIslak} × Δ ıslak + {ag.mekAsansor} × Δ asansör', '{agElkM2} = {ag.elk} × {seg.agElk}', '{md.ins} = {agInsM2} × {alan} · {md.mek} = {agMekM2} × {alan} · {md.elk} = {agElkM2} × {alan}', '{md.top} = {md.ins} + {md.mek} + {md.elk}'], girdi: ['g-alan', 'g-secim', 'g-fiyat', 'h-katblok', 'k-isci', 'k-seg'], ekran: 'Toplam adam-gün kartı',
     ornek: ({ g, r }) => [`{agK} = ${t(r.ara.agK, 4)} · {agInsM2} = ${t(r.ara.agInsM2, 4)} · {agMekM2} = ${t(r.ara.agMekM2, 4)} · {agElkM2} = ${t(r.ara.agElkM2, 4)}`, `{md.ins} = ${t(r.adamgun.ins)} · {md.mek} = ${t(r.adamgun.mek)} · {md.elk} = ${t(r.adamgun.elk)}`, `{md.top} = ${t(r.adamgun.top)} adam-gün (${t(g.alan)} m² için)`], ne: 'Adam-gün m² başınadır: alan, kat yüksekliği, hız, fiyat ve daire dışı alandan bağımsız.', dosya: 'model.js › md' },
 
@@ -228,11 +230,10 @@ export const OKLAR = DUGUMLER.flatMap(d => (d.girdi || []).map(k => [k, d.id]));
 export const ornekSatirlari = (d, o) => d.ornek(o);
 
 /* ---------- değişken dizini (formul + referans örneğin ornek satırlarındaki {ad}'lardan türetilir) ---------- */
-/** Haritada gösterilen 3 örnek: varsayılan katsayı seti (statik; formdan/panelden bağımsız) */
+/** Dizin ve testler için 3 senaryo, varsayılan katsayı setiyle (arayüz haritası bunları kullanmaz; güncel g/r/C'yi alır) */
 export const HESAPLI_ORNEKLER = ornekHesapla(VARSAYILAN.katsayilar);
-const REF = HESAPLI_ORNEKLER[0];
 const DEG_RE = /\{([^}]+)\}/g;
-export const degiskenAdlari = d => [...new Set([...d.formul, ...ornekSatirlari(d, REF)].flatMap(l => [...l.matchAll(DEG_RE)].map(m => m[1])))];
+export const degiskenAdlari = d => [...new Set([...d.formul, ...HESAPLI_ORNEKLER.flatMap(o => ornekSatirlari(d, o))].flatMap(l => [...l.matchAll(DEG_RE)].map(m => m[1])))];
 /** ad → bu değişkenin geçtiği düğüm id'leri */
 export const KULLANIM = {};
 for (const d of DUGUMLER) for (const a of degiskenAdlari(d)) (KULLANIM[a] ||= new Set()).add(d.id);

@@ -203,3 +203,5 @@ body.panel-acik #kpanel{display:flex}
 .hgovde{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
 .hdeg{position:absolute;top:0;left:0;right:0;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.08);display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:8px 24px;background:#fff8e1;border-bottom:1px solid var(--line);font-size:12px;line-height:16px;color:var(--ink)}
 .hdeg .rozet{margin:0}.hdeg .act{height:28px;padding:0 12px;margin-left:auto}
+.bilgi{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:6px;padding:0;border:1px solid var(--line2);border-radius:50%;background:var(--card);color:var(--mut);font:500 10px/1 var(--sans);vertical-align:1px;cursor:help;transition:color .12s var(--ease),border-color .12s var(--ease)}
+.bilgi:hover,.bilgi:focus-visible{color:var(--acc);border-color:var(--acc);outline:none}

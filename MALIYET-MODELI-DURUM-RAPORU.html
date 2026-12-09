@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maliyet modeli — mevcut durum ve önerilen yol</title>
+<style>
+  body { font: 16px/1.55 system-ui, "Segoe UI", sans-serif; max-width: 860px; margin: 24px auto; padding: 0 16px; color: #111; }
+  h1 { font-size: 24px; margin-bottom: 4px; }
+  h2 { font-size: 19px; margin-top: 32px; border-bottom: 1px solid #999; padding-bottom: 4px; }
+  h3 { font-size: 16px; margin-top: 20px; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+  th, td { border: 1px solid #999; padding: 5px 8px; text-align: left; vertical-align: top; }
+  th { background: #eee; }
+  td.s, th.s { text-align: right; white-space: nowrap; }
+  .not { font-size: 14px; color: #444; }
+</style>
+</head>
+<body>
+
+<h1>Maliyet modeli: mevcut durum ve önerilen yol</h1>
+<p class="not">Ekip içi tartışma taslağıdır. Sayılar taban noktası içindir: Standart paket, 3.000 m² toplam inşaat alanı, 5 kat, 1 blok, İstanbul. Tutarlar ₺/m² (inşaat alanı başına) verilmiştir. "Örnek" yazan her dağılım ekibin düzelteceği bir öneridir, doğrulanmış bilgi değildir.</p>
+
+<h2>1. Amaç ve özet</h2>
+<ul>
+  <li>Bugün sistem, ölçülmüş <b>hazır bir temel inşaat birim bedeli</b> ile başlıyor ve diğer her şeyi bu bedelin çarpanı ya da farkı olarak hesaplıyor.</li>
+  <li>Bu temel bedelin <b>içinde hangi malzeme ve işin ne kadar olduğu sistemde yok</b>; yalnızca toplam sayı var.</li>
+  <li>Önerimiz: temel bedeli kalemlere (malzeme ve iş grupları) ayırmak, kalem bedellerini teknik ofis ve bütçe biriminin güncelleyebileceği kaynak değerler yapmak ve temel bedeli bu kalemlerin <b>toplamından</b> hesaplamak.</li>
+  <li>Sonuçlar bugünkü rakamlara çok yakın kalır (binde birin altında fark); asıl kazanç, fiyatların piyasaya göre güncellenebilmesi ve her tutarın nereden geldiğinin izlenebilmesidir.</li>
+</ul>
+
+<h2>2. Bugünkü mantık (basit anlatım)</h2>
+
+<h3>2.1 Temel bedel</h3>
+<p>Sistemin içinde üç temel birim bedel durur:</p>
+<table>
+  <tr><th>Disiplin</th><th class="s">Temel birim bedel (₺/m²)</th><th class="s">İmalat içindeki pay</th></tr>
+  <tr><td>İnşaat (iksa dahil)</td><td class="s">26.389</td><td class="s">%84,1</td></tr>
+  <tr><td>Mekanik</td><td class="s">3.186</td><td class="s">%10,1</td></tr>
+  <tr><td>Elektrik</td><td class="s">1.819</td><td class="s">%5,8</td></tr>
+  <tr><td><b>Toplam imalat</b></td><td class="s"><b>31.394</b></td><td class="s">%100</td></tr>
+</table>
+<p>Bu üç sayı bir hesabın sonucu değil, daha önce kullanılan dış bir araçtan ölçülerek alınmış hazır değerlerdir. Yani sistem "bu binada şu malzemeden şu kadar var, birim fiyatı şu" diye hesaplamıyor; "bu tür bir binanın metrekare maliyeti yaklaşık bu" diyor.</p>
+
+<h3>2.2 Diğer her şey bu bedelin etrafında çalışıyor</h3>
+<ul>
+  <li><b>Alan:</b> alan büyüdükçe birim bedel düşer (ölçek etkisi); 500 m² altında sert bir prim vardır.</li>
+  <li><b>Kat sayısı, blok sayısı, nizam, otopark, kat yüksekliği, hız:</b> hepsi temel bedeli bir oranla büyütür ya da küçültür. Bu oranlar bütün bedele birlikte uygulanır; hangi işin etkilendiği ayrıştırılmaz.</li>
+  <li><b>Paket (En Ekonomik / Ekonomik+ / Standart / A+ Lüks):</b> hem temel bedeli bir oranla çarpar hem de formdaki seçimleri (cephe, parke, ıslak hacim…) hazır doldurur.</li>
+  <li><b>Seçimler:</b> cephe, doğrama, korkuluk, parke, ıslak hacim, çatı, asansör gibi seçimler, standart seçime göre <b>fark</b> olarak eklenir. Fark, "seçim bir kademe yukarı çıkınca metrekare maliyeti kaç ₺ artıyor" şeklinde ölçülmüş bir değerdir; seçimin kendi birim fiyatı değildir.</li>
+  <li><b>Gerçek birim fiyatla çalışan tek yerler:</b> beton (₺/m³), demir (₺/ton), hafriyat (₺/m³) ve iksa; ayrıca panjur, ankastre, tezgâh, klima, akıllı ev gibi isteğe bağlı ilaveler. Bunlar ayrı girilebilir.</li>
+  <li><b>Sonrası:</b> bölge çarpanı, genel gider (varsayılan %11), KDV (varsayılan %20), süre, adam-gün, nakit akışı, kira yardımı ve taşınma. Bunlar bu raporun konusu dışındadır.</li>
+</ul>
+
+<h3>2.3 Kırılım (inşaat maliyet dağılımı)</h3>
+<p>Ekranda inşaat bedeli dört gruba bölünerek gösteriliyor: Kaba Yapı, Kaba İnce, İnce Yapı, Cephe &amp; Doğrama. Eski araçta bu dağılım sabit oranlıydı (%48 / %14 / %28 / %10). Yakın zamanda dağılımı seçimlere göre değişecek şekilde düzelttik: temel bedel eski oranlarla bölünüyor, seçimlerden gelen farklar ilgili gruba ekleniyor. Yani A+ paket seçilince İnce Yapı ile Cephe &amp; Doğrama payı artıyor. Ancak temel bedelin kendisi hâlâ eski sabit oranlarla bölündüğü için bu dağılım yarı tahmindir.</p>
+
+<h3>2.4 Kısa örnek zincir</h3>
+<ol>
+  <li>Temel bedel: 26.389 ₺/m² (inşaat).</li>
+  <li>Alan 12.000 m² olursa ölçek etkisiyle birim bedel düşer; 8 kat ise kat oranı uygulanır.</li>
+  <li>A+ Lüks paket seçilirse temel bedel yaklaşık %7 büyür, parke, cephe, ıslak hacim gibi seçimlerin farkları eklenir.</li>
+  <li>Bölge çarpanı uygulanır; sonra genel gider ve KDV eklenir.</li>
+</ol>
+<p>Bu zincirde hiçbir yerde "bu binada şu kadar beton, şu kadar sıva" yoktur; temel bedel baştan hazırdır. Buna <b>geri hesap</b> diyebiliriz: sonuçtan başlayıp parçalara oransal bölüyoruz. Önerilen yol ise <b>ileri hesap</b>: parçalardan başlayıp toplamı oluşturmak.</p>
+
+<h2>3. Temel bedelin içinde ne olduğuna dair bulgular</h2>
+<p>Elimizdeki verilerden temel inşaat bedelinin (26.389 ₺/m²) bir kısmını açıklayabiliyoruz. Açıklanabilen kısımlar üç kanıt düzeyine ayrıldı:</p>
+<table>
+  <tr><th>Kanıt düzeyi</th><th>Ne demek</th><th>Kalemler</th><th class="s">Tutar</th><th class="s">Pay</th></tr>
+  <tr><td><b>A</b> — gerçek fiyat × miktar</td><td>Sistemde birim fiyat ve miktar var; bedeli doğrudan hesaplanabiliyor.</td><td>Beton 2.562 · Demir 2.697 · Hafriyat 862 · İksa 656</td><td class="s">6.777</td><td class="s">%25,7</td></tr>
+  <tr><td><b>B</b> — ölçülen seçenek farkı</td><td>Seçim bir kademe artınca ölçülen maliyet artışı. Fiyat kademelerle orantılıdır varsayımıyla kalem bedeli sayılıyor.</td><td>Cephe 1.981 · Doğrama 1.484 · Korkuluk 661 · Parke 457 · Islak hacim 457 · Çatı 544</td><td class="s">5.584</td><td class="s">%21,2</td></tr>
+  <tr><td><b>C</b> — kanıtsız</td><td>Hiçbir veride karşılığı yok; kalan tutar.</td><td>Kalıp, işçilik, duvar, sıva, boya, seramik, kapı-dolap, mutfak, şantiye giderleri vb.</td><td class="s">14.028</td><td class="s">%53,2</td></tr>
+  <tr><td colspan="3"><b>Toplam</b></td><td class="s"><b>26.389</b></td><td class="s">%100</td></tr>
+</table>
+<ul>
+  <li><b>Mekanik (3.186):</b> ıslak hacim tesisatı 797 ve asansör 382 ölçülmüş (B); kalan 2.007 kanıtsız.</li>
+  <li><b>Elektrik (1.819):</b> taban kısmı için hiç kanıt yok; akıllı ev ve güneş enerjisi taban dışı isteğe bağlı ilavelerdir.</li>
+  <li><b>Kontrol ölçütü:</b> otopark olmayan bir binada inşaat bedeli yaklaşık 2.644 ₺/m² (%10) düşüyor. Bodrum ve otoparka bağlı kalemlerin toplamı bu büyüklükte olmalı.</li>
+</ul>
+
+<h2>4. Bilinen tutarsızlıklar ve belirsizlikler</h2>
+<ul>
+  <li><b>Cephe &amp; Doğrama payı:</b> cephe, doğrama ve korkuluk için ölçülen farkların toplamı 4.126 ₺/m²; oysa eski sabit dağılıma göre bu grubun tamamı 2.639 ₺/m² (%10) olmalıydı. İkisi birlikte doğru olamaz. Önerimiz ölçülen değerlere uymak; bu durumda grubun payı yaklaşık %15,6 olur.</li>
+  <li><b>Beton sınıfı etkisi:</b> beton sınıfı bir kademe artınca ölçülen fark 3.736 ₺/m²; ama beton birim fiyatı ve miktarından hesaplanan toplam beton bedeli 2.562 ₺/m². Bu iki ölçüm birbiriyle tutarlı değil. Önerimiz sınıf etkisini yalnız "fark" olarak tutmak, temel bedeli fiyat modelinden almak.</li>
+  <li><b>Sabit kırılım oranları:</b> %48/14/28/10 dağılımı eski aracın sabit bir grafik oranıydı; mühendislik temelli bir hesap değil.</li>
+  <li><b>Bedel katsayısı (1,4582):</b> iksa, ilaveler ve fiyat farkları bu katsayıyla çarpılıyor. Neyi temsil ettiği (işçilik, makine, şantiye gideri…) belgelenmemiş. Genel gider ve kâr ayrıca eklendiği için bu katsayı içinde de bulunuyorsa çift sayım olabilir.</li>
+  <li><b>Miktarlar:</b> beton (0,66 m³/m²), demir (78 kg/m²) ve hafriyat miktarları mühendislik metrajı değil, eski aracın fiyat duyarlılığından ölçülmüş değerlerdir.</li>
+  <li><b>Ortak çarpanlar:</b> kat, blok, nizam, otopark, hız ve paket çarpanları bütün temel bedele birlikte uygulanıyor; bunların hangi iş kalemini etkilediği bilinmiyor.</li>
+</ul>
+
+<h2>5. Önerilen alternatif yol: ileri hesap</h2>
+<p>Temel bedeli hazır bir sayı olarak tutmak yerine, <b>kalemlerin bedellerini toplayarak</b> oluşturmak:</p>
+<ol>
+  <li>Temel bedel kalemlere ayrılır (beton, demir, hafriyat, iksa, kalıp, duvar, sıva, parke, cephe, doğrama, tesisat…). Her kalemin ₺/m² bedeli ve temel bedel içindeki yüzdesi açıkça yazılır.</li>
+  <li>Bedeller tam sayıya yuvarlanır; kalemler arasındaki oranlar korunur. Bu, güncel piyasa fiyatlarıyla ilk "kaynak değerler" setini oluşturur.</li>
+  <li>Sistem temel bedeli bu kalemlerin toplamından hesaplar. Bir malzemenin fiyatı güncellenince toplam, kırılım ve diğer sonuçlar birlikte değişir.</li>
+  <li>Kırılım grafiği tahmin olmaktan çıkar; kalemlerin gruplara toplanmasıyla doğrudan hesaplanır.</li>
+  <li>İleride kalemlerin bedeli "birim fiyat × metrekare başına miktar" olarak ayrıştırılır; teknik ofis miktarı, bütçe birimi birim fiyatı günceller.</li>
+</ol>
+<p>Bugünkü toplamla birebir aynı sayı çıkmayabilir (yuvarlama nedeniyle binde birin altında sapma); bu bilinçli olarak kabul edilir.</p>
+
+<h3>Aşamalar</h3>
+<table>
+  <tr><th>Aşama</th><th>Ne yapılır</th><th>Onay</th></tr>
+  <tr><td>1</td><td>Kalem listesi ve yüzdeler çıkarılır; kanıtsız kalemlerin dağılımı için ekip taslağı onaylar ya da düzeltir.</td><td>Teknik ofis</td></tr>
+  <tr><td>2</td><td>Yüzdeler tam sayı bedellere çevrilir ve sisteme kaynak değer olarak girilir. Hesap henüz değişmez.</td><td>Teknik ofis</td></tr>
+  <tr><td>3</td><td>Temel bedel kalemlerin toplamından hesaplanmaya başlar; sonuçlar eski rakamlarla karşılaştırılır.</td><td>Teknik ofis</td></tr>
+  <tr><td>4</td><td>Seçimler (cephe, parke…) ve kırılım kalem bedellerine bağlanır; otopark yok durumu ilgili kalemlerin çıkarılmasıyla hesaplanır.</td><td>Teknik ofis</td></tr>
+  <tr><td>5</td><td>Birim fiyat × miktar ayrımı; fiyat kaynağı, tarihi ve onay bilgisinin tutulması; güncelleme arayüzü.</td><td>Teknik ofis + bütçe birimi</td></tr>
+  <tr><td>6</td><td>Kat, blok, paket gibi ortak çarpanların kalem bazına taşınması (ayrı karar).</td><td>Teknik ofis</td></tr>
+</table>
+
+<h2>6. Örnek dağılım (ekibin düzeltmesi için)</h2>
+<p class="not">A = gerçek fiyat × miktar, B = ölçülen seçenek farkı, C = örnek yargı. C satırlarındaki tutarlar kanıta dayanmaz; ekibin düzeltmesi içindir. Cephe &amp; Doğrama grubu ölçülen değerlere uyularak oluşturulmuştur. Kalan üç grup, eski oranlarını (48:14:28) koruyarak kalan tutarı paylaşmıştır.</p>
+
+<h3>İnşaat — 26.389 ₺/m²</h3>
+<table>
+  <tr><th>Grup</th><th>Kalem</th><th class="s">₺/m²</th><th class="s">Taban payı</th><th>Kanıt</th></tr>
+  <tr><td rowspan="8"><b>Kaba Yapı</b><br>11.872 (%45,0)</td><td>Beton (hazır)</td><td class="s">2.562</td><td class="s">%9,71</td><td>A</td></tr>
+  <tr><td>Demir / donatı</td><td class="s">2.697</td><td class="s">%10,22</td><td>A</td></tr>
+  <tr><td>Hafriyat</td><td class="s">862</td><td class="s">%3,27</td><td>A</td></tr>
+  <tr><td>İksa / temel</td><td class="s">656</td><td class="s">%2,49</td><td>A</td></tr>
+  <tr><td>Kalıp ve iskele</td><td class="s">2.000</td><td class="s">%7,58</td><td>C</td></tr>
+  <tr><td>Betonarme işçiliği (demir bağlama, döküm)</td><td class="s">1.800</td><td class="s">%6,82</td><td>C</td></tr>
+  <tr><td>Temel/radye ve su yalıtımı</td><td class="s">700</td><td class="s">%2,65</td><td>C</td></tr>
+  <tr><td>Diğer kaba yapı (vinç, şantiye tesisi…)</td><td class="s">595</td><td class="s">%2,25</td><td>C</td></tr>
+  <tr><td rowspan="4"><b>Kaba İnce</b><br>3.463 (%13,1)</td><td>Çatı</td><td class="s">544</td><td class="s">%2,06</td><td>B</td></tr>
+  <tr><td>Duvar örgüsü (tuğla / gazbeton)</td><td class="s">1.300</td><td class="s">%4,93</td><td>C</td></tr>
+  <tr><td>Sıva (iç + dış)</td><td class="s">900</td><td class="s">%3,41</td><td>C</td></tr>
+  <tr><td>Isı-ses yalıtımı ve şap</td><td class="s">719</td><td class="s">%2,72</td><td>C</td></tr>
+  <tr><td rowspan="7"><b>İnce Yapı</b><br>6.928 (%26,3)</td><td>Parke</td><td class="s">457</td><td class="s">%1,73</td><td>B</td></tr>
+  <tr><td>Islak hacim (inşaat)</td><td class="s">457</td><td class="s">%1,73</td><td>B</td></tr>
+  <tr><td>Seramik / zemin kaplama (parke dışı)</td><td class="s">1.600</td><td class="s">%6,06</td><td>C</td></tr>
+  <tr><td>Boya-badana</td><td class="s">1.100</td><td class="s">%4,17</td><td>C</td></tr>
+  <tr><td>İç kapı ve dolap</td><td class="s">1.350</td><td class="s">%5,12</td><td>C</td></tr>
+  <tr><td>Mutfak</td><td class="s">900</td><td class="s">%3,41</td><td>C</td></tr>
+  <tr><td>Diğer ince işler</td><td class="s">1.064</td><td class="s">%4,03</td><td>C</td></tr>
+  <tr><td rowspan="3"><b>Cephe &amp; Doğrama</b><br>4.126 (%15,6)</td><td>Cephe</td><td class="s">1.981</td><td class="s">%7,51</td><td>B</td></tr>
+  <tr><td>Doğrama</td><td class="s">1.484</td><td class="s">%5,62</td><td>B</td></tr>
+  <tr><td>Korkuluk</td><td class="s">661</td><td class="s">%2,50</td><td>B</td></tr>
+  <tr><td colspan="2"><b>Toplam</b></td><td class="s"><b>26.389</b></td><td class="s">%100</td><td></td></tr>
+</table>
+
+<h3>Mekanik — 3.186 ₺/m²</h3>
+<table>
+  <tr><th>Kalem</th><th class="s">₺/m²</th><th class="s">Pay</th><th>Kanıt</th></tr>
+  <tr><td>Islak hacim tesisatı</td><td class="s">797</td><td class="s">%25,0</td><td>B</td></tr>
+  <tr><td>Asansör</td><td class="s">382</td><td class="s">%12,0</td><td>B</td></tr>
+  <tr><td>Sıhhi tesisat (temiz/pis su)</td><td class="s">700</td><td class="s">%22,0</td><td>C</td></tr>
+  <tr><td>Isıtma ve doğalgaz</td><td class="s">650</td><td class="s">%20,4</td><td>C</td></tr>
+  <tr><td>Yangın tesisatı</td><td class="s">350</td><td class="s">%11,0</td><td>C</td></tr>
+  <tr><td>Havalandırma / baca</td><td class="s">307</td><td class="s">%9,6</td><td>C</td></tr>
+  <tr><td><b>Toplam</b></td><td class="s"><b>3.186</b></td><td class="s">%100</td><td></td></tr>
+</table>
+
+<h3>Elektrik — 1.819 ₺/m²</h3>
+<table>
+  <tr><th>Kalem</th><th class="s">₺/m²</th><th class="s">Pay</th><th>Kanıt</th></tr>
+  <tr><td>Kablo, pano, ana dağıtım</td><td class="s">650</td><td class="s">%35,7</td><td>C</td></tr>
+  <tr><td>Aydınlatma, priz, anahtar</td><td class="s">550</td><td class="s">%30,2</td><td>C</td></tr>
+  <tr><td>Zayıf akım (TV, data, diyafon)</td><td class="s">350</td><td class="s">%19,2</td><td>C</td></tr>
+  <tr><td>Topraklama ve paratoner</td><td class="s">150</td><td class="s">%8,2</td><td>C</td></tr>
+  <tr><td>Diğer elektrik</td><td class="s">119</td><td class="s">%6,5</td><td>C</td></tr>
+  <tr><td><b>Toplam</b></td><td class="s"><b>1.819</b></td><td class="s">%100</td><td></td></tr>
+</table>
+<p class="not">Not: "Şantiye tesisi" bu örnekte "Diğer kaba yapı" içinde sayılmıştır. Genel gider ayrıca %11 eklendiği için şantiye giderinin burada da sayılıp sayılmayacağı netleştirilmelidir (çift sayım riski).</p>
+
+<h2>7. İksa bedeli ve bedel katsayısı için örnek</h2>
+<h3>7.1 İksa birimi neleri içerebilir (örnek yüzdeler)</h3>
+<p>İksa bugün tek bir sayı olarak giriliyor: mini kazık için 450, fore kazık için 750 ₺/m² (inşaat alanı başına). Bu sayı aşağıdaki bileşenlerden oluşan bir toplam olarak tanımlanabilir:</p>
+<table>
+  <tr><th>Bileşen</th><th class="s">Pay</th><th class="s">Mini kazık (450)</th><th class="s">Fore kazık (750)</th></tr>
+  <tr><td>Kazık imalatı (kazık metresi × birim fiyat)</td><td class="s">%45</td><td class="s">203</td><td class="s">338</td></tr>
+  <tr><td>Başlık kirişi (beton + demir + kalıp)</td><td class="s">%20</td><td class="s">90</td><td class="s">150</td></tr>
+  <tr><td>Ankraj / payanda</td><td class="s">%15</td><td class="s">68</td><td class="s">113</td></tr>
+  <tr><td>Makine ve mobilizasyon</td><td class="s">%12</td><td class="s">54</td><td class="s">90</td></tr>
+  <tr><td>Ölçüm, test, diğer</td><td class="s">%8</td><td class="s">36</td><td class="s">60</td></tr>
+</table>
+<p>İleri bir aşamada iksa, binanın geometrisinden de türetilebilir: iksa duvarının yüzeyi, taban çevresi ile derinliğin çarpımıdır ve inşaat alanına bölünerek metrekare başına değere çevrilir. Örnek: 3.000 m², 5 kat → taban alanı 600 m², çevre yaklaşık 98 m, derinlik 4 m → yaklaşık 390 m² duvar (inşaat alanının yaklaşık %13'ü); 450 ₺/m² bu durumda yaklaşık 3.440 ₺ birim bedele denk gelir. Böylece kat sayısı arttıkça iksanın birim payı kendiliğinden düşer. Bugünkü yöntemden farklı olduğu için ayrı onay ister.</p>
+
+<h3>7.2 Bedel katsayısı (1,4582) neyi temsil edebilir (örnek)</h3>
+<p>İksa, ilaveler (panjur, ankastre, tezgâh, kapı-dolap, asma tavan, klima, akıllı ev, güneş enerjisi) ve beton/demir/hafriyat fiyat farkları, girilen birim bedeli 1,4582 ile çarparak hesaba katıyor. Bu çarpan, malzeme veya taşeron birim bedeline eklenen payları temsil ediyor olmalı. Örnek bölüşüm:</p>
+<table>
+  <tr><th>Bileşen</th><th class="s">Katkı</th></tr>
+  <tr><td>Temel (girilen birim bedel)</td><td class="s">1,0000</td></tr>
+  <tr><td>İşçilik</td><td class="s">0,2800</td></tr>
+  <tr><td>Makine / ekipman</td><td class="s">0,0700</td></tr>
+  <tr><td>Nakliye ve fire</td><td class="s">0,0500</td></tr>
+  <tr><td>Şantiye gideri</td><td class="s">0,0582</td></tr>
+  <tr><td><b>Toplam çarpan</b></td><td class="s"><b>1,4582</b></td></tr>
+</table>
+<p>Genel gider ve kâr ayrıca %11 olarak eklendiğinden bu çarpanın içinde yer almaması gerekir; ekip bileşenlerin gerçekte neyi kapsadığını teyit etmelidir.</p>
+
+<h2>8. Ekiple tartışılacak sorular</h2>
+<ol>
+  <li>Kanıtsız (C) kalemlerin örnek dağılımı (bölüm 6) makul mü? Hangi kalemler eklenmeli, çıkarılmalı, hangi paylar değişmeli?</li>
+  <li>Mekanik ve elektrik için kalem listesi ve payları (hiç kanıt yok) kim tarafından belirlenecek?</li>
+  <li>Şantiye giderleri temel bedelde ayrı kalem olarak yer almalı mı, yoksa genel gider içinde mi sayılmalı (çift sayım)?</li>
+  <li>1,4582 bedel katsayısı gerçekte neleri kapsıyor? Bileşenleri açık kalemler olarak ayrı mı gösterelim, yoksa tek katsayı olarak mı tutalım?</li>
+  <li>Beton sınıfı etkisi ile beton birim fiyatı arasındaki tutarsızlık nasıl çözülsün (bölüm 4)?</li>
+  <li>Cephe, doğrama, korkuluk için ölçülen değerlere uymak (Cephe &amp; Doğrama payı ≈ %15,6) kabul edilebilir mi?</li>
+  <li>İksa tek sayı olarak mı kalsın, yoksa bileşenlerden mi (veya binanın geometrisinden mi) oluşsun?</li>
+  <li>Kat, blok, paket, nizam gibi çarpanlar bütün bedele uygulanmaya devam mı etsin, yoksa kalem bazına mı taşınsın?</li>
+  <li>Yuvarlama nedeniyle toplamdaki binde birin altındaki sapma kabul edilebilir mi?</li>
+  <li>Fiyatları kim, hangi sıklıkla, hangi kaynaktan güncelleyecek? Güncellemeler nasıl onaylanacak ve kayıt altına alınacak?</li>
+  <li>Malzemenin birim fiyatı ile metrekare başına miktarını ayrı ayrı tutmak istiyor muyuz? İlk aşamada hangi kalemler için?</li>
+</ol>
+
+<h2>9. Sınırlar</h2>
+<ul>
+  <li>Bu rapordaki dağılımların büyük bölümü (C satırları, mekanik ve elektrik) kanıta değil, örnek yargıya dayanır; teknik ofis onayı olmadan doğru kabul edilmemelidir.</li>
+  <li>B satırlarındaki "fiyat kademelerle orantılıdır" varsayımı, ölçülen farkı kalem bedeli saymak için kullanıldı; doğrulanması gerekir.</li>
+  <li>Tutarlar yalnızca taban noktası içindir; alan, kat, paket ve bölge değişince ayrı çarpanlarla ölçeklenir.</li>
+</ul>
+
+</body>
+</html>

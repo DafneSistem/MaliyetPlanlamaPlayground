@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { adamgun, isci, kirilim, nakit } from './grafikler.js';
+import { Bilgi } from './Bilgi.jsx';
 
 /* fare ipucu: svg üzerindeki [data-tip] öğeleri, sayfadaki #tip kutusunu kullanır */
 const tipProps = {
@@ -30,7 +31,7 @@ export function NakitKarti({ r }) {
 
 export function KirilimKarti({ r }) {
   const html = useMemo(() => kirilim(r), [r]);
-  return <div className="card"><h2>İnşaat maliyet kırılımı</h2><Svg id="insvg" viewBox="0 0 330 180" html={html} /></div>;
+  return <div className="card"><h2>İnşaat maliyet kırılımı<Bilgi id="kirilim" /></h2><Svg id="insvg" viewBox="0 0 330 180" html={html} /></div>;
 }
 
 export function IsciKarti({ r }) {

@@ -1,0 +1,32 @@
+# Geliştirme fikirleri
+
+Henüz yapılmamış, değerlendirilecek işler. Hayata geçen fikir buradan çıkarılır ve `CLAUDE.md` §8 çalışma günlüğüne yazılır. Hesap mantığı içeren her fikir `CLAUDE.md` §5b'deki dört yerde belgelenir (model.js başlığı, katsayı etiketi, harita düğümü, §5b).
+
+## A. Ürün sahibinin fikirleri (taslak, ayrıntılar sonra gelecek)
+
+### A1. Satılabilir brüt alan ve başabaş (kâr sıfır) noktası
+Özet akış:
+1. `satılabilirBrütAlan = inşaat alanı × %60` (oran katsayı olacak, öneri adı `satis.brutOran`).
+2. Girdi: tahmini satış fiyatı (₺/m²).
+3. `netSatışTutarı = satılabilirBrütAlan × tahmini satış fiyatı`.
+4. Bundan ana firma karı vb. kesintiler çıkarılır → başabaş noktası (maliyet = gelir).
+
+Henüz belirsiz olanlar (sonra netleşecek):
+- Satış KDV'si nasıl işlenecek (net satış KDV hariç mi?).
+- Ana firma karı ve diğer kesintilerin türü ve oranı.
+- Maliyet tarafı: bugünkü toplam inşaat bedelini mi, dış maliyetler dahil toplamı mı baz alacağız? Arsa, ruhsat, proje, yapı denetim, harç ve finansman bugün kapsam dışı (`Kartlar.jsx` notu).
+- Satış takvimi/hızı gerekecek mi (nakit akışıyla birleşir mi)?
+- Başabaş neyin cinsinden verilecek: gerekli satış ₺/m², gerekli satış alanı ya da satış oranı?
+
+### A2. Malzeme fiyat kataloğu
+Her malzemenin (beton, demir, hafriyat, cephe, doğrama, parke vb.) birim fiyatı katsayılar bölümünde belirlenebilecek.
+Bugünkü durum: yalnız beton/demir/hafriyat için fiyat farkı (`fiyat.*`; formda `fbeton`, `fdemir`, `fhafriyat`) ve seçenek birimleri (`secenek.*`) var; ayrıntılı bir katalog yok.
+Sonraya kalan sorular: malzemelerin kırılım kalemleriyle eşlemesi (`insKirEsle` ile birleşir), fiyatın tarih/kaynak alanı, katalogdan ₺/m² türetmenin mevcut çarpansal modelle uzlaştırılması.
+
+## B. Claude'un 5 önerisi
+
+1. **Senaryo/katsayı seti karşılaştırma.** İki girdiyi ya da iki katsayı setini yan yana koyup farkı (toplam, süre, kırılım) tabloda gösterir. Teknik ofis revizyonlarında "ne değişti" sorusunu tek bakışta yanıtlar. Mevcut `calc` iki kez çağrılır; yeni hesap mantığı gerekmez.
+2. **Duyarlılık (tornado) analizi.** Her girdi ve katsayı ±%10 oynatılınca toplamın ne kadar değiştiğini sıralar. Hangi katsayının teyide öncelikli olduğunu gösterir; bugün sabit olan "±%8 aralık" bu analizden türetilebilir.
+3. **Katsayı seti farkı (diff) ve onay damgası.** Seti `varsayilan.json` ile karşılaştırıp değişen katsayıları listeler. JSON'a ve başlık rozetine `taslak / onaylı`, kontrol eden kişi ve tarih alanı eklenir. Teknik ofis onayı ve bağımsız personel kontrolü sürecini sisteme taşır.
+4. **Nakit akışında ödeme çizgisi ve profil yumuşatma.** `cf.pIns/pMek/pElk` (hakediş ödemeleri) hesaplanıyor ama grafikte yalnız üretim çiziliyor: kümülatif ödeme çizgisi eklenir. Ayrıca `resample` 13 noktalık profili süreye kutu ortalamasıyla gerdiği için 26 ayda her değer ikişer kez tekrarlıyor (merdiven); doğrusal enterpolasyon daha doğal görünür (toplam yine 1'e normalize kalır).
+5. **Tek sayfa rapor (yazdırma/PDF).** Girdiler, kullanılan katsayı seti (ad, sürüm, değişiklik sayısı) ve sonuçlar tek sayfada, sürüm damgalı. Teknik ofis dosyalaması ve imza için; veri zaten ekranda, yalnız düzen gerekir.

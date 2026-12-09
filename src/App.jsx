@@ -14,7 +14,7 @@ import { HesapHaritasi } from './harita/HesapHaritasi.jsx';
 export default function App() {
   const K = useKatsayilar();
   const [f, setF] = useState(() => kurallar(varsayilanForm()));
-  const [harita, setHarita] = useState(false);  // hesap haritası (statik şema) açık mı
+  const [harita, setHarita] = useState(false);  // hesap haritası (güncel girdi/katsayılarla canlı) açık mı
   const [mod, setMod] = useState('pro');  // iç adlar: 'hak' = Hızlı Tahmin, 'pro' = Detaylı Analiz
   const ayarla = useCallback(yama => setF(p => kurallar({ ...p, ...yama })), []);
   const paket = useCallback(seg => setF(p => kurallar(paketUygula(p, seg))), []);
@@ -83,7 +83,7 @@ export default function App() {
         </div>
       </div>
       <KatsayiPaneli K={K} />
-      {harita && <HesapHaritasi kapat={() => setHarita(false)} />}
+      {harita && r && <HesapHaritasi kapat={() => setHarita(false)} g={g} r={r} C={K.katsayilar} setAd={set.ad + (set.varyasyon ? ' · ' + set.varyasyon : '')} degisen={dg} />}
     </>
   );
 }
