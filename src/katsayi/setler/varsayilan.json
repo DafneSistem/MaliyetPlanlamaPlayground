@@ -1,85 +1,284 @@
 {
   "format": "maliyet-katsayi-seti/2",
-  "ad": "Varsayılan (kalibre)",
+  "ad": "Varsayılan",
   "varyasyon": "Temel",
   "yer": "İstanbul (referans)",
   "donem": "2026 Aralık",
   "yonetmelik": "Belirtilmedi",
-  "yazar": "Yeniden yapım (Claude)",
-  "tarih": "2026-12-08",
-  "aciklama": "Eski hesapla.php çıktılarından doğrulanan kurallar + varsayılan girdide örnek sayfaya kalibre edilmiş varsayımlar. Girdi hassasiyetleri (kat, bölge, ağırlıklar) VARSAYIMDIR.",
+  "yazar": "Faz 1",
+  "tarih": "2026-12-09",
+  "aciklama": "Taban: 3000 m², 5 kat, 1 blok, kat yük. 2,9 m, İstanbul, A paketi. Hesap mantığı için src/hesap/model.js başlığına ve Hesap haritasına bakın.",
   "katsayilar": {
     "ref": {
-      "alan": 1500,
+      "alan": 3000,
       "kat": 5,
       "katy": 2.9,
       "bina": 1,
-      "imalat": 47753675,
       "iksa": 450,
-      "demir": 116,
-      "fbeton": 4500,
-      "fdemir": 26000,
-      "fhafriyat": 600
+      "demir": 116
     },
-    "mekM2": 3231.240453,
-    "elkM2": 1845.047925,
-    "mdPerM2": {
-      "ins": 1.6875,
-      "mek": 0.2375,
-      "elk": 0.225
+    "taban": {
+      "ins": 25732.3,
+      "mek": 3186.45,
+      "elk": 1819.47
     },
-    "mdInsExp": 1,
-    "isGunuAy": 24,
-    "nondaireCarpan": 0.45,
-    "nondaireMekElk": 0.6,
-    "w": {
-      "betonarme": 0.28,
-      "sabitInce": 0.22,
-      "cephe": 0.07,
-      "dograma": 0.05,
-      "korkuluk": 0.02,
-      "parke": 0.05,
-      "islak": 0.08,
-      "cati": 0.04,
-      "asansor": 0.04,
-      "genel": 0.15
+    "olcek": {
+      "a": 30673.5,
+      "b": -535.19,
+      "tavan": 18273.7,
+      "kucukAlan": [
+        100,
+        150,
+        200,
+        250,
+        300,
+        350,
+        400,
+        450
+      ],
+      "kucukDeger": [
+        40741.3,
+        39748.4,
+        35354.1,
+        32707.7,
+        30935.4,
+        29662.7,
+        28702.9,
+        27951.9
+      ]
     },
-    "betonM3M2": 0.36,
-    "hafriyatM3M2": 0.9,
-    "katSabit": 0.88,
-    "katYayilan": 0.12,
-    "katyEtki": 0.6,
-    "binaArtis": 0.03,
+    "kat": {
+      "tablo": [
+        1.43576,
+        1.15332,
+        1.05918,
+        1.03228,
+        1,
+        0.978481,
+        0.96311,
+        0.951582,
+        0.942616,
+        0.935443,
+        0.930307,
+        0.926028,
+        0.922407,
+        0.919303,
+        0.916613,
+        0.918223,
+        0.920049,
+        0.922057,
+        0.924283,
+        0.926508,
+        0.928958,
+        0.931408,
+        0.934059,
+        0.936711,
+        0.939362,
+        0.942229,
+        0.945095,
+        0.947962,
+        0.950829,
+        0.953695,
+        0.956731,
+        0.959767,
+        0.962803,
+        0.965838,
+        0.968874,
+        0.972016,
+        0.975157,
+        0.978298,
+        0.98144,
+        0.984581
+      ],
+      "opsiyonOrani": 1.1897
+    },
+    "bina": {
+      "tavan": 6,
+      "kat": [
+        1,
+        2,
+        3,
+        5,
+        10,
+        20,
+        30
+      ],
+      "ins": [
+        0.07082,
+        0.04408,
+        0.032,
+        0.02324,
+        0.01242,
+        0.00745,
+        0.00584
+      ],
+      "ag": [
+        0.05454,
+        0.03214,
+        0.02278,
+        0.01627,
+        0.00852,
+        0.00509,
+        0.00403
+      ],
+      "ay": [
+        0.03,
+        0.03,
+        0.03,
+        0.03,
+        0.019,
+        0.008,
+        0
+      ]
+    },
+    "katy": {
+      "etki": 0.113793
+    },
     "nizam": {
-      "ayrik": 1.04,
-      "kose": 1.02,
+      "ayrik": 1.01241,
+      "kose": 1.00532,
       "b1": 1,
-      "b2": 0.97
+      "b2": 0.991134
     },
     "hiz": {
       "hizli": {
         "maliyet": 1.04,
-        "sure": 0.85
+        "sure": 0.81
       },
       "normal": {
         "maliyet": 1,
         "sure": 1
       },
       "yavas": {
-        "maliyet": 0.97,
-        "sure": 1.25
+        "maliyet": 0.98,
+        "sure": 1.19
       }
     },
-    "otpYokCarpan": 0.96,
-    "olcekUs": -0.03,
-    "sure": {
-      "sabit": 6,
-      "kat": 1.1,
-      "alan": 1.5,
-      "alanUs": 0.6,
-      "min": 4,
-      "max": 60
+    "otp": {
+      "yokCarpan": 0.922731,
+      "yokAy": -2
     },
+    "seg": {
+      "E": {
+        "ins": 0.876835,
+        "mek": 0.889401,
+        "elk": 0.889401,
+        "z": 0.889401,
+        "ay": -1,
+        "agIns": 0.763778,
+        "agMek": 0.660947,
+        "agElk": 0.777778,
+        "paket": {
+          "cephe": 0.9,
+          "parke": 1,
+          "islak": 0.8,
+          "beton": 1,
+          "asansor": 0.7
+        }
+      },
+      "B": {
+        "ins": 0.9447,
+        "mek": 0.9447,
+        "elk": 0.9447,
+        "z": 0.9447,
+        "ay": 0,
+        "agIns": 0.878222,
+        "agMek": 0.813474,
+        "agElk": 0.888889,
+        "paket": {
+          "cephe": 1,
+          "parke": 1,
+          "islak": 0.8,
+          "beton": 1,
+          "asansor": 0.7
+        }
+      },
+      "A": {
+        "ins": 1,
+        "mek": 1,
+        "elk": 1,
+        "z": 1,
+        "ay": 0,
+        "agIns": 1,
+        "agMek": 1,
+        "agElk": 1,
+        "paket": {
+          "cephe": 1,
+          "parke": 1,
+          "islak": 1,
+          "beton": 1,
+          "asansor": 1
+        }
+      },
+      "Aplus": {
+        "ins": 1.06912,
+        "mek": 1.06912,
+        "elk": 1.06912,
+        "z": 1.06912,
+        "ay": 1,
+        "agIns": 1.26411,
+        "agMek": 1.21811,
+        "agElk": 1.11111,
+        "paket": {
+          "cephe": 1.7,
+          "parke": 2,
+          "islak": 1.4,
+          "beton": 1.05,
+          "asansor": 1.4
+        }
+      }
+    },
+    "secenek": {
+      "ins": {
+        "cephe": 1980.53,
+        "dograma": 1484.17,
+        "korkuluk": 660.996,
+        "parke": 457.098,
+        "islak": 457.098,
+        "cati": 544.291,
+        "beton": 3736
+      },
+      "mek": {
+        "islak": 796.611,
+        "asansor": 382.374
+      }
+    },
+    "ilaveCarpan": 1.4582,
+    "fiyat": {
+      "beton0": 3865.84,
+      "demir0": 34378.6,
+      "hafriyat0": 650,
+      "betonM3": 0.662744,
+      "demirM3": 0.67627,
+      "hafriyatM3": 1.3269
+    },
+    "peyzaj": {
+      "kur": 51.078728
+    },
+    "nondaireCarpan": 0.5,
+    "sure": {
+      "a": -18.6,
+      "b": 4.34,
+      "kat": 0.0245,
+      "katTavan": 22.5,
+      "min": 6,
+      "max": 36
+    },
+    "ag": {
+      "ins": 1.6875,
+      "mek": 0.2375,
+      "elk": 0.225,
+      "katOrani": 0.7,
+      "cephe": 0.10125,
+      "parke": 0.03375,
+      "islak": 0.10125,
+      "beton": 0.50625,
+      "demirKg": 0.002619,
+      "iksa": 0.000135,
+      "mekIslak": 0.011875,
+      "mekAsansor": 0.019
+    },
+    "isGunuAy": 24,
     "ggKdvDisi": 0.65,
     "prof": {
       "ins": [
@@ -146,7 +345,7 @@
         0.1
       ]
     ],
-    "ver": "v3-rebuild",
+    "ver": "v4-canli-faz1",
     "odeme": {
       "hakedisOrani": 0.95,
       "teminatAy1": 0.03,
@@ -157,6 +356,10 @@
       "kiraSureOrani": 0.7,
       "tasinmaBirim": 30000,
       "malikM2": 120
+    },
+    "ges": {
+      "katMin": 0.5,
+      "katMax": 1.6
     }
   }
 }

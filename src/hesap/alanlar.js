@@ -2,11 +2,13 @@
  * (netlify/functions) hepsi buradan beslenir; form değişirse AI şeması kendiliğinden değişir.
  * Katsayılara dair hiçbir şey burada yok: AI yalnız bu alanları seçebilir. */
 
+import { DIS_MALIYET } from './model.js';
+
 // seçenek: [anahtar, görünen ad, sayısal değer (verilmezse anahtar sayıdır)]
 const o = (k, ad, v) => ({ k: String(k), ad, v: v === undefined ? parseFloat(k) : v });
 
 export const SAYI = {   // sayı kutuları; ai: [alt, üst] yapay zekâ çıktısı için sınır, attr: <input> özellikleri
-  alan:      { ad: 'Toplam inşaat alanı (m², brüt)', ai: [50, 100000], attr: { min: 50, step: 10 }, v: '1500', not: 'Otopark ve tüm bodrumlar dahil' },
+  alan:      { ad: 'Toplam inşaat alanı (m², brüt)', ai: [50, 100000], attr: { min: 50, step: 10 }, v: '3000', not: 'Otopark ve tüm bodrumlar dahil' },
   kat:       { ad: 'Kat sayısı', ai: [1, 40], attr: {}, v: '5' },
   bina:      { ad: 'Blok sayısı', ai: [1, 20], attr: {}, v: '1' },
   katy:      { ad: 'Kat yüksekliği (m)', ai: [2.4, 4.5], attr: { step: 0.1 }, v: '2.9' },
@@ -109,7 +111,7 @@ export function girdiyeCevir(f, mod) {
 export function aiSemasi(mod) {
   const pro = mod === 'pro', ozellikler = {}, notlar = [];
   for (const k in SAYI) {
-    const a = SAYI[k]; if ((a.pro && !pro) || (a.fiyat && !pro)) continue;
+    const a = SAYI[k]; if ((a.pro && !pro) || (a.fiyat && !pro) || (a.oto && !DIS_MALIYET)) continue;
     ozellikler[k] = { type: 'number', description: a.ad + (a.fiyat ? ' — yalnız kullanıcı açıkça rakam verdiyse doldur, yoksa alanı hiç yazma' : '') };
     if (!a.fiyat) { ozellikler[k].description += ` (${a.ai[0]}–${a.ai[1]})`; }
   }
@@ -129,7 +131,7 @@ export function aiDogrula(ham, mod) {
   for (const k of Object.keys(ham)) {
     const v = ham[k];
     if (k in SAYI) {
-      const a = SAYI[k]; if (a.pro && !pro) continue;
+      const a = SAYI[k]; if ((a.pro && !pro) || (a.oto && !DIS_MALIYET)) continue;
       const n = typeof v === 'number' ? v : parseFloat(v); if (!isFinite(n)) continue;
       cikti[k] = String(Math.min(a.ai[1], Math.max(a.ai[0], k === 'kat' || k === 'bina' || k === 'malik' || k === 'kiraAy' ? Math.round(n) : n)));
     } else if (k in SEC) {

@@ -1,12 +1,16 @@
 import { PILL, SAYI, SEC, SEGAD } from '../hesap/alanlar.js';
 import { fmt } from './Kartlar.jsx';
+import { DIS_MALIYET } from '../hesap/model.js';
 
 /* f: form durumu (metin), ayarla(yama): kuralları uygulayıp günceller, paket(seg): segment paketini yükler */
+// dış maliyet alanları boşken kullanılan varsayılan (calc çıktısındaki dis.*): placeholder olarak gösterilir
+const DIS_VARSAYILAN = { malik: 'malik', kiraAy: 'kiraAy', kira: 'kiraBirim', tasinma: 'tasinmaBirim' };
+
 export function GirdiFormu({ f, mod, ayarla, paket, dis }) {
   const ozelDegisti = id => e => ayarla({ [id]: e.target.value, ...(id in PAKET_ALANLARI ? { ozel: true } : {}) });
   const sayi = (id, etiket) => (
     <div><label htmlFor={id}>{etiket || SAYI[id].ad}</label>
-      <input type="number" id={id} value={f[id]} onChange={ozelDegisti(id)} className={id === 'nondaire' && uyar ? 'uyar' : ''} {...SAYI[id].attr} /></div>
+      <input type="number" id={id} value={f[id]} onChange={ozelDegisti(id)} className={id === 'nondaire' && uyar ? 'uyar' : ''} {...SAYI[id].attr} placeholder={DIS_VARSAYILAN[id] && dis ? String(dis[DIS_VARSAYILAN[id]]) : SAYI[id].attr.placeholder} /></div>
   );
   const sec = (id, etiket, disabled) => (
     <div><label htmlFor={id}>{etiket || SEC[id].ad}</label>
@@ -58,14 +62,14 @@ export function GirdiFormu({ f, mod, ayarla, paket, dis }) {
           <div className="r2">{sec('akilli')}{sec('ges', 'GES')}</div></details>
         <div className="r2">{sayi('gg', 'GG %')}{sayi('kdv', 'KDV %')}</div>
         <div className="hint">KDV %20; ancak genel giderin %65'i (stopaj/tevkifat) KDV matrahından hariç tutulur.</div>
-        <details open><summary>Dış maliyetler (kira yardımı, taşınma)</summary>
+        {DIS_MALIYET && <details open><summary>Dış maliyetler (kira yardımı, taşınma)</summary>
           <div className="r3">{sayi('malik', 'Malik sayısı')}{sayi('kiraAy', 'Kira süresi (ay)')}{sayi('kira', 'Kira ₺/ay (malik başı)')}</div>
           {sayi('tasinma', 'Taşınma ₺ (malik başı, tek sefer)')}
           {dis && <div className="hint" id="disHint">
             Kira yardımı = {fmt(dis.kiraBirim)} ₺ × {dis.malik} malik × {dis.kiraAy} ay = <b>{fmt(dis.kira)} ₺</b><br />
             Taşınma = {fmt(dis.tasinmaBirim)} ₺ × {dis.malik} malik (tek sefer) = <b>{fmt(dis.tasinma)} ₺</b><br />
             Boş alan otomatiktir: malik ≈ alan ÷ {dis.malikM2} m², kira süresi = inşaat süresinin %{Math.round(dis.sureOrani * 100)}'i. Bu tutarlar KDV'siz girilir ve inşaat toplamına dahil edilmez; "Dış maliyetler dahil toplam" satırında ayrıca görünür.</div>}
-        </details>
+        </details>}
       </div>
     </div>
   );

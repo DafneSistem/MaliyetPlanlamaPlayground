@@ -2,13 +2,12 @@ import { useMemo, useRef, useState } from 'react';
 import { KATSAYI_ETIKET as E } from './katsayi-etiketleri.js';
 import { esit, getP, yapraklar } from './katsayilar.js';
 
-const ROZET = { dogrulanmis: ['✓', 'Eski çıktıdan doğrulandı'], kalibre: ['◐', 'Referans noktaya kalibre'] };
 const BOS_FORM = { ad: '', varyasyon: '', yer: '', donem: '', yonetmelik: '', yazar: '', tarih: '', aciklama: '' };
 
 /* Tek katsayı satırı: yazarken geçersiz değer kenarlığı kırmızı yapar, geçerliyse hesaba işler. */
 function Satir({ p, v, taban, duzenle, geriAl }) {
   const et = E[p] || [p, '', 'varsayim', ''], dizi = Array.isArray(v), tv = getP(taban, p), degisti = !esit(v, tv);
-  const r = ROZET[et[2]] || ['?', et[3] || 'Varsayım — teknik ofis ayarlamalı'];
+  const r = ['?', et[3] || 'Varsayım — teknik ofis ayarlamalı'];
   const [metin, setMetin] = useState(null), [kotu, setKotu] = useState(false);
   const gorunen = metin ?? (dizi ? JSON.stringify(v) : String(v));
   const yaz = t => {
@@ -19,7 +18,7 @@ function Satir({ p, v, taban, duzenle, geriAl }) {
   };
   return (
     <div className={'krow' + (degisti ? ' degisti' : '') + (dizi ? ' dizi' : '')} data-p={p}>
-      <div className="ad">{et[0]}<span className={'rozet ' + et[2]} title={r[1]}>{r[0]}</span>
+      <div className="ad">{et[0]}{et[2] === 'varsayim' && <span className="rozet varsayim" title={r[1]}>{r[0]}</span>}
         <small>{et[1]}<br /><code>{p}</code>{degisti ? ' · set: ' + JSON.stringify(tv) : ''}</small></div>
       <input type={dizi ? 'text' : typeof v === 'number' ? 'number' : 'text'} step="any" value={gorunen} style={kotu ? { borderColor: 'var(--bad)' } : undefined}
         onChange={e => yaz(e.target.value)} onBlur={() => { setMetin(null); setKotu(false); }} />

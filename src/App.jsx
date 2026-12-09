@@ -7,7 +7,7 @@ import { aiUygula } from './ai/ai.js';
 import { AiCubugu } from './ai/AiCubugu.jsx';
 import { GirdiFormu } from './ui/GirdiFormu.jsx';
 import { AdamGunKarti, IsciKarti, KirilimKarti, NakitKarti } from './ui/Grafikler.jsx';
-import { AylikTablo, CiktiJson, KontrolKarti, Kartlar } from './ui/Kartlar.jsx';
+import { AylikTablo, CiktiJson, Kartlar } from './ui/Kartlar.jsx';
 import { KatsayiPaneli } from './katsayi/KatsayiPaneli.jsx';
 import { HesapHaritasi } from './harita/HesapHaritasi.jsx';
 
@@ -76,7 +76,6 @@ export default function App() {
               <NakitKarti r={r} />
               <div className="charts2"><KirilimKarti r={r} /><IsciKarti r={r} /></div>
               <AdamGunKarti r={r} />
-              <KontrolKarti r={r} g={g} f={f} katsayilar={K.katsayilar} />
               <AylikTablo r={r} />
               <CiktiJson r={r} />
             </>}

@@ -1,45 +1,31 @@
 import { useState } from 'react';
 import { useSayi } from './hareket.js';
-import { PRESET } from '../hesap/alanlar.js';
+import { DIS_MALIYET } from '../hesap/model.js';
 
 export const fmt = n => Math.round(n).toLocaleString('tr-TR');
 const bicimTL = v => fmt(v) + ' ₺', bicimSayi = fmt;
 
-const HEDEF = [['Toplam', r => r.toplam, 62925017], ['İmalat', r => r.imalat, 47753675], ['GG', r => r.gg, 5252904],
-  ['KDV', r => r.kdv, 9918438], ['Süre (ay)', r => r.ay, 13], ['Adam-gün', r => r.adamgun.top, 3225]];
-
 export function Kartlar({ r, g }) {
-  const toplam = useSayi(r.toplam, bicimTL), birim = useSayi(r.m2, bicimTL), ag = useSayi(r.adamgun.top, bicimSayi);
+  const genel = DIS_MALIYET ? r.dis.genel : r.toplam, toplam = useSayi(genel, bicimTL), birim = useSayi(genel / (g.alan || 1), bicimTL), ag = useSayi(r.adamgun.top, bicimSayi);
   return (
     <>
       <div className="tiles">
-        <div className="tile main"><div className="l">Toplam (KDV dahil)</div><div className="v" id="t-toplam" ref={toplam} /><div className="s" id="t-m2">{fmt(r.m2)} ₺/m²</div></div>
-        <div className="tile"><div className="l">Birim maliyet</div><div className="v" id="t-birim" ref={birim} /><div className="s">₺/m² · KDV dahil</div></div>
+        <div className="tile main"><div className="l">{DIS_MALIYET ? 'Toplam (KDV dahil, dış maliyetler dahil)' : 'Toplam (KDV dahil)'}</div><div className="v" id="t-toplam" ref={toplam} /><div className="s" id="t-m2">{fmt(genel / (g.alan || 1))} ₺/m²{DIS_MALIYET ? ' · inşaat ' + fmt(r.toplam) + ' ₺ + dış ' + fmt(r.dis.toplam) + ' ₺' : ''}</div></div>
+        <div className="tile"><div className="l">Birim maliyet</div><div className="v" id="t-birim" ref={birim} /><div className="s">₺/m² · KDV dahil{DIS_MALIYET ? ' · dış maliyetler dahil' : ''}</div></div>
         <div className="tile"><div className="l">Yapım süresi (saha)</div><div className="v" id="t-ay">{r.ay} ay</div><div className="s" id="t-daire">{g.alan > 0 ? '~' + Math.round(g.alan / 120) + ' daire' : ''}</div></div>
         <div className="tile"><div className="l">Toplam adam-gün</div><div className="v" id="t-ag" ref={ag} /><div className="s" id="t-isci">ort. ~{r.adamgun.isciAvg} işçi/gün</div></div>
       </div>
       <div className="card satirlar">
         <div><span>İmalat (GG hariç)</span><b id="t-imalat">{fmt(r.imalat)} ₺</b></div><div><span>Genel gider</span><b id="t-gg">{fmt(r.gg)} ₺</b></div>
-        <div><span>KDV</span><b id="t-kdv">{fmt(r.kdv)} ₺</b></div><div><span>Aralık ±%8</span><b id="t-aralik">{fmt(r.toplam * 0.92)} – {fmt(r.toplam * 1.08)}</b><i className="olcu" aria-hidden="true" /></div>
+        <div><span>KDV</span><b id="t-kdv">{fmt(r.kdv)} ₺</b></div><div><span>Aralık ±%8</span><b id="t-aralik">{fmt(r.toplam * 0.92 + r.dis.toplam)} – {fmt(r.toplam * 1.08 + r.dis.toplam)}</b><i className="olcu" aria-hidden="true" /></div>
+        {DIS_MALIYET && <>
+        <div><span>İnşaat toplamı (KDV dahil)</span><b id="t-insaat">{fmt(r.toplam)} ₺</b><span>İmalat + GG + KDV</span></div>
         <div><span>Kira yardımı</span><b id="t-kira">{fmt(r.dis.kira)} ₺</b><span>{fmt(r.dis.kiraBirim)} ₺ × {r.dis.malik} malik × {r.dis.kiraAy} ay</span></div>
         <div><span>Taşınma masrafı</span><b id="t-tasinma">{fmt(r.dis.tasinma)} ₺</b><span>{fmt(r.dis.tasinmaBirim)} ₺ × {r.dis.malik} malik (tek sefer)</span></div>
-        <div><span>Dış maliyetler dahil toplam</span><b id="t-genel">{fmt(r.dis.genel)} ₺</b><span>İnşaat toplamı + kira + taşınma</span></div>
-        <div className="mut not-metin"><b>Üstteki toplam yalnızca inşaat (yapım) maliyetidir.</b> Kira yardımı ve taşınma masrafı ayrıca eklenir (KDV'siz, nakit akışı dışı). Ruhsat, proje, yapı denetim, arsa, harçlar ve resmî giderler ile yüklenici kârı hariçtir. Süre yalnızca sahadaki yapım süresidir. Ön tahmindir.</div>
+        <div><span>Toplam (dış maliyetler dahil)</span><b id="t-genel">{fmt(r.dis.genel)} ₺</b><span>İnşaat toplamı + kira + taşınma</span></div></>}
+        <div className="mut not-metin"><b>Toplama kira yardımı ve taşınma masrafı dahildir (KDV/GG uygulanmaz, nakit akışı grafiği yalnız inşaattır).</b> Ruhsat, proje, yapı denetim, arsa, harçlar ve resmî giderler ile yüklenici kârı hariçtir. Süre yalnızca sahadaki yapım süresidir. Ön tahmindir.</div>
       </div>
     </>
-  );
-}
-
-export function KontrolKarti({ r, g, f, katsayilar }) {
-  const gk = { ...g, iksa: g.iksa == null ? katsayilar.ref.iksa : g.iksa };  // hızlı tahmin: iksa = ref.iksa
-  const refGirdi = { alan: 1500, kat: 5, bina: 1, katy: 2.9, arsa: 0, nondaire: 0, bolge: 1, gg: 11, kdv: 20, iksa: 450, demir: 116, fbeton: 0, fdemir: 0, fhafriyat: 0 };
-  const isDef = Object.keys(refGirdi).every(k => gk[k] === refGirdi[k]) && f.seg === 'A' && f.niz === 'b1' && f.otp === 'var' && f.hiz === 'normal'
-    && Object.keys(PRESET.A).every(k => g[k] === PRESET.A[k]);
-  return (
-    <div className="card detay"><h2>Kontrol — varsayılan girdide eski çıktıyla uyum</h2>
-      <div id="ref" className="mut">{isDef
-        ? HEDEF.map(([a, fn, h]) => { const m = fn(r), ok = Math.abs(m - h) <= 1; return <span key={a}>{a}: <b>{fmt(m)}</b> / eski {fmt(h)} <span className={ok ? 'ok' : 'bad'}>{ok ? '✓' : 'Δ ' + fmt(m - h)}</span><br /></span>; })
-        : 'Varsayılan girdide (1500 m², 5 kat, İstanbul, Standart, 1 bitişik, normal hız) eski örnekle karşılaştırma gösterilir: 62.925.017 ₺ · 13 ay · 3.225 adam-gün.'}</div></div>
   );
 }
 

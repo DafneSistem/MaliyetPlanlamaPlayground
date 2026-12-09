@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { aciklama, DUGUMLER, DURUM, KOLON_AD, KULLANIM, OKLAR, ORNEK_BASLIK, TANIM, TUR } from './harita.js';
+import { aciklama, DUGUMLER, HESAPLI_ORNEKLER, KOLON_AD, KULLANIM, OKLAR, ornekSatirlari, TANIM, TUR } from './harita.js';
 
 const KOLLAR = KOLON_AD.map((ad, i) => ({ ad, dugumler: DUGUMLER.filter(d => d.kol === i) }));
 const DUGUM = Object.fromEntries(DUGUMLER.map(d => [d.id, d]));
@@ -23,6 +23,7 @@ const yol = (a, b) => {
  * İki bağımsız seçim: KUTU (tıkla → zinciri: kaynakları ve etkilediği yerler) ve DEĞİŞKEN (formüldeki {ad}'a tıkla → her kutuda vurgulanır).
  * İkisi birlikte de çalışır: soluk kutuda değişken soluk, belirgin kutuda belirgin görünür. Boşluğa tıklayınca ikisi de temizlenir. */
 export function HesapHaritasi({ kapat }) {
+  const [oi, setOi] = useState(0), ornekler = HESAPLI_ORNEKLER, O = ornekler[oi];
   const [sec, setSec] = useState(null), [dv, setDv] = useState(null), [z, setZ] = useState(null), [kutu, setKutu] = useState({}), [boyut, setBoyut] = useState({ w: 0, h: 0 });
   const kanvas = useRef(null), kaydir = useRef(null), dugumRef = useRef({});
 
@@ -75,7 +76,9 @@ export function HesapHaritasi({ kapat }) {
   return (
     <div className="harita" role="dialog" aria-label="Hesap haritası">
       <div className="hbas">
-        <div><h2>Hesap haritası</h2><div className="hint">{ORNEK_BASLIK}</div></div>
+        <div><h2>Hesap haritası</h2><div className="hint">Örnek girdi seçin: kutulardaki sayılar seçili örneğin girdileri ve varsayılan katsayı setiyle hesaplanmıştır (statik harita; formdan bağımsız).</div>
+          <div className="horn" role="group" aria-label="Örnek girdi">{ornekler.map((e, i) => <button key={e.id} className={'act ikincil' + (i === oi ? ' secili' : '')} aria-pressed={i === oi} onClick={() => setOi(i)}>{i + 1}. {e.ad}</button>)}</div>
+          <div className="hint horn-ozet"><b>{O.ozet}</b> — {O.ne} Sonuç: <b>{Math.round(O.r.dis.genel).toLocaleString('tr-TR')} ₺</b> (inşaat {Math.round(O.r.toplam).toLocaleString('tr-TR')} ₺ + dış maliyetler {Math.round(O.r.dis.toplam).toLocaleString('tr-TR')} ₺) · {O.r.ay} ay · {Math.round(O.r.adamgun.top).toLocaleString('tr-TR')} adam-gün</div></div>
         <div className="hkontrol">
           <button className="act ikincil" aria-label="Uzaklaştır" onClick={() => zoom(-.1)}>−</button>
           <span className="mut hzoom">%{Math.round(zz * 100)}</span>
@@ -87,7 +90,6 @@ export function HesapHaritasi({ kapat }) {
       </div>
       <div className="hlejant">
         <span><i className="hnok girdi" />Girdi</span><span><i className="hnok katsayi" />Katsayı</span><span><i className="hnok hesap" />Hesap adımı</span>
-        {Object.entries(DURUM).map(([k, [ik, ad]]) => <span key={k}><span className={'rozet ' + k}>{ik}</span>{ad}</span>)}
         <span className="mut">Kutuya tıklayın: kaynakları ve etkilediği yerler. Formüldeki{' '}<span className="hv" style={{ cursor: 'default' }}>alt çizgili</span>{' '}değişkene tıklayın: her kutuda vurgulanır. Boşluğa tıklayınca temizlenir.</span>
       </div>
       <div className="hgovde">
@@ -111,12 +113,11 @@ export function HesapHaritasi({ kapat }) {
                   <div key={d.id} ref={e => { dugumRef.current[d.id] = e; }} id={'hd-' + d.id} tabIndex={0} role="button" aria-pressed={sec === d.id}
                     className={'hd ' + d.tur + (sec === d.id ? ' secili' : '') + (silik(d) ? ' sol' : '')}
                     onClick={tikla(() => setSec(s => (s === d.id ? null : d.id)))} onKeyDown={tus(() => setSec(s => (s === d.id ? null : d.id)))}>
-                    <div className="hd-ust"><span className="hd-tur">{TUR[d.tur]}</span>
-                      {d.durum && <span className={'rozet ' + d.durum} title={DURUM[d.durum][1]}>{DURUM[d.durum][0]}</span>}</div>
+                    <div className="hd-ust"><span className="hd-tur">{TUR[d.tur]}</span></div>
                     <h3>{d.ad}</h3>
                     <p className="hd-ne">{d.ne}</p>
                     <div className="hd-formul">{d.formul.map((l, j) => <div key={j}>{metin(l)}</div>)}</div>
-                    <div className="hd-ornek"><b>Örnek</b>{d.ornek.map((l, j) => <div key={j}>{metin(l)}</div>)}</div>
+                    <div className="hd-ornek"><b>Örnek</b>{ornekSatirlari(d, O).map((l, j) => <div key={j}>{metin(l)}</div>)}</div>
                     {d.ekran && <div className="hd-alt">Ekranda: {d.ekran}</div>}
                     {d.dosya && <div className="hd-alt"><code>{d.dosya}</code></div>}
                   </div>

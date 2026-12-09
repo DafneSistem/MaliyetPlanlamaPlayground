@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { aiDoldur, belirtecOku, belirtecSil, belirtecYaz } from './ai.js';
 import { suprme } from '../ui/hareket.js';
 import { RobotKontrol } from './RobotKontrol.jsx';
+import { DIS_MALIYET } from '../hesap/model.js';
 
 const ORNEK = 'Örn. Kadıköy\'de 2.400 m² arsa, 7 katlı, otoparklı, orta-üst segment, hızlı bitsin';
 
@@ -29,7 +30,7 @@ export function AiCubugu({ mod, uygula }) {
     const bos = !y.alanlar || !Object.keys(y.alanlar).length;
     if (bos) setHata('Metinden doldurulacak bina bilgisi çıkarılamadı. Alan, kat ya da segment gibi bilgileri ekleyin.');
     else await uygula(y.alanlar);
-    setNotlar([...(y.notlar || []), ...(bos ? [] : [DIS_NOT])]); setBekle(false);
+    setNotlar([...(y.notlar || []), ...(bos || !DIS_MALIYET ? [] : [DIS_NOT])]); setBekle(false);
   }
   const gonder = () => { const p = metin.trim(); if (p && !bekle) calistir(p); };
 

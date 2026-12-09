@@ -168,6 +168,7 @@ body.panel-acik #kpanel{display:flex}
 .harita{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column}
 .hbas{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:12px 24px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
 .hbas h2{margin:0;font-size:16px;line-height:20px;font-weight:500}.hbas .hint{max-width:820px}
+.horn{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}button.act.ikincil.secili{background:var(--acc-soft);border-color:var(--acc);color:var(--acc)}.horn-ozet{max-width:980px}
 .hkontrol{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hzoom{min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
 .hlejant{display:flex;gap:16px;flex-wrap:wrap;align-items:center;padding:8px 24px;background:var(--card);border-bottom:1px solid var(--line);font-size:12px;line-height:16px;color:var(--ink2)}
 .hlejant>span{display:inline-flex;align-items:center}.hlejant .rozet{margin:0 6px 0 0}
