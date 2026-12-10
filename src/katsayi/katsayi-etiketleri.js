@@ -86,15 +86,15 @@ export function etiketle(p, C) {
   const a = p.split('.'), T = (ad, ac, d = 'varsayim', et = '') => [ad, ac, d, et || (d === 'varsayim' ? 'Teknik ofis teyidi bekleyen taslak değer' : '')];
   if (a[0] === 'poz') {
     const z = C?.poz?.[a[1]] || {}, ad = z.ad || a[1];
-    if (a[2] === 'fiyat') return T(ad + ' — birim fiyat (₺/' + (z.birim || 'birim') + ')', 'Poz birim fiyatı. Bütçe birimi piyasaya göre günceller; kalem bedeli = fiyat × miktar × (1 + işçilik oranı). Fiyat bazı: 3000 m², 5 kat, A, İstanbul.', /^P-0[2-4]$/.test(a[1]) ? 'kalibre' : 'varsayim', 'Taslak kalem tutarı (₺/m²); teknik ofis teyidi');
+    if (a[2] === 'fiyat') return T(ad + ' — birim fiyat (₺/' + (z.birim || 'birim') + ')', 'Poz birim fiyatı. Bütçe birimi piyasaya göre günceller; kalem bedeli = fiyat × miktar × (1 + ek gider oranı). Fiyat bazı: 3000 m², 5 kat, A, İstanbul.', /^P-0[2-4]$/.test(a[1]) ? 'kalibre' : 'varsayim', 'Taslak kalem tutarı (₺/m²); teknik ofis teyidi');
     if (a[2] === 'kademe') return T(ad + ' — ' + (SEG_AD[a[3]] || a[3]) + ' kademesi (₺/' + (z.birim || 'birim') + ')', 'Segmentin (Özel seçimde taban segmentin) kalite kademesi için poz birim fiyatı. Küresel kalite oranı yoktur: her pozun üç kademesi ayrı ayarlanır.', 'varsayim', 'Taslak kalem tutarı (₺/m²); kademe fiyatı');
     if (a[2] === 'oran') return T(ad + ' — oran', 'Baz pozun fiyatına oran.', 'kalibre');
     return T(ad + ' — ' + a[2], 'Poz tanım alanı.', 'kalibre');
   }
   if (a[0] === 'kalem') {
     const k = C?.kalem?.[a[1]] || {}, ad = (k.ad || a[1]) + ' (' + (DIS_AD[k.dis] || '') + ')';
-    if (a[2] === 'miktar') return T(ad + ' — miktar (birim/m²)', 'Kalemin 1 m² inşaat alanı başına poz miktarı. Bedel = poz fiyatı × miktar × (1 + işçilik oranı).', 'kalibre');
-    if (a[2] === 'isc') return T(ad + ' — işçilik-makine-fire oranı', 'Poz fiyatına eklenen yerinde işçilik-makine-fire oranı (0,4582 = %45,82). Bu kalemin kendi tek kaynağıdır.', 'varsayim', 'Kalemin işçilik-makine-fire oranı');
+    if (a[2] === 'miktar') return T(ad + ' — miktar (birim/m²)', 'Kalemin 1 m² inşaat alanı başına poz miktarı. Bedel = poz fiyatı × miktar × (1 + ek gider oranı).', 'kalibre');
+    if (a[2] === 'isc') return T(ad + ' — ek gider oranı', 'Poz fiyatına eklenen yerinde ek gider oranı (0,4582 = %45,82). Bu kalemin kendi tek kaynağıdır.', 'varsayim', 'Kalemin ek gider oranı');
     if (a[2] === 'demirKg') return T(ad + ' — demir yoğunluğu (kg/m³ beton)', 'Demir miktarı = beton m³/m² × kg/m³ ÷ 1000 × fire. Formdaki "Demir (kg/m³)" boşsa bu kullanılır.', 'kalibre');
     if (a[2] === 'fire') return T(ad + ' — fire/bindirme çarpanı', 'Demir miktarına uygulanan fire/bindirme çarpanı (1,0204).', 'kalibre');
     return T(ad + ' — ' + a[2], 'Kalem tanım alanı.', 'kalibre');
@@ -102,9 +102,9 @@ export function etiketle(p, C) {
   if (a[0] === 'malzeme') {
     const M = C?.malzeme?.[a[1]] || {}, ad = M.ad || a[1], sec = SEC[M.alan || a[1]]?.sec.find(x => x.k === a[3]), sur = M.surucu === 'daire' ? 'daire' : 'm² inşaat alanı';
     if (a[2] === 'miktar') return T(ad + ' — kullanım çarpanı (' + (M.birim || 'birim') + ' / ' + sur + ')', (M.not || '') + ' Proje bazlı çarpan ileride eklenecek.', 'varsayim', 'Tahmini kullanım miktarı (' + sur + ' başına)');
-    if (a[2] === 'isc') return T(ad + ' — işçilik-makine-fire oranı', 'Malzeme bedeline eklenen yerinde işçilik-makine-fire oranı: kalem bedeli = fiyat × çarpan × (1 + oran). Bu grubun kendi tek kaynağıdır.', 'varsayim', 'Grubun işçilik-makine-fire oranı');
+    if (a[2] === 'isc') return T(ad + ' — ek gider oranı', 'Malzeme bedeline eklenen yerinde ek gider oranı: kalem bedeli = fiyat × çarpan × (1 + oran). Bu grubun kendi tek kaynağıdır.', 'varsayim', 'Grubun ek gider oranı');
     if (a[2] === 'ag') return T(ad + ' — ' + (sec?.ad || a[3]) + ' · adam-gün (adam-gün/' + (M.birim || 'birim') + ')', 'Birim malzeme başına adam-gün. Toplam adam-gün = Σ adam-gün/birim × kullanım çarpanı.', 'varsayim', 'Malzemenin birim başına adam-günü');
-    return T(ad + ' — ' + (sec?.ad || a[3]) + ' · birim fiyat (₺/' + (M.birim || 'birim') + ')', 'Malzemenin (işçilik hariç) birim fiyatı. Seçilirse kalem bedeli = fiyat × kullanım çarpanı × (1 + işçilik oranı); taban/fark ayrımı yoktur, her seçenek tam bedeliyle girer.', 'varsayim', 'Malzeme birim fiyatı (teknik ofis teyidi)');
+    return T(ad + ' — ' + (sec?.ad || a[3]) + ' · birim fiyat (₺/' + (M.birim || 'birim') + ')', 'Malzemenin (işçilik hariç) birim fiyatı. Seçilirse kalem bedeli = fiyat × kullanım çarpanı × (1 + ek gider oranı); taban/fark ayrımı yoktur, her seçenek tam bedeliyle girer.', 'varsayim', 'Malzeme birim fiyatı (teknik ofis teyidi)');
   }
   if (a[0] === 'segment') {
     const sg = SEG_AD[a[1]] || a[1];

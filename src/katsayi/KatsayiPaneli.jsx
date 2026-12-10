@@ -25,7 +25,7 @@ function Satir({ p, v, taban, duzenle, geriAl, C, kal }) {
   };
   return (
     <div className={'krow' + (degisti ? ' degisti' : '') + (dizi ? ' dizi' : '')} data-p={p}>
-      <div className="ad">{et[0]}{et[2] === 'varsayim' && <span className="rozet varsayim" title={r[1]}>{r[0]}</span>}
+      <div className="ad" title={et[1]}>{et[0]}{et[2] === 'varsayim' && <span className="rozet varsayim" title={r[1]}>{r[0]}</span>}
         <small>{et[1]}{kal ? <b> Şu an: {fmtY(kal.bedelM2)} ₺/m² · %{fmtY(kal.pay * 100)} pay</b> : null}<br /><code>{p}</code>{degisti ? ' · set: ' + JSON.stringify(tv) : ''}</small></div>
       <input type={dizi ? 'text' : typeof v === 'number' ? 'number' : 'text'} step="any" value={gorunen} style={kotu ? { borderColor: 'var(--bad)' } : undefined}
         onChange={e => yaz(e.target.value)} onBlur={() => { setMetin(null); setKotu(false); }} />
@@ -56,7 +56,9 @@ export function KatsayiPaneli({ K, g, r }) {
   // bölümlere ayır: bölüm sırası sabit; her bölümde alt başlıklara göre gruplanır
   const bolumler = useMemo(() => {
     const harita = new Map();
-    for (const p of satirlar) { const [b, a] = bolumOf(p, katsayilar); if (!harita.has(b)) harita.set(b, new Map()); const m = harita.get(b); if (!m.has(a)) m.set(a, []); m.get(a).push(p); }
+    // malzeme: önce çarpan (miktar, işçilik), sonra her seçenek için fiyat + adam-gün yan yana
+    const sira = p => { const a = p.split('.'); if (a[0] !== 'malzeme') return 0; if (a[2] === 'miktar') return 0; if (a[2] === 'isc') return 1; const i = Object.keys(katsayilar.malzeme[a[1]]?.fiyat || {}).indexOf(a[3]); return 2 + 2 * i + (a[2] === 'ag' ? 1 : 0); };
+    for (const p of [...satirlar].sort((x, y) => sira(x) - sira(y))) { const [b, a] = bolumOf(p, katsayilar); if (!harita.has(b)) harita.set(b, new Map()); const m = harita.get(b); if (!m.has(a)) m.set(a, []); m.get(a).push(p); }
     return BOLUM_SIRA.map(([b]) => [b, [...(harita.get(b) || [])], [...(harita.get(b)?.values() || [])].reduce((t, L) => t + L.length, 0)]);
   }, [satirlar, katsayilar]);
   const aramada = !!ara.trim();
@@ -112,7 +114,7 @@ export function KatsayiPaneli({ K, g, r }) {
         {gorunen.length && gorunen.some(b => b[2]) ? gorunen.map(([ad, altlar, n]) => (
           <div key={ad} className="kbolum">{aramada && <div className="kbaslik">{ad} <span className="mut">({n})</span></div>}
             {altlar.map(([alt, L]) => <div key={alt}>{alt && <div className="kalt">{alt}</div>}
-              {L.map(p => <Satir key={p} p={p} v={getP(katsayilar, p)} taban={taban} duzenle={K.duzenle} geriAl={K.geriAl} C={katsayilar} kal={kalSatir(p)} />)}</div>)}
+              <div className="kizgara">{L.map(p => <Satir key={p} p={p} v={getP(katsayilar, p)} taban={taban} duzenle={K.duzenle} geriAl={K.geriAl} C={katsayilar} kal={kalSatir(p)} />)}</div></div>)}
           </div>))
           : <div className="mut" style={{ padding: '12px 0' }}>Eşleşen katsayı yok.</div>}
       </div>

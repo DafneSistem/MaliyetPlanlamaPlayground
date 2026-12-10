@@ -5,7 +5,7 @@
  *
  * POZ + MALZEME TABANLI (ileri hesap): taban birimler kalemlerin toplamıdır. Katsayı setindeki bloklar:
  *   poz      fiyatlı temel birimler: 'birim' (mutlak ₺) ya da 'oranli' (oran × baz poz); kalite işaretli pozlarda `kademe: {B, A, Aplus}` (segmentin kademesi seçilir; küresel kalite oranı YOK)
- *   kalem    inşaat/mek/elk ₺/m² satırı: bedel = fiyat × miktar × (1 + işçilik-makine-fire oranı `isc`);  kat: 'tam' (ins: yapı çarpanı Yf) | 'yok' (mek/elk)
+ *   kalem    inşaat/mek/elk ₺/m² satırı: bedel = fiyat × miktar × (1 + ek gider oranı `isc`);  kat: 'tam' (ins: yapı çarpanı Yf) | 'yok' (mek/elk)
  *            poz kalemi: fiyat = pozFiyat(poz, segment), miktar = kalem.miktar (demir: beton m³/m² × demirKg/1000 × fire)
  *            malzeme kalemi: fiyat = SEÇİLEN malzemenin birim fiyatı (g.sec[grup], boşsa segment paketi), miktar = grup miktarı (birim / sürücü), isc = grubun isc'si
  *            ov: formdaki açık birim fiyat (fbeton…) seçilen fiyatın yerine geçer;  otopark: otopark yoksa kalem düşer;  ges: bedel × çatı/kat sınırı
@@ -83,7 +83,7 @@ export function malzemeMiktari(C, grup, alan, daire) {
 }
 /* seçim kimliğinin anahtarı: grubun bağlı olduğu form alanı (ıslak hacim inşaat + tesisat tek seçim) ya da grubun kendisi */
 const secimAnahtari = (C, grup) => C.malzeme[grup].alan || grup;
-/* işçilik-makine-fire oranı: malzeme bağlı kalemde grubun, poz kalemde kalemin kendi yaprağı (yoksa 0) */
+/* ek gider oranı: malzeme bağlı kalemde grubun, poz kalemde kalemin kendi yaprağı (yoksa 0) */
 const iscOrani = (C, k) => (k.malzeme ? C.malzeme[k.malzeme].isc : k.isc) || 0;
 /* kalemin birim fiyatı ve m² inşaat başına miktarı. o = { sec: seçim kimlikleri, seg, alan, daire, demir } */
 function kalemFM(C, k, o) {
@@ -93,7 +93,7 @@ function kalemFM(C, k, o) {
 }
 const taban = C => ({ sec: C.segment.A.secimler, seg: 'A', alan: C.ref.alan, daire: null, demir: 0 });
 
-/* kalem bedeli (₺/m², A paketi, varsayılan seçimler, fiyat bazı projesi): fiyat × miktar × (1 + işçilik oranı) */
+/* kalem bedeli (₺/m², A paketi, varsayılan seçimler, fiyat bazı projesi): fiyat × miktar × (1 + ek gider oranı) */
 export function kalemBedeli(C, k, o = taban(C)) { const [f, m] = kalemFM(C, k, o); return f * m * (1 + iscOrani(C, k)); }
 
 /* taban birimleri (₺/m²): A paketi kalemlerinin toplamı (iksa ve ilaveler seçimlere göre dahil) */
@@ -119,7 +119,7 @@ function calc(g, C) {
   const Fy = 1 + C.katy.etki * (katy - R0.katy), Fh = H.maliyet;
   const gesKat = Math.min(C.ges.katMax, Math.max(C.ges.katMin, R0.kat / kat));   // GES çatı alanı: kat sayısıyla ters orantılı, sınırlı
 
-  // --- kalemler: bedel = seçilen fiyat × miktar × (1 + işçilik oranı); ins kalemleri Yf ile çarpılır ---
+  // --- kalemler: bedel = seçilen fiyat × miktar × (1 + ek gider oranı); ins kalemleri Yf ile çarpılır ---
   const L = { ins: 0, mek: 0, elk: 0 }, gKal = C.kirilim.gruplar.map(() => 0), KB = [], agM = { ins: 0, insS: 0, mek: 0, elk: 0 };   // insS: kat/blok çarpanı almayan (iksa)
   let betonFark = 0, demirFark = 0, hafriyatFark = 0;
   for (const k of KL) {
