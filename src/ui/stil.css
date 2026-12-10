@@ -146,14 +146,14 @@ body.panel-acik #kpanel{display:flex}
 .krow .ad{grid-column:1/-1}
 .krow .ad{font-size:13px;line-height:16px}.krow .ad small{display:block;overflow-wrap:anywhere;color:var(--mut);font-size:12px;line-height:16px;margin-top:2px}
 .krow .ad code{font:11px/16px var(--mono)}
-.girdi{display:grid;grid-template-columns:1fr 24px;gap:4px;align-items:center}
-.girdi input{height:32px;padding:0 8px;font-size:12px;text-align:right;font-family:var(--mono)}
-.girdi.degisti input{background:var(--acc-soft);border-color:var(--acc)}
+.kgirdi{display:grid;grid-template-columns:1fr 24px;gap:4px;align-items:center}
+.kgirdi input{height:32px;padding:0 8px;font-size:12px;text-align:right;font-family:var(--mono)}
+.kgirdi.degisti input{background:var(--acc-soft);border-color:var(--acc)}
 .krow.degisti{background:var(--acc-soft)}
-.girdi .geri{width:24px;height:24px;padding:0;background:none;border:0;border-radius:4px;cursor:pointer;color:var(--acc);display:inline-flex;align-items:center;justify-content:center;visibility:hidden}
-.girdi .geri:hover{background:var(--card)}
-.girdi.degisti .geri{visibility:visible}
-.krow.dizi{grid-template-columns:1fr;grid-column:1/-1}.krow.dizi .girdi input{text-align:left}
+.kgirdi .geri{width:24px;height:24px;padding:0;background:none;border:0;border-radius:4px;cursor:pointer;color:var(--acc);display:inline-flex;align-items:center;justify-content:center;visibility:hidden}
+.kgirdi .geri:hover{background:var(--card)}
+.kgirdi.degisti .geri{visibility:visible}
+.krow.dizi{grid-template-columns:1fr;grid-column:1/-1}.krow.dizi .kgirdi input{text-align:left}
 .rozet{display:inline-block;font:500 11px/16px var(--mono);padding:0 4px;border-radius:4px;margin-left:8px;border:1px solid var(--line2);color:var(--mut);vertical-align:1px}
 .rozet.dogrulanmis{color:var(--ok);border-color:var(--ok)}.rozet.kalibre{color:var(--acc);border-color:var(--acc)}
 #kkaydet{display:none;padding:12px;margin-top:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
@@ -249,7 +249,7 @@ body.panel-acik #kpanel{display:flex}
 .mnot{font-size:11px;line-height:15px;color:var(--mut);margin:2px 0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .mgrid{display:grid;gap:6px 10px;align-items:center}
 .mgrid.m2{grid-template-columns:1fr 1fr;padding:8px;margin-bottom:8px;background:var(--raised);border-radius:6px}
-.mgrid.m2 label{margin:0;font-size:11px;line-height:14px}.mgrid.m2 label .girdi{margin-top:4px}
+.mgrid.m2 label{margin:0;font-size:11px;line-height:14px}.mgrid.m2 label .kgirdi{margin-top:4px}
 .mgrid.m3{grid-template-columns:minmax(80px,1fr) 1.2fr 1fr}
 .mgrid .mh{font-size:11px;color:var(--mut);font-weight:500}
 .mgrid .msec{font-size:12px;line-height:16px}

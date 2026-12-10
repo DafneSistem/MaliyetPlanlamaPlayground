@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { aciklama, DUGUMLER, KOLON_AD, KULLANIM, OKLAR, ornekSatirlari, TANIM, TUR } from './harita.js';
 
+// uzun formül/açıklama içeren sütunlar daha geniş (kart yüksekliği aşırı artmasın); diğerleri 284 px
+const KOL_GEN = { 1: 400, 2: 400, 6: 340 };
 const KOLLAR = KOLON_AD.map((ad, i) => ({ ad, dugumler: DUGUMLER.filter(d => d.kol === i) }));
 const DUGUM = Object.fromEntries(DUGUMLER.map(d => [d.id, d]));
 
@@ -106,7 +108,7 @@ export function HesapHaritasi({ kapat, g, r, C, setAd, degisen }) {
               {OKLAR.filter(([a, b]) => kutu[a] && kutu[b]).sort((p, q) => degKenar(p) - degKenar(q)).map(o => <path key={o.join('>')} d={yol(kutu[o[0]], kutu[o[1]])} className={'hok' + kenarSinif(o)} />)}
             </svg>
             {KOLLAR.map((k, i) => (
-              <div className="hkol" key={i}>
+              <div className="hkol" key={i} style={KOL_GEN[i] ? { width: KOL_GEN[i] } : undefined}>
                 <div className="hkolbas">{k.ad}</div>
                 {k.dugumler.map(d => (
                   <div key={d.id} ref={e => { dugumRef.current[d.id] = e; }} id={'hd-' + d.id} tabIndex={0} role="button" aria-pressed={sec === d.id}

@@ -20,7 +20,7 @@ function Girdi({ p, v, taban, duzenle, geriAl, c }) {
     else { setKotu(false); duzenle(p, t); }
   };
   return (
-    <div className={'girdi' + (degisti ? ' degisti' : '') + (c ? ' ' + c : '')} data-p={p} title={degisti ? 'Set değeri: ' + JSON.stringify(tv) : undefined}>
+    <div className={'kgirdi' + (degisti ? ' degisti' : '') + (c ? ' ' + c : '')} data-p={p} title={degisti ? 'Set değeri: ' + JSON.stringify(tv) : undefined}>
       <input type={dizi ? 'text' : typeof v === 'number' ? 'number' : 'text'} step="any" value={gorunen} style={kotu ? { borderColor: 'var(--bad)' } : undefined}
         onChange={e => yaz(e.target.value)} onBlur={() => { setMetin(null); setKotu(false); }} />
       {!dizi && <button className="geri" title="Setteki değere dön" aria-label="Setteki değere dön" onClick={() => { setMetin(null); geriAl(p); }}>
