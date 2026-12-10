@@ -1,4 +1,4 @@
-/* Dört SVG grafiğin saf çizimi (örnek sayfadaki grafiklerin yeniden yapımı): Maliyet.calc çıktısı → SVG iç metni.
+/* Dört SVG grafiğin saf çizimi: Maliyet.calc çıktısı → SVG iç metni.
  * Üretilen metin yalnız sayılardan ve esc'lenmiş adlardan oluşur; bileşenler dangerouslySetInnerHTML ile basar.
  * Renkler CSS değişkenlerinden (--acc, --n1..--n3). */
 const fmt = n => Math.round(n).toLocaleString('tr-TR');

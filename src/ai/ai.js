@@ -1,13 +1,13 @@
 /* Yapay zekâ çıktısını forma uygulama (saf) + sunucu uçları için istemci yardımcıları.
  * AI yalnız form alanlarını (alanlar.js) değiştirebilir; katsayılara dokunan bir yol yoktur. */
-import { aiDogrula, kurallar, PRESET, paketUygula } from '../hesap/alanlar.js';
+import { aiDogrula, kurallar, paketUygula, SECIM_ALANLARI } from '../hesap/alanlar.js';
 
 /* f: mevcut form durumu, alanlar: sunucudan gelen (aiDogrula'dan geçmiş) düz nesne.
  * Sıra: önce segment paketi, sonra ayrıntı alanları (kullanıcının açık isteği paketi ezer), en sonda kurallar. */
-export function aiUygula(f, ham, mod) {
+export function aiUygula(f, ham, mod, C) {
   const alanlar = aiDogrula(ham, mod), degisen = Object.keys(alanlar);
-  let y = alanlar.seg ? paketUygula(f, alanlar.seg) : { ...f };
-  for (const k of degisen) if (k !== 'seg') { y[k] = alanlar[k]; if (k in PRESET.A) y.ozel = true; }
+  let y = alanlar.seg ? paketUygula(f, alanlar.seg, C) : { ...f };
+  for (const k of degisen) if (k !== 'seg') { y[k] = alanlar[k]; if (SECIM_ALANLARI.includes(k)) y.ozel = true; }
   return { form: kurallar(y), degisen };
 }
 

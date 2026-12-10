@@ -51,7 +51,7 @@ export function CiktiJson({ r }) {
     try { navigator.clipboard.writeText(metin).then(() => setMsg('Kopyalandı.'), no); } catch (e) { no(); }
   };
   return (
-    <div className="card detay"><h2>Çıktı JSON (hesapla.php şeması)</h2><textarea id="out" readOnly style={{ minHeight: 140 }} value={metin} />
+    <div className="card detay"><h2>Çıktı JSON</h2><textarea id="out" readOnly style={{ minHeight: 140 }} value={metin} />
       <div className="btnrow"><button className="act" id="copy" onClick={kopyala}>Kopyala</button><span id="copymsg" className="mut">{msg}</span></div></div>
   );
 }

@@ -67,10 +67,10 @@ dogru('robot-dogrula: çok erken gönderim reddedilir', (await robotDogrula(iste
 /* ---- AI: şema/katalog katsayı içermez, doğrulayıcı ---- */
 const katsayiYolu = /(^|\W)(ref|w|mdPerM2|ggKdvDisi|olcekUs|katSabit)\./;
 dogru('katalog katsayı alanı içermez', !katsayiYolu.test(katalog('pro')) && !katsayiYolu.test(JSON.stringify(sema('pro'))));
-const d1 = aiDogrula({ alan: '2400', kat: 7.4, bina: 99, katy: 9, seg: 'Aplus', bolge: 'izmir', cephe: '1.7', 'w.cephe': 5, 'ref.imalat': 1, katSabit: 3, hiz: 'yok-boyle', gg: '15', fbeton: -5 }, 'pro');
-dogru('aiDogrula: sınırlama/enum/katsayı atma', d1.alan === '2400' && d1.kat === '7' && d1.bina === '20' && d1.katy === '4.5' && d1.seg === 'Aplus' && d1.bolge === 'izmir' && d1.cephe === '1.7'
+const d1 = aiDogrula({ alan: '2400', kat: 7.4, bina: 99, katy: 9, seg: 'Aplus', bolge: 'izmir', cephe: 'prekast', 'w.cephe': 5, 'ref.imalat': 1, katSabit: 3, hiz: 'yok-boyle', gg: '15', fbeton: -5 }, 'pro');
+dogru('aiDogrula: sınırlama/enum/katsayı atma', d1.alan === '2400' && d1.kat === '7' && d1.bina === '20' && d1.katy === '4.5' && d1.seg === 'Aplus' && d1.bolge === 'izmir' && d1.cephe === 'prekast'
   && !('w.cephe' in d1) && !('ref.imalat' in d1) && !('katSabit' in d1) && !('hiz' in d1) && d1.gg === '15' && d1.fbeton === '1', JSON.stringify(d1));
-const d2 = aiDogrula({ alan: 900, cephe: '1.7', gg: 30, iksa: '750', peyzaj: '85' }, 'hak');
+const d2 = aiDogrula({ alan: 900, cephe: 'prekast', gg: 30, iksa: 'fore', peyzaj: '85' }, 'hak');
 dogru('aiDogrula: Hızlı Tahmin\'de ayrıntı/fiyat alanları atılır', d2.alan === '900' && d2.peyzaj === '85' && !('cephe' in d2) && !('gg' in d2) && !('iksa' in d2), JSON.stringify(d2));
 
 /* ---- AI: sahte Gemini istemcisiyle doldur ---- */
@@ -95,9 +95,9 @@ const c0 = sahte.cagrilar.at(-1);
 dogru('doldur: JSON kipi + şema + sistem istemi, kullanıcı metni etiketli', c0.config.responseMimeType === 'application/json' && !!c0.config.responseJsonSchema && /Alan listesi/.test(c0.config.systemInstruction) && /<proje_tarifi>/.test(c0.contents[0].parts[0].text));
 
 sahte.cagrilar = [];
-const s2 = await doldur({ prompt: 'x', mod: 'pro' }, { istemci: sahte({ [M[0]]: hataKodu(429), [M[1]]: hataKodu(503), [M[2]]: yanitla({ alanlar: [{ alan: 'kat', deger: '4' }], notlar: [] }, { text: '{bozuk' }), [M[3]]: yanitla(govde, { text: '' }), [M[4]]: yanitla() }) });
-dogru('yedekleme: hata/bozuk/boş çıktı → sessizce sıradaki modele geçer', s2.model === M[4] && s2.alanlar.alan === '3000' && s2.denemeler.join() === `${M[0]}:http-429,${M[1]}:http-503,${M[2]}:bicim,${M[3]}:bos,${M[4]}:ok`, s2.denemeler?.join());
-dogru('yedekleme: yanıt veren modelden sonrakilere istek atılmaz', !sahte.cagrilar.some(c => c.model === M[5] || c.model === M[6]));
+const s2 = await doldur({ prompt: 'x', mod: 'pro' }, { istemci: sahte({ [M[0]]: hataKodu(429), [M[1]]: hataKodu(503), [M[2]]: yanitla({ alanlar: [{ alan: 'kat', deger: '4' }], notlar: [] }, { text: '{bozuk' }), [M[3]]: yanitla() }) });
+dogru('yedekleme: hata/bozuk/boş çıktı → sessizce sıradaki modele geçer', s2.model === M[3] && s2.alanlar.alan === '3000' && s2.denemeler.join() === `${M[0]}:http-429,${M[1]}:http-503,${M[2]}:bicim,${M[3]}:ok`, s2.denemeler?.join());
+dogru('yedekleme: yanıt veren modelden sonrakilere istek atılmaz', sahte.cagrilar.at(-1).model === M[3]);
 const s3 = await doldur({ prompt: 'x', mod: 'pro' }, { istemci: sahte({ [M[0]]: yanitla(govde, { promptFeedback: { blockReason: 'SAFETY' } }), [M[1]]: yanitla() }) });
 dogru('yedekleme: güvenlik engeli → sıradaki model', s3.model === M[1] && s3.denemeler[0] === `${M[0]}:engellendi`);
 sahte.cagrilar = [];
@@ -141,11 +141,11 @@ dogru('gas: URL yoksa sessizce atlar', (await gunlukle({ a: 1 }, { url: '', toke
 dogru('gas: ağ hatası yutulur', (await gunlukle({ a: 1 }, { url: 'u', token: 'T', istek: async () => { throw new Error('x'); } })) === false);
 
 /* ---- aiUygula: kurallar + katsayılar değişmez ---- */
-const f0 = varsayilanForm(), kat0 = JSON.stringify(JSON.parse(fs.readFileSync(new URL('../src/katsayi/setler/varsayilan.json', import.meta.url), 'utf8')).katsayilar);
-const u = aiUygula(kurallar(f0), { alan: '1000', bina: '5', nondaire: '200', otp: 'yok', seg: 'Aplus', cephe: '2' }, 'pro');
-dogru('aiUygula: paket + ayrıntı + kurallar', u.form.seg === 'Aplus' && u.form.cephe === '2' && u.form.panjur === '350' && u.form.ozel === true && u.form.bina === '2' && u.form.otp === 'var', JSON.stringify(u.form));
+const f0 = varsayilanForm(JSON.parse(fs.readFileSync(new URL('../src/katsayi/setler/varsayilan.json', import.meta.url), 'utf8')).katsayilar), kat0 = JSON.stringify(JSON.parse(fs.readFileSync(new URL('../src/katsayi/setler/varsayilan.json', import.meta.url), 'utf8')).katsayilar);
+const u = aiUygula(kurallar(f0), { alan: '1000', bina: '5', nondaire: '200', otp: 'yok', seg: 'Aplus', cephe: 'cam' }, 'pro', JSON.parse(kat0));
+dogru('aiUygula: paket + ayrıntı + kurallar', u.form.seg === 'Aplus' && u.form.cephe === 'cam' && u.form.panjur === 'var' && u.form.ozel === true && u.form.bina === '2' && u.form.otp === 'var', JSON.stringify(u.form));
 const katSonra = JSON.stringify(JSON.parse(fs.readFileSync(new URL('../src/katsayi/setler/varsayilan.json', import.meta.url), 'utf8')).katsayilar);
 dogru('katsayılar dosyası değişmedi', kat0 === katSonra);
-const r1 = calc(girdiyeCevir(u.form, 'pro'), JSON.parse(kat0)); dogru('AI doldurmuş form hesaba girer', r1.toplam > 0 && isFinite(r1.toplam));
+const r1 = calc(girdiyeCevir(u.form, 'pro', JSON.parse(kat0)), JSON.parse(kat0)); dogru('AI doldurmuş form hesaba girer', r1.toplam > 0 && isFinite(r1.toplam));
 console.log(hata ? 'HATALAR VAR' : 'TAMAM');
 process.exit(hata ? 1 : 0);

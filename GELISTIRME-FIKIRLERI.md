@@ -21,7 +21,7 @@ Henüz belirsiz olanlar (sonra netleşecek):
 ### A2. Malzeme fiyat kataloğu
 Her malzemenin (beton, demir, hafriyat, cephe, doğrama, parke vb.) birim fiyatı katsayılar bölümünde belirlenebilecek.
 Bugünkü durum: yalnız beton/demir/hafriyat için fiyat farkı (`fiyat.*`; formda `fbeton`, `fdemir`, `fhafriyat`) ve seçenek birimleri (`secenek.*`) var; ayrıntılı bir katalog yok.
-Sonraya kalan sorular: malzemelerin kırılım kalemleriyle eşlemesi (`insKirEsle` ile birleşir), fiyatın tarih/kaynak alanı, katalogdan ₺/m² türetmenin mevcut çarpansal modelle uzlaştırılması.
+**Durum (2026-12-10): büyük ölçüde yapıldı.** Poz tabanlı model (`poz`, `kalem`, `secim`, `segment`; bkz. kök CLAUDE.md §5d, `MALZEME-KATALOGU.md`): fiyatlar panelde "Birim fiyatlar (pozlar)" bölümünde, kalemler kırılım gruplarına doğrudan bağlı, taban birim kalem toplamı. Kalanlar: pozlara fiyat **tarih/kaynak/onay** alanı, C kalemlerinin gerçek pozlara bölünmesi, P-03 ek oranının işçilik/makine/fire pozlarına açılması, kat/blok eğrilerinin kalem bazına taşınması (adam-günün poz işçilik-gününden türetilmesi).
 
 ## B. Claude'un 5 önerisi
 

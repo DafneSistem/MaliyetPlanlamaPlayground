@@ -4,5 +4,5 @@
 export const BILGI_MAX = 50;
 
 export const BILGI = {
-  kirilim: 'Taban pay + seçim farkı; Σ = inşaat bedeli'
+  kirilim: 'Kalem grupları toplamı = inşaat bedeli'
 };

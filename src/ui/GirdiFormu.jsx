@@ -1,12 +1,15 @@
-import { PILL, SAYI, SEC, SEGAD } from '../hesap/alanlar.js';
+import { PILL, SAYI, SEC, SEGAD, SECIM_ALANLARI, secimMetni } from '../hesap/alanlar.js';
+import { useState } from 'react';
 import { fmt } from './Kartlar.jsx';
+import { SegmentAyarlari } from './SegmentAyarlari.jsx';
 import { DIS_MALIYET } from '../hesap/model.js';
 
 /* f: form durumu (metin), ayarla(yama): kuralları uygulayıp günceller, paket(seg): segment paketini yükler */
 // dış maliyet alanları boşken kullanılan varsayılan (calc çıktısındaki dis.*): placeholder olarak gösterilir
 const DIS_VARSAYILAN = { malik: 'malik', kiraAy: 'kiraAy', kira: 'kiraBirim', tasinma: 'tasinmaBirim' };
 
-export function GirdiFormu({ f, mod, ayarla, paket, dis }) {
+export function GirdiFormu({ f, mod, ayarla, paket, dis, C, duzenle }) {
+  const [segAc, setSegAc] = useState(false);
   const ozelDegisti = id => e => ayarla({ [id]: e.target.value, ...(id in PAKET_ALANLARI ? { ozel: true } : {}) });
   const sayi = (id, etiket) => (
     <div><label htmlFor={id}>{etiket || SAYI[id].ad}</label>
@@ -14,17 +17,17 @@ export function GirdiFormu({ f, mod, ayarla, paket, dis }) {
   );
   const sec = (id, etiket, disabled) => (
     <div><label htmlFor={id}>{etiket || SEC[id].ad}</label>
-      <select id={id} value={f[id]} disabled={disabled} onChange={ozelDegisti(id)}>{SEC[id].sec.map(s => <option key={s.k} value={s.k}>{s.ad}</option>)}</select></div>
+      <select id={id} value={f[id]} disabled={disabled} onChange={ozelDegisti(id)}>{SEC[id].sec.map(s => <option key={s.k} value={s.k}>{s.ad}{secimMetni(C, id, s.k)}</option>)}</select></div>
   );
+  const hak = mod === 'hak';
   const pills = (id, kilit) => (
-    <div className="pills" id={id}>{PILL[id].sec.map(s => {
+    <div className="pills" id={id}>{[...PILL[id].sec, ...(id === 'seg' && !hak ? [{ k: 'ozel', ad: 'Özel' }] : [])].map(s => {
       const dis = kilit ? kilit(s.k) : false;
-      return <button key={s.k} className={'pill' + (f[id] === s.k ? ' on' : '')} disabled={dis} style={dis ? { opacity: .4 } : undefined}
-        onClick={() => (id === 'seg' ? paket(s.k) : ayarla({ [id]: s.k }))}>{s.ad}</button>;
+      return <button key={s.k} className={'pill' + ((id === 'seg' && !hak && f.ozel ? s.k === 'ozel' : f[id] === s.k) ? ' on' : '')} disabled={dis} style={dis ? { opacity: .4 } : undefined}
+        onClick={() => (id === 'seg' ? (s.k === 'ozel' ? ayarla({ ozel: true }) : paket(s.k)) : ayarla({ [id]: s.k }))}>{s.ad}</button>;
     })}</div>
   );
   const nd = parseFloat(f.nondaire) || 0, uyar = nd === 0 && f.otp === 'var', alan = parseFloat(f.alan) || 0;
-  const hak = mod === 'hak';
   return (
     <div className="card"><h2>Bina bilgileri</h2>
       {sayi('alan')}
@@ -33,9 +36,12 @@ export function GirdiFormu({ f, mod, ayarla, paket, dis }) {
       <div className="hint" id="katbinaHint">{f.kis ? `${fmt(alan)} m² için en çok ${f.maxBina} blok mantıklı — blok ${f.maxBina}'e sınırlandı.` : 'Kat arttıkça temel+çatı yayılır → m² birim düşer. Blok arttıkça artar.'}</div>
       <div className="r2">{sayi('arsa', 'Arsa (m², ops.)')}{sec('peyzaj')}</div>
       {sec('bolge')}
-      <label>Segment (seçenekleri doldurur)</label>{pills('seg')}
+      <div className="seglabel"><label>Segment (seçenekleri doldurur)</label><button className="segayar" id="segayar" title="Segment ayarları" aria-label="Segment ayarları" onClick={() => setSegAc(true)}>
+        <svg className="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg></button></div>
+      {pills('seg')}
+      {segAc && <SegmentAyarlari C={C} duzenle={duzenle} ilk={f.seg} kapat={() => setSegAc(false)} />}
       <div className="hint" id="segstat">{f.ozel && !hak
-        ? <>Paket: {SEGAD[f.seg]} · <b>özelleştirildi</b> — <a href="#" id="pakedon" onClick={e => { e.preventDefault(); paket(f.seg); }}>pakete dön</a></>
+        ? <>Özel seçimler (taban segment: {SEGAD[f.seg]}) — <a href="#" id="pakedon" onClick={e => { e.preventDefault(); paket(f.seg); }}>{SEGAD[f.seg]} paketine dön</a></>
         : `Paket: ${SEGAD[f.seg]} · ${hak ? 'seçimler pakete göre' : 'varsayılan seçimler yansıtıldı'}`}</div>
       <label>Nizam</label>{pills('niz')}
       <label>Bodrum + otopark</label>{pills('otp', k => nd > 0 && k === 'yok')}
@@ -75,5 +81,5 @@ export function GirdiFormu({ f, mod, ayarla, paket, dis }) {
   );
 }
 
-// paket alanlarından biri elle değişirse "özelleştirildi" (örnek sayfadaki gibi; fiyat/oran/mali alanlar hariç)
-const PAKET_ALANLARI = { cephe: 1, dograma: 1, korkuluk: 1, parke: 1, islak: 1, cati: 1, asansor: 1, panjur: 1, ankastre: 1, akilli: 1, ges: 1, beton: 1, kapidolap: 1, tezgah: 1, asmatavan: 1, klima: 1 };
+// paket alanlarından biri elle değişirse "özelleştirildi" (fiyat/oran/mali alanlar hariç)
+const PAKET_ALANLARI = Object.fromEntries(SECIM_ALANLARI.filter(k => k !== 'iksa').map(k => [k, 1]));

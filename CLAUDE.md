@@ -9,19 +9,17 @@ Kentsel dönüşüm (konut) projeleri için m² bazlı **inşaat maliyeti, süre
 ekip içi kullanıma uygun yeniden yapımı (Vite + React, Netlify'da yayın). Teknik ofis **katsayılarla oynayıp** sonuçları görebilmeli; farklı kişiler
 farklı katsayı setleri (varyasyonlar) kullanabilmeli.
 
-Köken: RETACON'un yayındaki "Kentsel Dönüşüm Maliyet & İş Programı Hesaplama" aracı (`retacon.com.tr/insaatmaliyet/`).
-Orijinalde hesap sunucu tarafında `hesapla.php` içindeydi; **bu dosya kayboldu** (hosting hesabına erişim yok).
-Bu proje onun yerine geçen yeniden yapımdır. **Netlify'da yayınlanır** (sırlar yalnızca sunucu fonksiyonlarında; bkz. §9). İlk sürüm düz script + `file://` idi; artık derleme adımı var.
+Proje bağımsız yürütülür; hesap mantığının tek kaynağı bu depo ve teknik ofis kararlarıdır. **Netlify'da yayınlanır** (sırlar yalnızca sunucu fonksiyonlarında; bkz. §9). İlk sürüm düz script + `file://` idi; artık derleme adımı var.
 
 ## 2. Durum (2026-12-09)
 
-- ✅ Hesap çekirdeği Faz 1'de yeniden kuruldu (`src/hesap/model.js`). **Eski sistemle/canlı araçla uyum artık hedef değil: yapı bağımsız geliştirilir.** Faz 0/1 ölçüm çalışması yalnız tarihçedir (§5c, `test/kalibrasyon/`). `npm test`: taban regresyonu, tutarlılık, dış maliyet, harita, etiketler.
-- ✅ React'a taşındı (Vite + JS); görünüm/sonuçlar eski sürümle birebir doğrulandı.
+- ✅ Hesap çekirdeği **poz tabanlıdır** (ileri hesap; `src/hesap/model.js`): taban birimler sabit katsayı değil, kalemlerin toplamıdır (§5d). Geçiş öncesi modelin çıktısı `test/referans-eski.json`'da dondurulmuştur. `npm test`: taban regresyonu, poz/kalem testleri, eski modelle uyum (331 senaryo), tutarlılık, dış maliyet, harita, etiketler.
+- ✅ React'a taşındı (Vite + JS);
 - ✅ AI destekli bina bilgisi doldurma + robot (şekil çizme) kontrolü + GAS günlüğü kodu yazıldı ve sahte istemciyle uçtan uca test edildi. **Canlı Gemini/GAS/Netlify çağrısı henüz yapılmadı** (kurulum §9).
 - ✅ Katsayı paneli (sağ kenar), set/varyasyon yönetimi, JSON içe/dışa aktarma çalışıyor.
 - ✅ Katsayı panelinde yalnız "?" (varsayım) rozeti kalır; eski-sistem rozetleri (✓ ◐) ve haritadaki durum rozetleri/"kontrol" kartı kaldırıldı.
 - ✅ **Kira yardımı ve taşınma AÇIK** (`DIS_MALIYET = true`, `model.js`): genel toplama eklenir (`r.dis.genel = toplam + kira + taşınma`; KDV/GG uygulanmaz). Ekrandaki ana "Toplam", ₺/m² ve ±%8 aralığı dış maliyet dahildir; GG/KDV, adam-gün ve nakit akışı yalnız inşaat üzerindedir. Bayrağı `false` yapmak hepsini gizler.
-- ✅ **İnşaat kırılımı dinamik** (`insKir` taban payı + `insKirEsle` farkları; toplam değişmez) ve kartlarda **merkezi bilgi rozeti** (`src/ui/bilgi.js`, ≤50 kr; şimdilik yalnız kırılım kartında).
+- ✅ **İnşaat kırılımı** kalem gruplarının doğrudan toplamıdır (`kirilim.gruplar`; toplam = inşaat bedeli) ve kartlarda **merkezi bilgi rozeti** (`src/ui/bilgi.js`, ≤50 kr; şimdilik yalnız kırılım kartında).
 - ⏳ Henüz yok: çoklu kullanıcı/paylaşım altyapısı, canlı yayın doğrulaması.
 
 ## 2b. Teknik ofis süreci
@@ -73,44 +71,30 @@ Bir **set** = bir `.json` dosyası:
 - Panelde düzenleme anında hesaba yansır. Çalışma kopyası kaydedilmese de sayfa yenilemede korunur.
 - Katsayılar **global tek düz liste**dir; Hızlı Tahmin ve Detaylı Analiz sekmeleri AYNI katsayıları kullanır, sekmeye göre süzme/ayrım yoktur.
 - **Sekmeler** (Hızlı Tahmin / Detaylı Analiz; iç adlar `hak`/`pro`, `body.promode`) yalnızca girdi ve görünüm detayı farkıdır: Detaylı Analiz = tüm girdiler, tüm paneller, yoğun. Hızlı Tahmin = detay girdiler (iksa, beton, cephe, iç imalat, ilaveler, GG/KDV) gizli;
-  hesap segment paketinden (`PRESET`, `app.js`) ve varsayılanlardan (GG 11, KDV 20, iksa=`ref.iksa`) beslenir.
-- Her katsayının rozeti: **✓ doğrulanmış**, **◐ kalibre**, **? varsayım** (üstüne gelince neyi etkilediği yazar, ≤50 karakter).
+  hesap segment ön ayarından (`segment.*.secimler`) ve varsayılanlardan (GG 11, KDV 20, iksa=`ref.iksa`) beslenir.
+- Her katsayının rozeti: **? varsayım** (diğer durumlar yalnız kayıt amaçlıdır) (üstüne gelince neyi etkilediği yazar, ≤50 karakter).
 - Yeni katsayı eklerken: `model.js` içinde kullan → `src/katsayi/setler/varsayilan.json`'a ekle →
   `src/katsayi/katsayi-etiketleri.js`'e etiket ekle (varsayımsa etki metni ≤50 kr) → `npm test`
   (test, etiketlerin varlığını ve etki uzunluğunu denetler).
 
-**Genel fiyat seviyesini** değiştirmek için `taban.ins`, `taban.mek`, `taban.elk` (taban ₺/m²; A paketi, 3000 m², 5 kat) ölçeklenir; ölçek eğrisi `olcek.*`. Katsayı seti yapısı model.js başlığında. Eski (Faz 0 öncesi) setler ve tarayıcıdaki eski çalışma kopyaları yeni modelle uyumsuzdur: localStorage anahtarı `maliyet.katsayi.v2`ye yükseltildi, eski yerel setler/çalışma kopyası görünmez (JSON dışa aktarılmışsa kullanılamaz).
+**Genel fiyat seviyesini** değiştirmek için `poz.*.fiyat` (birim fiyatlar) ve `kalem.*.miktar` kullanılır; taban ₺/m² kalemlerin toplamıdır (A paketi, 3000 m², 5 kat referansı); ölçek eğrisi `olcek.*`. Katsayı seti yapısı model.js başlığında. Eski (poz öncesi) setler yeni modelle uyumsuzdur: eksik blokları varsayılandan tamamlanır ama `taban/seg/secenek` anahtarları artık kullanılmaz; eski yerel setleri yeniden oluşturun.
 
-## 5. Eski sistemden doğrulanan bilgiler
+## 5. Hesap kuralları (GG/KDV/ödeme/adam-gün)
 
-Kaynaklar: kayıtlı örnek sayfa (`Kentsel_Dönüşüm_Maliyet_…_örnek.htm`) ve bir `hesapla.php` JSON çıktısı (`ver: "v2-aplus23200"`).
-
-**Mimari**: arayüz girdileri `POST hesapla.php` ile gönderir, JSON alır, yalnızca çizer. JS tarafında sadece segment
-preset'leri, blok sayısı sınırı (alan/400), "±%8 aralık" (toplam×0.92–1.08) ve "~daire = alan/120" vardı.
-
-**Birebir doğrulanan kurallar** (JSON'dan yeniden üretildi, hata < 1e-9) — `model.js` içinde:
+Arayüzde yalnız: segment ön ayarı, blok sayısı sınırı (alan/400), "±%8 aralık" (toplam×0.92–1.08) ve "~daire = alan/120". Kurallar `model.js` içinde:
 - `gg = imalat × GG%`; `kdv = (imalat + gg×0.35) × KDV%` (GG'nin %65'i KDV matrahı dışı); `toplam = imalat + gg + kdv`.
 - Nakit akışı **KDV dahil toplam** üzerinden, disiplin (inşaat/mek/elk) imalat payıyla dağıtılır; aylık üretim ∝ aylık işçi profili.
 - Ödeme: bir sonraki ay üretimin %95'i; kalan %5 teminat → bitişten 1 ay sonra %3, 2 ay sonra %2 (dizi uzunluğu = ay+3).
-- Adam-gün = Σ aylık işçi × 24; mek 0,2375 ve elk 0,225 adam-gün/m²; inşaat 1,6875 adam-gün/m² (örnek sayfa, 1500 m²).
-- İnşaat kırılımı eski/canlı araçta sabit oran: kaba %48 · kaba-ince %14 · ince %28 · cephe-doğrama %10 (bizde artık yalnız taban nokta payıdır; kırılım dinamiktir, bkz. §5b).
-- Mekanik 3.231,24 ₺/m², elektrik 1.845,05 ₺/m² (1500 m² örneğinde); örnek sayfa ve JSON'da aynı çıktılar.
+- Adam-gün = Σ aylık işçi × 24; mek 0,2375 ve elk 0,225 adam-gün/m²; inşaat 1,6875 adam-gün/m².
+- Kırılım dinamiktir (kalem grupları toplamı), bkz. §5b/§5d.
 
-**Eski referans çıktı** (eski örnek sayfa; artık canlı araç tabanı kullanılıyor, bkz. §5c) (girdi: 1500 m², 5 kat, 1 blok, kat yük. 2,90, İstanbul, Standart, 1 bitişik, otopark var, normal hız, mini kazık, C30, GG %11, KDV %20):
-toplam 62.925.017 ₺ · imalat 47.753.675 ₺ · GG 5.252.904 ₺ · KDV 9.918.438 ₺ · 41.950 ₺/m² · 13 ay · 3.225 adam-gün · ~10 işçi/gün.
+## 5c. Model eğrilerinin davranışı (bilinen tuhaflıklar)
 
-**Çözülemeyenler**: JSON'daki `kur` (51,034303) değeri; fiyatların kura endeksli olup olmadığı bilinmiyor
-(modelde `kur` kullanılmıyor, çıktıda `null`). `ver` etiketindeki "aplus23200" anlamı belirsiz.
-Örnek sayfa ile JSON'un girdileri aynı değil (JSON girdileri bilinmiyor): imalat oranı 0,9791, inşaat adam-günü oranı 0,964.
-
-## 5c. Canlı araçtan kalibrasyon (Faz 0 + Faz 1) ve absürt bulgular
-
-Kaynak: canlı sitenin headless Chrome ile toplanan 431 senaryosu (`test/kalibrasyon/faz0/`: `topla.js`, `canli-veri.json`, `dogrulama.json` (kullanıcının 22 örneği), `harita-canli.json`, `RAPOR.md`).
-Taban: **3000 m², 5 kat, 1 blok, kat yük. 2,9, İstanbul, A paketi, 1 bitişik, otopark var, normal hız** → toplam 124.105.382 ₺ · 16 ay · 6.450 adam-gün.
-Faz 1: `test/kalibrasyon/faz1/` (`baslangic.mjs` ilk katsayı tohumu — sonradan elle ince ayar yapıldı, **yeniden çalıştırmayın**; `degerlendir.mjs` ölçüm; `kotu.mjs`).
-Ana bulgular (model bunları aynen taklit eder): girdiler çoğunlukla ayrılabilir çarpanlar; ölçek `ins ₺/m² = a + b·ln(alan)` (500–18.274 m²); 500 m² altı sert tablo; kat eğrisi süreksiz; blok etkisi kata ters orantılı ve 6'da durur; süre `a + b·ln(alan)` (kat 1–10 etkisiz); adam-gün m² başına sabit (alan/fiyat/hızdan bağımsız); bölge yalnız bedeli çarpar; peyzaj kurla çarpılır.
-**Absürt (canlı araçta var, bizde taklit edildi, bilinçli):** 18.274 m² üstü ₺/m² sabit (tavan) · 500 m² altı sert prim · kat eğrisi 15'te en düşük, sonra yükselir · blok 6'dan sonra etkisiz · kat 1–10 süreyi değiştirmez · peyzaj ₺ etiketli ama `kur` (51,08) ile çarpılır · segment çarpanları gizli ve seçenek birimlerini ölçekler · adam-gün alandan bağımsız m² başına · 150.000 m² tek blok izin veriliyor.
-Bilinen sapmalar: süre ±1–2 ay (yuvarlama sınırları), adam-gün bazı kombinasyonlarda ~%3, çok küçük alan ve uç değerler ölçülmedi.
+Ölçek, kat, blok, süre ve adam-gün eğrileri listesel/tablo mantıklardır ve kalır (bkz. §5d). Teknik ofisin gözden geçirebileceği tuhaflıklar (hepsi katsayıdır, panelden değiştirilir):
+- Ölçek `ins ₺/m² = a + b·ln(alan)` (500 – `olcek.tavan` m²); tavandan sonra ₺/m² sabit; 500 m² altı sert prim tablosu.
+- Kat eğrisi süreksizdir: 15 katta en düşük, sonra yükselir. Blok etkisi kata ters orantılıdır ve `bina.tavan` (6) blokta durur.
+- Süre `a + b·ln(alan)`; kat 1–10 süreyi değiştirmez. Adam-gün m² başına sabittir (alan/fiyat/hızdan bağımsız). Bölge yalnız bedeli çarpar.
+- Peyzaj ₺ etiketli olsa da `peyzaj.kur` ile çarpılır.
 
 ## 5b. Hesap mantığı kaydı ve belgeleme kuralı (KALICI KURAL)
 
@@ -123,19 +107,34 @@ Her yeni hesap mantığı **dört yerde** belgelenir (yönetici "bu nasıl hesap
 
 | Mantık | Formül | Girdi (form) → boşsa katsayı |
 |---|---|---|
-| **İnşaat kırılımı** (`r.insKir`; toplam değişmez, yalnız dağılım) | `taban = yapı + Fku·Fbu·ilaveCarpan·ref.iksa` → `insKir` paylarıyla 4 kaleme; seçenek/ilave/iksa/fiyat farkları `insKirEsle[girdi]` ile ilgili kaleme eklenir; hepsi `R·Fy·Fh·bölge·eff` ile ölçeklenir; peyzaj `insKirEsle.peyzaj` kalemine | `insKir` = taban payları (0,48/0,14/0,28/0,10) · `insKirEsle` = girdi → kalem (0 Kaba Yapı · 1 Kaba İnce · 2 İnce Yapı · 3 Cephe & Doğrama; **varsayım**, teknik ofis teyidi bekler) |
+| **İnşaat kırılımı** (`r.insKir`; Σ = inşaat bedeli) | grup = Σ tam kalem·`Fk·Fb·Fn` + Σ opsiyon kalem·`Fku·Fbu`; hepsi `R·Fy·Fh·bölge·eff` ile ölçeklenir; peyzaj `kirilim.peyzaj` grubuna | `kalem.*.grup` (0 Kaba Yapı · 1 Kaba İnce · 2 İnce Yapı · 3 Cephe & Doğrama) · `kirilim.gruplar` |
+| **Poz tabanlı taban birim** (`poz`, `kalem`, `secim`, `segment`) | kalem bedeli = poz fiyatı × miktar/m² × (1 + ek poz oranı); `S0` = Σ tam kalem; segment = seçim kombinasyonu + kalite oranı | `poz.*.fiyat/oran` (grup 3) · `kalem.*.miktar/ek` · `secim.*` (alternatif oran/₺) · `segment.*` (ön ayar); **C kalemleri ve kalite oranları varsayımdır** |
 | **Dış maliyetler** (`DIS_MALIYET=true`; genel toplama eklenir; KDV/GG yok; nakit akışına girmez) | `kira = kira₺/ay × malik × kira süresi(ay)`; `taşınma = birim₺ × malik` (tek sefer); `genel toplam = toplam + kira + taşınma` | `malik` → `dis.malikM2` (alan ÷ 120, yuvarla) · `kiraAy` → `dis.kiraSureOrani` (inşaat süresi × 0,7, yuvarla) · `kira` → `dis.kiraAylik` (25.000) · `tasinma` → `dis.tasinmaBirim` (30.000) |
 
 - Dış maliyet alanları `alanlar.js`'te `oto: true` (boş = otomatik, `0` yazılırsa gerçekten 0) ve `fiyat: true` (AI kendiliğinden doldurmaz). Her AI sonucunda `AiCubugu.jsx` sabit bir hatırlatma notu ekler: bu alanları kontrol edin.
 - Başlıktaki "Toplam" = inşaat toplamı + dış maliyetler; ±%8 aralığı yalnız inşaat kısmına uygulanır (dış maliyetler sabit eklenir); nakit akışı grafiği ve aylık tablo yalnız inşaattır. Dış maliyetler ayrı satırlarda ve "Toplam (dış maliyetler dahil)" olarak görünür.
 
+## 5d. Poz tabanlı model ve girdi grupları (2026-12-10)
+
+**Neden:** taban inşaat birimi (26.389 ₺/m²) tek bir sabit sayıydı; artık bütçe/teknik birim pozların fiyatını güncelleyerek sistemi gerçeğe çeker. Sayılar bugünkü değerlerden **geri hesapla tohumlandı** (`test/tohum.mjs`, tek seferlik): yeni model eski modelden ≤ %0,2 sapar (`test/referans-eski.json`, 331 senaryo; mek/elk/adam-gün/süre birebir).
+
+**Girdi grupları:** 1 Proje bilgisi (form) · 2 Kalite/malzeme seçimi (form; segment ön ayar) · 3 Birim fiyatlar (`poz.*`, `dis.kiraAylik/tasinmaBirim`) · 4 Ticari kurallar (`ggKdvDisi`, `odeme.*`, `dis.kiraSureOrani/malikM2`) · 5 Model katsayıları (`olcek`, `kat`, `bina`, `sure`, `ag`, `prof`… **kilitsiz**; panelde bölüm). Katsayı paneli bu bölümlerle gruplanır (`bolumOf` ← `katsayi-etiketleri.js`).
+
+**Bloklar (`varsayilan.json`):**
+- `poz`: `birim` (mutlak ₺), `oranli` (oran × `baz` poz; bütçe baz pozu günceller, bağlılar izler), `ek` (P-03 = yerinde işçilik-makine-fire eki; eski `ilaveCarpan − 1`). Örnek pozlar P-01 beton, P-02 demir, P-03 ek, P-04 hafriyat (gerçek fiyat); P-10…P-44 kalem tutarını taşıyan **taslak** pozlardır (teknik ofis detaylandıracak).
+- `kalem`: `{ad, grup, dis (ins|mek|elk), kat (tam|opsiyon|yok), poz, miktar, ek, secim, ov, olcek, otopark, kalite | ilave }`. `tam` kalemler yapı çarpanlarını (Fk·Fb·Fn), `opsiyon` kalemler (iksa, ilaveler, seçim/fiyat farkları) sönümlü `Fku·Fbu`yu alır. `otopark` kalemleri "otopark yok"ta düşer (eski `otp.yokCarpan` kalktı). `kalite` kalemler segmentin kalite oranıyla çarpılır.
+- `secim`: alternatif değerleri (oran ya da ₺/m²); form listeleri `alanlar.js`'te (kimlik + etiket), değerler buradan. `segment`: ön ayar = seçim kombinasyonu + kalite (ins/mek/elk) + süre/adam-gün. `kirilim`: grup adları, peyzajın yazıldığı grup.
+- Kalkanlar: `taban`, `secenek`, `seg`, `ilaveCarpan`, `fiyat`, `insKir`, `insKirEsle`, `otp.yokCarpan`.
+
+**Listesel/eğri mantıklar kalır** (kat tablosu, blok basamağı, ölçek, nizam, hız, GES çatı, süre, işçi profili): ölçülmüş girdi→çarpan eğrileridir; poz fiyatları referans projede (3000 m², 5 kat, A, İstanbul, otoparklı) geçerlidir, eğriler sapmayı verir. Ayrıntı: plan Bölüm C.
+
+**Bilinçli farklar:** tam sayı yuvarlama yok (kalemler ondalıklı); `Z` (segment seçenek çarpanı) kalktı, etkisi kalite oranına dağıtıldı; segment kalite oranları taban senaryoda eski sonuca kalibre (E ins 0,705 · B 0,867 · A+ 1,186); beton sınıfı eğimi artık beton bedeli × (1 + ek) ile tutarlı (3.736).
+
 ## 6. Bilinen eksikler / sıradaki adımlar
 
-1. **Kalibrasyon (Faz 1 yapıldı)**: kalan: çok küçük alan, bölge çarpanlarının ayrı doğrulaması, süre yuvarlama sınırları; kira/taşınma yeniden açılırken `dis.*` katsayıları teknik ofisle belirlenmeli. Canlı site değişirse `node test/kalibrasyon/faz0/topla.js <profil> dogrula` ile kontrol edin.
-2. `hesapla.php`'yi kurtarma girişimi (hosting yedekleri / sağlayıcı desteği) sürüyorsa bulunursa, **katsayılar oradan alınmalı**
-   ve bu modelin varsayımları onunla değiştirilmeli.
-3. Segment preset'leri (`src/hesap/alanlar.js` → `PRESET`) arayüzde sabit; katsayı setinde `seg.*.paket` bunların kopyasıdır (adam-gün farkı için) — PRESET değişirse ikisi birlikte güncellenmeli.
-4. Ödeme/vade, GG/KDV kuralları küçük ama gerçek iş kuralı: değiştirirken teknik ofisle teyit edin.
+1. **Poz katalogu (teknik ofis):** C kalemlerinin tutarları (duvar, sıva, seramik, boya, mekanik/elektrik alt kalemleri…), segment kalite oranları ve P-03 ek oranının (≈ işçilik-makine-fire) bileşenlere bölünmesi teknik ofis/bütçe birimi tarafından belirlenmeli (`MALZEME-KATALOGU.md`). Kira/taşınma yeniden açılırken `dis.*` da teyit ister.
+2. Segment ön ayarı tek yerdedir: `segment.*` (seçimler `secim.*` anahtarlarıyla). `alanlar.js` yalnız seçenek listesi/etiketini tutar; değerleri katsayı setinden gelir.
+3. Ödeme/vade, GG/KDV kuralları küçük ama gerçek iş kuralı: değiştirirken teknik ofisle teyit edin.
 
 ## 7. Geliştirme notları
 
@@ -150,9 +149,7 @@ Her yeni hesap mantığı **dört yerde** belgelenir (yönetici "bu nasıl hesap
 
 | Tarih | Ne yapıldı |
 |---|---|
-| 2026-12-08 | Eski örnek sayfa ve JSON incelendi; hesapların sunucu tarafında (hesapla.php) olduğu, Apps Script'in kullanım/lead logu için kullanıldığı belirlendi. |
-| 2026-12-08 | JSON'dan GG/KDV/nakit akışı/ödeme/işçi kuralları çıkarıldı ve doğrulandı; örnek sayfa SVG'lerinden aylık profiller çıkarıldı. |
-| 2026-12-08 | `model.js` yazıldı; varsayılan girdide örnek sayfayla birebir uyum sağlandı (`test/test.js`). |
+| 2026-12-08 | `model.js` yazıldı (GG/KDV, nakit akışı, ödeme, işçi/adam-gün kuralları; `test/test.js`). |
 | 2026-12-08 | Yerel proje oluşturuldu: arayüz, sağ kenar katsayı paneli, set/varyasyon yönetimi, TXT içe/dışa aktarma, bu dosya. |
 | 2026-12-08 | Örnek sayfa mantığı eklendi: Hak Sahibi/Profesyonel sekmeleri, 4 ana kart (+imalat/GG/KDV/±%8 satırı), blok≤alan/400, daire dışı alan↔bodrum, iksa kilidi, hız uyarısı, paket özelleştirildi göstergesi. |
 | 2026-12-08 | Katsayılar global düz liste; set formatı JSON (`maliyet-katsayi-seti/2`: ad, varyasyon, yer, dönem, yönetmelik); `?` rozetlerine ≤50 karakterlik etki metni; `varsayilan.txt` → `varsayilan.json`. |
@@ -167,12 +164,13 @@ Her yeni hesap mantığı **dört yerde** belgelenir (yönetici "bu nasıl hesap
 | 2026-12-08 | **Dış maliyetler** (GG/KDV'nin altında, Detaylı Analiz): kira yardımı (₺/ay × malik × ay; süre varsayılanı inşaat süresinin %70'i) ve taşınma (₺ × malik, tek sefer). Yeni `dis.*` katsayıları (varsayım), `calc` çıktısında `dis`, kartlarda ayrı satırlar + "dış maliyetler dahil toplam", AI sonrası sabit kontrol hatırlatması. Belgeleme kuralı §5b eklendi. Not: `test/ai-test.js` 5 model bekliyor, zincirde 4 var (önceden de kırıktı). |
 | 2026-12-08 | **Hesap haritası** (`src/harita/`): hesap motorunun statik, tam ekran şeması (43 düğüm, 88 ok; girdi → katsayı → hesap adımları → ekran çıktısı), her düğümde formül + referans girdiyle gömülü örnek + eski çıktıyla uyum rozeti (✓ ◐ ? +). Düğüme tıklayınca kaynakları/etkilediği yerler vurgulanır; yakınlaştırma/sığdırma. Başlıkta "Katsayılar"ın yanında düğme. Örnek sayılar `test/test.js` ile hesap çıktısına karşı denetlenir. Belgeleme kuralı §5b dört yere çıktı. |
 | 2026-12-09 | **Haritada tıklanabilir değişkenler**: formül/örnek satırlarındaki `{ad}` (140 değişken) tıklanınca her kutuda sarı vurgulanır; değişkeni içeren kutular ve aralarındaki oklar belirgin, diğerleri soluk; kutu zinciriyle birlikte katmanlı solma (zincir dışı ×0,35, değişkensiz ×0,45). Üstte açıklama çubuğu (tür, anlam, kaç kutuda geçtiği, "tanım" bağlantısı). Boşluğa tıklayınca ikisi de temizlenir. `harita.js`: `DEGISKEN` tablosu, `aciklama()`, `KULLANIM`, `TANIM`; test her değişkenin açıklamasını denetler. |
-| 2026-12-09 | **Faz 0 (kalibrasyon verisi)**: `ornek/ornek1..22.htm` (kullanıcının kaydettiği canlı site sayfaları) ve canlı siteden headless Chrome ile toplanan 300 senaryo (`test/kalibrasyon/faz0/`: `topla.js`, `canli-veri.json`, `analiz.js`, `desen.js`, `RAPOR.md`). 22 kayıtlı sayfa canlıdan 22/22 birebir yeniden üretildi. Desenler: ölçek log-doğrusal+tavan, kat/blok tabloları, peyzaj=(arsa−taban)×peyzaj×kur, seçenek birim etkileri. **Model henüz değişmedi** (mevcut model rastgele sette ort. %7,7 sapıyor); sıradaki faz: model/katsayı revizyonu. |
-| 2026-12-09 | **Faz 1 (model yeniden kuruldu)**: `model.js` baştan yazıldı (ölçek eğrisi, kat tablosu, kata bağlı blok basamağı, segment/seçenek birimleri, GES×kat, süre modeli, adam-gün m² başına), `varsayilan.json` canlı araca göre yeniden üretildi (sürüm `v4-canli-faz1`), etiketler yenilendi, `test/test.js` yeniden yazıldı (taban canlıyla uyum + eşikler). Doğrulama (60 rastgele): toplam %0,43 · süre ±2 ay · adam-gün %0,85. **Kira/taşınma `DIS_MALIYET=false` ile kapatıldı.** Form varsayılan alanı 3000 m². **Hesap haritası yeniden yazıldı**: 3 örnek girdi (Taban / Büyük çok bloklu / Lüks-iksa-daire dışı) için sayılar seçili örnekten canlı hesaplanır, canlı araç sonucu ile karşılaştırma başlıkta; `harita-canli.json` canlı sitede çalıştırılarak alındı. Katsayı depolama anahtarı `maliyet.katsayi.v2`. Not: `test/ai-test.js` 5 model bekliyor, zincirde 4 var (önceden de kırıktı). |
-| 2026-12-09 | **Bağımsız geliştirme dönüşü**: eski sistem/canlı araçla uyum kontrolleri kaldırıldı ("Kontrol" kartı, haritadaki canlı karşılaştırma ve ✓ ◐ + durum rozetleri, panelde ✓ ◐ rozetleri, `test.js` canlı karşılaştırmaları; yerine kendi regresyon referansı). Hesap haritası **statik**: 3 örnek girdi varsayılan katsayı setiyle, formdan/panelden bağımsız. **Kira/taşınma açıldı** (`DIS_MALIYET=true`), ana toplama, ₺/m²'ye ve aralığa dahil; haritada dış maliyet düğümleri görünür. |
+| 2026-12-09 | **Bağımsız geliştirme dönüşü**: proje dış araçtan bağımsız yürütülür; model baştan kuruldu (ölçek eğrisi, kat tablosu, kata bağlı blok basamağı, GES×kat, süre modeli), katsayı depolama anahtarı `maliyet.katsayi.v2`; "Kontrol" kartı ve ✓ ◐ rozetleri kaldırıldı; kendi regresyon referansı. Hesap haritası **statik**: 3 örnek girdi varsayılan katsayı setiyle, formdan/panelden bağımsız. **Kira/taşınma açıldı** (`DIS_MALIYET=true`), ana toplama, ₺/m²'ye ve aralığa dahil; haritada dış maliyet düğümleri görünür. |
 | 2026-12-09 | **Durum raporu**: `MALIYET-MODELI-DURUM-RAPORU.html` (proje kökü; sade, yazılım terimsiz): temel inşaat birim bedelinin (ins 26.389 · mek 3.186 · elk 1.819 ₺/m²) kalemlere ayrıştırılıp "ileri hesap"a geçirilmesi önerisi, kanıt düzeyleri (A/B/C), örnek dağılım ve ekiple tartışılacak sorular. Teknik ofis tartışması sonrası plan geliştirilecek; kod değişmedi. |
-| 2026-12-09 | **Dinamik inşaat kırılımı**: sabit %48/14/28/10 (canlı araçta 409 senaryoda sabitti, bilinçli taklitti) yerine taban paylar + seçim/ilave/iksa/fiyat farkları `insKirEsle` ile kalemlere dağıtılır (A+ → ince ve cephe payı artar, E → azalır, otopark yok → kaba yapı azalır); toplam değişmez. Yeni katsayı `insKirEsle.*` (varsayım). **Merkezi bilgi rozeti** (`src/ui/bilgi.js` + `Bilgi.jsx`, ≤50 kr; şimdilik yalnız kırılım kartında). Alt klasör CLAUDE.md dosyaları, `GELISTIRME-FIKIRLERI.md` ve "Teknik ofis süreci" bölümü eklendi. |
+| 2026-12-09 | **Dinamik inşaat kırılımı**: sabit %48/14/28/10 yerine taban paylar + seçim/ilave/iksa/fiyat farkları `insKirEsle` ile kalemlere dağıtılır (A+ → ince ve cephe payı artar, E → azalır, otopark yok → kaba yapı azalır); toplam değişmez. Yeni katsayı `insKirEsle.*` (varsayım). **Merkezi bilgi rozeti** (`src/ui/bilgi.js` + `Bilgi.jsx`, ≤50 kr; şimdilik yalnız kırılım kartında). Alt klasör CLAUDE.md dosyaları, `GELISTIRME-FIKIRLERI.md` ve "Teknik ofis süreci" bölümü eklendi. |
 | 2026-12-09 | **Harita canlı**: örnek seçici ve statik 3 örnek kaldırıldı; `HesapHaritasi` App'ten güncel `g`, `r`, katsayıları ve set adını alır, form ya da katsayı paneli değişince harita sayıları da değişir (üstte set adı/değişiklik sayısı ve sonuç özeti). `ORNEKLER`/`HESAPLI_ORNEKLER` yalnız değişken dizini ve `test.js` senaryosu. |
+| 2026-12-10 | **Canlı araç izleri temizlendi**: CLAUDE.md'den köken/eski sistem/kalibrasyon bölümleri, hafızadan canlı araç toplama notu, `Kartlar.jsx` ve `model.js` başlığındaki `hesapla.php` anıları kaldırıldı. |
+| 2026-12-10 | **Segment penceresi + panel düzeni**: en ekonomik (E) segment kaldırıldı (Ekonomik+ · Standart · A+ Lüks · **Özel**); formdan herhangi bir seçim değişince segment "Özel"e geçer (taban segment kalite/süre için korunur). Segment ayarları (seçimler, kalite oranları, süre/adam-gün) formda segmentin köşesindeki dişli düğmesiyle açılan pencerede düzenlenir (`SegmentAyarlari.jsx`); katsayı panelinden segment bölümü kalktı. Panel %10 genişledi (458 px), set bloğu kompakt, arama altta (tüm gruplarda), gruplar sekme. |
+| 2026-12-10 | **Poz tabanlı (ileri hesap) model**: taban inşaat/mek/elk birimi kalemlerin toplamı; yeni bloklar `poz`, `kalem`, `secim`, `segment`, `kirilim` (`test/tohum.mjs` ile bugünkü değerlerden geri hesapla tohumlandı); `ilaveCarpan` → P-03 ek pozu, `seg.*` çarpanları → seçim kombinasyonu + kalite oranı, `insKir/insKirEsle` → kalem grupları, `otp.yokCarpan` → otopark kalemleri. Eski modelle uyum ≤ %0,2 (331 senaryo; `test/referans-eski.json`). Katsayı paneli bölümlere ayrıldı (birim fiyatlar · kalemler · seçenekler · segmentler · ticari kurallar · model; kilitsiz), form seçimleri kimlikli (`cephe: prekast`), harita ve testler güncellendi, `ai-test.js` yedekleme testi 4 model zincirine uyarlandı. `MALZEME-KATALOGU.md` eklendi. **Teknik ofis onayı bekler:** C kalemleri, kalite oranları, P-03 bölünmesi. |
 
 
 - **Sırlar** (`.env`, git'e girmez; örnek dosya bilerek yok): `GEMINI_API_KEY`, `GEMINI_MODELLER`, `ROBOT_SIRRI`, `GAS_URL`, `GAS_TOKEN`, `GUNLUK_KOTA`. Yalnız `netlify/functions` okur,

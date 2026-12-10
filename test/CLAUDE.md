@@ -1,15 +1,15 @@
-# test — doğrulama ve kalibrasyon tarihçesi
+# test — doğrulama
 
 Kök kurallar: [../CLAUDE.md](../CLAUDE.md).
 
 | Dosya | Görev |
 |---|---|
-| `test.js` | `node test/test.js`: taban regresyonu, tutarlılık (Σ nakit akışı = toplam), form varsayılanı, dış maliyet, inşaat kırılımı, bilgi rozeti, harita (ok yönü, NaN yok, değişken açıklamaları), etiketler. |
-| `ai-test.js` | AI + robot + günlük (ağsız, sahte istemci). **Bilinen kırık:** "yedekleme" testi 5 model bekliyor, zincirde 4 var. |
-| `kalibrasyon/` | **Yalnız tarihçe** (Faz 0/1: canlı araçtan veri toplama ve katsayı üretimi). |
+| `test.js` | `node test/test.js`: taban regresyonu, poz/kalem testleri (taban = Σ kalem, poz fiyatı/oranı izler, otopark farkı), **eski modelle uyum (331 senaryo, ≤ %0,5)**, tutarlılık, form varsayılanı, dış maliyet, kırılım, bilgi rozeti, harita, etiketler, panel bölümleri. |
+| `ai-test.js` | AI + robot + günlük (ağsız, sahte istemci). |
+| `referans-eski.json` + `referans-karsilastir.js` | Poz öncesi (çarpan tabanlı) modelin dondurulmuş çıktısı (331 senaryo) ve yeni modelle karşılaştırma (`node test/referans-karsilastir.js` en büyük sapmaları yazar). |
+| `referans-uret.mjs`, `tohum.mjs` | **Tek seferlik, yeniden çalıştırmayın:** referansı üretir; eski set biçiminden poz tabanlı blokları tohumlar. |
+| `katalog-uret.mjs` | `MALZEME-KATALOGU.md`'yi `varsayilan.json`'dan üretir. |
 
 ## Hızlı yanıtlar
 - `npm test` = `test.js` + `ai-test.js`; `test.js` sonunda "TAMAM" yazar.
 - Taban regresyon referansı (toplam 124.105.242 ₺, 16 ay, 6.450 adam-gün) modelin **kendi** referansıdır; model/katsayı bilinçli değişince güncellenir ve çalışma günlüğüne yazılır.
-- `kalibrasyon/faz1/baslangic.mjs` ilk katsayı tohumudur: **yeniden çalıştırmayın** (sonradan elle ince ayar yapıldı). Eski sistemle uyum artık hedef değil.
-- `kalibrasyon/faz0/topla.js` canlı siteden veri toplar; kurallar için hafızadaki "canlı araç toplama kuralları" notuna bakın (nazik hız, webhook engeli).

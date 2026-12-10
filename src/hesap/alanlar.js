@@ -31,59 +31,56 @@ export const SEC = {    // açılır listeler
   peyzaj:   { ad: 'Peyzaj ₺/m²', v: '70', sec: [o(0, 'Yok'), o(70, 'Standart 70'), o(85, 'İyi 85'), o(110, 'Kapsamlı 110')] },
   bolge:    { ad: 'Bölge', v: 'istanbul', sec: [o('istanbul', 'İstanbul', 1), o('izmir', 'İzmir', .99), o('ankara', 'Ankara', .98), o('marmara', 'Bursa / Marmara', .97),
     o('ege', 'Ege–Akdeniz', .98), o('icanadolu', 'İç Anadolu', .94), o('karadeniz', 'Karadeniz', .95), o('dogu', 'Doğu / GD', .91)] },
-  iksa:     { ad: 'İksa / temel (₺/m²)', v: '450', pro: true, sec: [o(0, 'Radye (iksa yok) 0'), o(450, 'Mini kazık 450'), o(750, 'Fore kazık 750'), o(1100, 'Kuyu temel 1100'), o(1500, 'Ankrajlı derin iksa 1500')] },
-  beton:    { ad: 'Beton sınıfı', v: '1', pro: true, sec: [o(1, 'C30'), o(1.05, 'C35'), o(1.1, 'C40')] },
-  cephe:    { ad: 'Cephe', v: '1', pro: true, sec: [o(.9, 'Boya/sıva 0.9'), o(1, 'Mantolama 1.0'), o(1.15, 'Seramik 1.15'), o(1.7, 'Prekast 1.7'), o(2, 'Cam giydirme 2.0')] },
-  dograma:  { ad: 'Doğrama', v: '1', pro: true, sec: [o(.73, 'PVC 0.73'), o(1, 'Alüminyum 1.0')] },
-  korkuluk: { ad: 'Korkuluk', v: '1', pro: true, sec: [o(.55, 'Metal 0.55'), o(1, 'Cam 1.0')] },
-  parke:    { ad: 'Parke', v: '1', pro: true, sec: [o(1, 'Laminat 1.0'), o(1.3, 'Salon lamine 1.3'), o(2, 'Lamine 2.0'), o(3, 'Masif 3.0')] },
-  islak:    { ad: 'Islak hacim', v: '1', pro: true, sec: [o(.8, 'Ekonomik 0.8'), o(1, 'Orta 1.0'), o(1.4, 'Lüks 1.4')] },
-  cati:     { ad: 'Çatı', v: '1', pro: true, sec: [o(1, 'Teras 1.0'), o(1.3, 'Kiremit 1.3'), o(1.5, 'Kenet 1.5')] },
-  asansor:  { ad: 'Asansör', v: '1', pro: true, sec: [o(.7, 'Yerli orta 0.7'), o(1, 'Kaliteli yerli 1.0'), o(1.4, 'İthal 1.4')] },
-  panjur:   { ad: 'Motorlu panjur', v: '0', pro: true, sec: [o(0, 'Yok'), o(350, 'Var 350')] },
-  kapidolap:{ ad: 'Kapı & dolap', v: '0', pro: true, sec: [o(0, 'Lake 0'), o(-150, 'MDF PVC −150')] },
-  tezgah:   { ad: 'Mutfak tezgahı', v: '0', pro: true, sec: [o(0, 'Standart 0'), o(150, 'Porselen 150')] },
-  asmatavan:{ ad: 'Asma tavan', v: '0', pro: true, sec: [o(-150, 'Yok −150'), o(0, 'Standart 0'), o(450, 'Tüm mekanlar 450')] },
-  klima:    { ad: 'Klima', v: '0', pro: true, sec: [o(-90, 'Yok −90'), o(0, '1 adet 0'), o(90, '2 adet 90')] },
-  ankastre: { ad: 'Ankastre', v: '0', pro: true, sec: [o(0, 'Yok'), o(250, 'Temel 250'), o(600, 'Tam 600')] },
-  akilli:   { ad: 'Akıllı ev', v: '0', pro: true, sec: [o(0, 'Yok'), o(250, 'Var 250')] },
-  ges:      { ad: 'GES (güneş enerjisi)', v: '0', pro: true, sec: [o(0, 'Yok'), o(200, 'Var 200')] }
+  // Aşağıdaki listelerin DEĞERLERİ katsayı setindedir (secim.<alan>.<anahtar>): fiyat:true → ₺/m² (poz fiyatı), değilse kalemin bağıl fiyat oranı.
+  iksa:     { ad: 'İksa / temel', v: 'mini', pro: true, fiyat: true, sec: [o('radye', 'Radye (iksa yok)'), o('mini', 'Mini kazık'), o('fore', 'Fore kazık'), o('kuyu', 'Kuyu temel'), o('ankrajli', 'Ankrajlı derin iksa')] },
+  beton:    { ad: 'Beton sınıfı', v: 'c30', pro: true, sec: [o('c30', 'C30'), o('c35', 'C35'), o('c40', 'C40')] },
+  cephe:    { ad: 'Cephe', v: 'mantolama', pro: true, sec: [o('boya', 'Boya/sıva'), o('mantolama', 'Mantolama'), o('seramik', 'Seramik'), o('prekast', 'Prekast'), o('cam', 'Cam giydirme')] },
+  dograma:  { ad: 'Doğrama', v: 'aluminyum', pro: true, sec: [o('pvc', 'PVC'), o('aluminyum', 'Alüminyum')] },
+  korkuluk: { ad: 'Korkuluk', v: 'cam', pro: true, sec: [o('metal', 'Metal'), o('cam', 'Cam')] },
+  parke:    { ad: 'Parke', v: 'laminat', pro: true, sec: [o('laminat', 'Laminat'), o('salon', 'Salon lamine'), o('lamine', 'Lamine'), o('masif', 'Masif')] },
+  islak:    { ad: 'Islak hacim', v: 'orta', pro: true, sec: [o('ekonomik', 'Ekonomik'), o('orta', 'Orta'), o('luks', 'Lüks')] },
+  cati:     { ad: 'Çatı', v: 'teras', pro: true, sec: [o('teras', 'Teras'), o('kiremit', 'Kiremit'), o('kenet', 'Kenet')] },
+  asansor:  { ad: 'Asansör', v: 'kaliteli', pro: true, sec: [o('yerli', 'Yerli orta'), o('kaliteli', 'Kaliteli yerli'), o('ithal', 'İthal')] },
+  panjur:   { ad: 'Motorlu panjur', v: 'yok', pro: true, fiyat: true, sec: [o('yok', 'Yok'), o('var', 'Var')] },
+  kapidolap:{ ad: 'Kapı & dolap', v: 'lake', pro: true, fiyat: true, sec: [o('lake', 'Lake'), o('mdf', 'MDF PVC')] },
+  tezgah:   { ad: 'Mutfak tezgahı', v: 'standart', pro: true, fiyat: true, sec: [o('standart', 'Standart'), o('porselen', 'Porselen')] },
+  asmatavan:{ ad: 'Asma tavan', v: 'standart', pro: true, fiyat: true, sec: [o('yok', 'Yok'), o('standart', 'Standart'), o('tum', 'Tüm mekanlar')] },
+  klima:    { ad: 'Klima', v: 'bir', pro: true, fiyat: true, sec: [o('yok', 'Yok'), o('bir', '1 adet'), o('iki', '2 adet')] },
+  ankastre: { ad: 'Ankastre', v: 'yok', pro: true, fiyat: true, sec: [o('yok', 'Yok'), o('temel', 'Temel'), o('tam', 'Tam')] },
+  akilli:   { ad: 'Akıllı ev', v: 'yok', pro: true, fiyat: true, sec: [o('yok', 'Yok'), o('var', 'Var')] },
+  ges:      { ad: 'GES (güneş enerjisi)', v: 'yok', pro: true, fiyat: true, sec: [o('yok', 'Yok'), o('var', 'Var')] }
 };
 
+const STATIK = new Set(['peyzaj', 'bolge']);   // değeri kodda (form) olan listeler; diğerleri secim.* (katsayı seti)
+export const SECIM_ALANLARI = Object.keys(SEC).filter(k => !STATIK.has(k));
+
 export const PILL = {   // tek seçimli düğme grupları
-  seg: { ad: 'Segment', v: 'A', sec: [o('E', 'En Ekonomik', 0), o('B', 'Ekonomik+', 0), o('A', 'Standart', 0), o('Aplus', 'A+ Lüks', 0)] },
+  seg: { ad: 'Segment', v: 'A', sec: [o('B', 'Ekonomik+', 0), o('A', 'Standart', 0), o('Aplus', 'A+ Lüks', 0)] },
   niz: { ad: 'Nizam', v: 'b1', sec: [o('ayrik', 'Ayrık', 0), o('kose', 'Köşe', 0), o('b1', '1 bitişik', 0), o('b2', '2 bitişik', 0)] },
   otp: { ad: 'Bodrum + otopark', v: 'var', sec: [o('var', 'Var', 0), o('yok', 'Yok', 0)] },
   hiz: { ad: 'İnşaat hızı', v: 'normal', sec: [o('hizli', 'Hızlı', 0), o('normal', 'Normal', 0), o('yavas', 'Ekonomik', 0)] }
 };
 
 export const SEGAD = Object.fromEntries(PILL.seg.sec.map(s => [s.k, s.ad]));
-export const MIN_BINA_M2 = 400;  // örnek sayfa: blok sayısı ≤ alan/400
+export const MIN_BINA_M2 = 400;  // blok sayısı ≤ alan/400
 
-/* segment paketi: seçili segmente göre detay seçimleri (sayısal değerler) */
-export const PRESET = {
-  E:    { cephe: .9, dograma: .73, korkuluk: .55, parke: 1, islak: .8, cati: 1, asansor: .7, panjur: 0, ankastre: 0, akilli: 0, ges: 0, beton: 1,    kapidolap: -150, tezgah: 0,   asmatavan: -150, klima: -90 },
-  B:    { cephe: 1,  dograma: .73, korkuluk: .55, parke: 1, islak: .8, cati: 1, asansor: .7, panjur: 0, ankastre: 0, akilli: 0, ges: 0, beton: 1,    kapidolap: -150, tezgah: 0,   asmatavan: -150, klima: -90 },
-  A:    { cephe: 1,  dograma: 1,   korkuluk: 1,   parke: 1, islak: 1,  cati: 1, asansor: 1,  panjur: 0, ankastre: 0, akilli: 0, ges: 0, beton: 1,    kapidolap: 0,    tezgah: 0,   asmatavan: 0,    klima: 0 },
-  Aplus:{ cephe: 1.7, dograma: 1,  korkuluk: 1,   parke: 2, islak: 1.4, cati: 1, asansor: 1.4, panjur: 350, ankastre: 600, akilli: 250, ges: 0, beton: 1.05, kapidolap: 0,    tezgah: 150, asmatavan: 450,  klima: 90 }
-};
+/* seçenek değeri: katsayı setindeki secim.<alan>.<anahtar> (peyzaj/bölge: kodda); etiket sonuna eklenecek kısa değer metni */
+export const secimDegeri = (C, id, k) => (STATIK.has(id) ? SEC[id].sec.find(s => s.k === k)?.v : C.secim[id]?.[k]);
+export const secimMetni = (C, id, k) => { const v = secimDegeri(C, id, k); return STATIK.has(id) || v == null ? '' : SEC[id].fiyat ? ` (${v} ₺/m²)` : ` (×${v})`; };
 
-/* sayısal değere en yakın seçenek anahtarı (paket → form değeri) */
-export const seceneKey = (id, deger) => (SEC[id].sec.find(s => Math.abs(s.v - deger) < 1e-9) || SEC[id].sec[0]).k;
-
-/* form durumu (hepsi metin) — başlangıç değerleri */
-export function varsayilanForm() {
+/* form durumu (hepsi metin) — başlangıç değerleri; segment seçimleri katsayı setinden (C.segment.A.secimler) */
+export function varsayilanForm(C) {
   const f = {};
   for (const k in SAYI) f[k] = SAYI[k].v;
   for (const k in SEC) f[k] = SEC[k].v;
   for (const k in PILL) f[k] = PILL[k].v;
-  for (const k in PRESET.A) f[k] = seceneKey(k, PRESET.A[k]);
+  for (const k in C.segment.A.secimler) f[k] = C.segment.A.secimler[k];
   f.ozel = false;  // paket elle özelleştirildi mi
   return f;
 }
-export function paketUygula(f, seg) {
+export function paketUygula(f, seg, C) {
   const y = { ...f, seg, ozel: false };
-  for (const k in PRESET[seg]) y[k] = seceneKey(k, PRESET[seg][k]);
+  Object.assign(y, C.segment[seg].secimler);
   return y;
 }
 
@@ -97,13 +94,18 @@ export function kurallar(f) {
   return y;
 }
 
-/* form durumu → Maliyet.calc girdisi. mod 'hak': gizli detay alanlar hesaba girmez (segment paketi + varsayılanlar). */
-export function girdiyeCevir(f, mod) {
+/* form durumu → Maliyet.calc girdisi. mod 'hak': gizli detay alanlar hesaba girmez (segment paketi + varsayılanlar).
+ * Seçim alanları katsayı setindeki değerlere çevrilir (oran ya da ₺/m²); calc yalnız sayı görür. */
+export function girdiyeCevir(f, mod, C) {
   const g = { seg: f.seg, niz: f.niz, otp: f.otp, hiz: f.hiz };
   for (const k in SAYI) g[k] = SAYI[k].oto && (f[k] === '' || isNaN(parseFloat(f[k]))) ? null : parseFloat(f[k]) || 0;  // oto alan boşsa null = otomatik
-  for (const k in SEC) g[k] = SEC[k].sec.find(s => s.k === f[k])?.v ?? SEC[k].sec[0].v;
-  g.demir = g.demir || 116;
-  if (mod === 'hak') Object.assign(g, PRESET[f.seg], { fbeton: 0, fdemir: 0, fhafriyat: 0, demir: 116, iksa: null, gg: 11, kdv: 20, malik: null, kiraAy: null, kira: null, tasinma: null });
+  const sec = (k, key) => secimDegeri(C, k, key) ?? secimDegeri(C, k, SEC[k].sec[0].k);
+  for (const k in SEC) g[k] = sec(k, f[k]);
+  g.demir = g.demir || C.ref.demir;
+  if (mod === 'hak') {
+    for (const k in C.segment[f.seg].secimler) g[k] = sec(k, C.segment[f.seg].secimler[k]);
+    Object.assign(g, { fbeton: 0, fdemir: 0, fhafriyat: 0, demir: C.ref.demir, iksa: null, gg: 11, kdv: 20, malik: null, kiraAy: null, kira: null, tasinma: null });
+  }
   return g;
 }
 

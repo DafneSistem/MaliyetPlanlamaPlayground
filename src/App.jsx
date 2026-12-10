@@ -13,20 +13,20 @@ import { HesapHaritasi } from './harita/HesapHaritasi.jsx';
 
 export default function App() {
   const K = useKatsayilar();
-  const [f, setF] = useState(() => kurallar(varsayilanForm()));
+  const [f, setF] = useState(() => kurallar(varsayilanForm(K.katsayilar)));
   const [harita, setHarita] = useState(false);  // hesap haritası (güncel girdi/katsayılarla canlı) açık mı
   const [mod, setMod] = useState('pro');  // iç adlar: 'hak' = Hızlı Tahmin, 'pro' = Detaylı Analiz
   const ayarla = useCallback(yama => setF(p => kurallar({ ...p, ...yama })), []);
-  const paket = useCallback(seg => setF(p => kurallar(paketUygula(p, seg))), []);
+  const paket = useCallback(seg => setF(p => kurallar(paketUygula(p, seg, K.katsayilar))), [K.katsayilar]);
 
   // AI sonucunu forma yazar: alanlar sırayla dolar (parlama + hesap anlık güncellenir), en sonda tam sonuç kesinleştirilir.
-  const fRef = useRef(f), modRef = useRef(mod);
-  fRef.current = f; modRef.current = mod;
+  const fRef = useRef(f), modRef = useRef(mod), katRef = useRef(K.katsayilar);
+  fRef.current = f; modRef.current = mod; katRef.current = K.katsayilar;
   const aiUygulaAnimli = useCallback(async alanlar => {
-    const { form, degisen } = aiUygula(fRef.current, alanlar, modRef.current);
+    const { form, degisen } = aiUygula(fRef.current, alanlar, modRef.current, katRef.current);
     const sira = ['seg', 'alan', ...degisen.filter(k => k !== 'seg' && k !== 'alan')].filter(k => degisen.includes(k));
     const adimlar = sira.map(k => () => {
-      setF(p => aiUygula(p, { [k]: form[k] }, modRef.current).form);
+      setF(p => aiUygula(p, { [k]: form[k] }, modRef.current, katRef.current).form);
       requestAnimationFrame(() => flash(document.getElementById(k)));
     });
     await sirayla(adimlar);
@@ -38,7 +38,10 @@ export default function App() {
   useEffect(() => { giris(); }, []);
   const modDegistir = m => { if (m === mod) return; setMod(m); gecis(); };
 
-  const g = useMemo(() => girdiyeCevir(f, mod), [f, mod]);
+  // segment ayarı (pencere) değişince, form "Özel" değilse seçimler yeniden yüklenir
+  useEffect(() => { setF(p => (p.ozel ? p : kurallar(paketUygula(p, p.seg, K.katsayilar)))); }, [K.katsayilar.segment]);
+
+  const g = useMemo(() => girdiyeCevir(f, mod, K.katsayilar), [f, mod, K.katsayilar]);
   const sonuc = useMemo(() => { try { return { r: calc(g, K.katsayilar) }; } catch (e) { return { hata: e.message }; } }, [g, K.katsayilar]);
   const { r, hata } = sonuc;
   const set = K.set, dg = K.degisenler.length;
@@ -68,7 +71,7 @@ export default function App() {
         <AiCubugu mod={mod} uygula={aiUygulaAnimli} />
 
         <div className="layout">
-          <div><GirdiFormu f={f} mod={mod} ayarla={ayarla} paket={paket} dis={r?.dis} /></div>
+          <div><GirdiFormu f={f} mod={mod} ayarla={ayarla} paket={paket} dis={r?.dis} C={K.katsayilar} duzenle={K.duzenle} /></div>
           <div>
             {hata && <div className="card"><span className="bad">Hesap hatası: {hata}</span></div>}
             {r && <>
