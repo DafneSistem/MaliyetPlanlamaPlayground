@@ -64,15 +64,15 @@ export const KATSAYI_ETIKET = {
 /* ---------- poz tabanlı bloklar: etiketler katsayı setinden (ad, birim) türetilir ---------- */
 import { SEC } from '../hesap/alanlar.js';
 
-const DIS_AD = { ins: 'inşaat', mek: 'mekanik', elk: 'elektrik' };
 const SEG_AD = { B: 'Ekonomik+', A: 'Standart', Aplus: 'A+ Lüks' };
+const DIS_AD = { ins: 'inşaat', mek: 'mekanik', elk: 'elektrik' };
 const SEG_ALAN = { ay: 'süre farkı (ay)', agIns: 'paket dışı inşaat adam-gün/m²', agMek: 'paket dışı mekanik adam-gün/m²', agElk: 'paket dışı elektrik adam-gün/m²' };
 const YAPISAL = new Set(['ad', 'birim', 'tur', 'baz', 'grup', 'dis', 'kat', 'poz', 'ilave', 'otopark', 'kalite_', 'secim', 'ov', 'olcek', 'ges']);
 
 /** Yapısal (kimlik/bağ) alanları panelde gizlenir; yalnız fiyat/oran/miktar/ek ve değerler düzenlenir. */
 export const gizliYaprak = p => {
   const a = p.split('.');
-  if (a[0] === 'poz') return a[2] !== 'fiyat' && a[2] !== 'oran' && a[2] !== 'kademe';
+  if (a[0] === 'poz') return a[2] !== 'fiyat' && a[2] !== 'oran';
   if (a[0] === 'kalem') return !['miktar', 'isc', 'demirKg', 'fire'].includes(a[2]);
   if (a[0] === 'malzeme') return !['miktar', 'isc', 'fiyat', 'ag'].includes(a[2]);   // ad/birim/surucu/alan/not/agKatsiz yapısaldır
   if (a[0] === 'segment') return true;   // segment ön ayarları katsayı panelinde değil, "Segment ayarları" penceresinde düzenlenir
@@ -87,7 +87,6 @@ export function etiketle(p, C) {
   if (a[0] === 'poz') {
     const z = C?.poz?.[a[1]] || {}, ad = z.ad || a[1];
     if (a[2] === 'fiyat') return T(ad + ' — birim fiyat (₺/' + (z.birim || 'birim') + ')', 'Poz birim fiyatı. Bütçe birimi piyasaya göre günceller; kalem bedeli = fiyat × miktar × (1 + ek gider oranı). Fiyat bazı: 3000 m², 5 kat, A, İstanbul.', /^P-0[2-4]$/.test(a[1]) ? 'kalibre' : 'varsayim', 'Taslak kalem tutarı (₺/m²); teknik ofis teyidi');
-    if (a[2] === 'kademe') return T(ad + ' — ' + (SEG_AD[a[3]] || a[3]) + ' kademesi (₺/' + (z.birim || 'birim') + ')', 'Segmentin (Özel seçimde taban segmentin) kalite kademesi için poz birim fiyatı. Küresel kalite oranı yoktur: her pozun üç kademesi ayrı ayarlanır.', 'varsayim', 'Taslak kalem tutarı (₺/m²); kademe fiyatı');
     if (a[2] === 'oran') return T(ad + ' — oran', 'Baz pozun fiyatına oran.', 'kalibre');
     return T(ad + ' — ' + a[2], 'Poz tanım alanı.', 'kalibre');
   }
@@ -118,7 +117,7 @@ export function etiketle(p, C) {
 /** Yol → [bölüm, alt başlık]: katsayı panelindeki gruplama (grup 3 birim fiyatlar · 4 ticari kurallar · 5 model katsayıları). */
 export function bolumOf(p, C) {
   const a = p.split('.');
-  if (a[0] === 'poz') return ['Birim fiyatlar (pozlar)', C?.poz?.[a[1]]?.kademe ? 'İnşai pozlar (kalite kademeli)' : 'İnşai pozlar'];
+  if (a[0] === 'poz') return ['Birim fiyatlar (pozlar)', 'İnşai pozlar'];
   if (p === 'dis.kiraAylik' || p === 'dis.tasinmaBirim') return ['Birim fiyatlar (pozlar)', 'Kira ve taşınma'];
   if (a[0] === 'kalem') return ['Kalemler (metraj)', { ins: 'İnşaat', mek: 'Mekanik', elk: 'Elektrik' }[C?.kalem?.[a[1]]?.dis] || 'Kalemler'];
   if (a[0] === 'malzeme') return ['Malzemeler (birim fiyatlar)', C?.malzeme?.[a[1]]?.ad || a[1]];

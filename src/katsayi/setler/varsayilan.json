@@ -247,181 +247,109 @@
         "ad": "Bodrum/otopark ek işleri",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "kademe": {
-          "B": 622.4194,
-          "A": 730.633,
-          "Aplus": 873.9641
-        }
+        "fiyat": 730.633
       },
       "P-11": {
         "ad": "Temel/radye su yalıtımı",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "kademe": {
-          "B": 596.3234,
-          "A": 700,
-          "Aplus": 837.3217
-        }
+        "fiyat": 700
       },
       "P-13": {
         "ad": "Duvar örgüsü (tuğla/gazbeton)",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "kademe": {
-          "B": 1107.4578,
-          "A": 1300,
-          "Aplus": 1555.026
-        }
+        "fiyat": 1300
       },
       "P-14": {
         "ad": "Sıva (iç + dış)",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "kademe": {
-          "B": 766.7016,
-          "A": 900,
-          "Aplus": 1076.5565
-        }
+        "fiyat": 900
       },
       "P-15": {
         "ad": "Isı-ses yalıtımı ve şap",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "kademe": {
-          "B": 612.5094,
-          "A": 719,
-          "Aplus": 860.049
-        }
+        "fiyat": 719
       },
       "P-18": {
         "ad": "Seramik / zemin kaplama",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "kademe": {
-          "B": 1363.025,
-          "A": 1600,
-          "Aplus": 1913.8782
-        }
+        "fiyat": 1600
       },
       "P-19": {
         "ad": "Boya-badana",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "kademe": {
-          "B": 937.0797,
-          "A": 1100,
-          "Aplus": 1315.7912
-        }
+        "fiyat": 1100
       },
       "P-21": {
         "ad": "Mutfak",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "kademe": {
-          "B": 511.1344,
-          "A": 600,
-          "Aplus": 717.7043
-        }
+        "fiyat": 600
       },
       "P-22": {
         "ad": "Diğer ince işler",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "kademe": {
-          "B": 778.628,
-          "A": 914,
-          "Aplus": 1093.3029
-        }
+        "fiyat": 914
       },
       "P-32": {
         "ad": "Sıhhi tesisat",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "kademe": {
-          "B": 626.1484,
-          "A": 700,
-          "Aplus": 792.3032
-        }
+        "fiyat": 700
       },
       "P-33": {
         "ad": "Isıtma ve doğalgaz",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "kademe": {
-          "B": 500.9187,
-          "A": 560,
-          "Aplus": 633.8426
-        }
+        "fiyat": 560
       },
       "P-34": {
         "ad": "Yangın tesisatı",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "kademe": {
-          "B": 313.0742,
-          "A": 350,
-          "Aplus": 396.1516
-        }
+        "fiyat": 350
       },
       "P-35": {
         "ad": "Havalandırma / baca",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "kademe": {
-          "B": 275.0268,
-          "A": 307.465,
-          "Aplus": 348.0078
-        }
+        "fiyat": 307.465
       },
       "P-40": {
         "ad": "Kablo, pano, ana dağıtım",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "kademe": {
-          "B": 614.055,
-          "A": 650,
-          "Aplus": 694.928
-        }
+        "fiyat": 650
       },
       "P-41": {
         "ad": "Aydınlatma, priz, anahtar",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "kademe": {
-          "B": 519.585,
-          "A": 550,
-          "Aplus": 588.016
-        }
+        "fiyat": 550
       },
       "P-42": {
         "ad": "Zayıf akım (TV, data, diyafon)",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "kademe": {
-          "B": 330.645,
-          "A": 350,
-          "Aplus": 374.192
-        }
+        "fiyat": 350
       },
       "P-43": {
         "ad": "Topraklama ve paratoner",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "kademe": {
-          "B": 141.705,
-          "A": 150,
-          "Aplus": 160.368
-        }
+        "fiyat": 150
       },
       "P-44": {
         "ad": "Diğer elektrik",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "kademe": {
-          "B": 112.8633,
-          "A": 119.47,
-          "Aplus": 127.7278
-        }
+        "fiyat": 119.47
       },
       "P-26": {
         "ad": "Şantiye tesisi, vinç, iskele",

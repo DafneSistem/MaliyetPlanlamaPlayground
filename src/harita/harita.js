@@ -28,7 +28,7 @@ export const ORNEKLER = [
     ne: 'Ölçek eğrisi (büyük alanda ₺/m² düşer), kat tablosu, blok basamağı (kata bağlı), hız ve süre modelini birlikte sınar. GG %12.' },
   { id: 'luks', ad: 'Lüks, derin iksa, daire dışı alan', ozet: '6.000 m² · 7 kat · 2 blok · A+ · ayrık · iksa 750 · Ankara', seg: 'Aplus',
     ov: { alan: '6000', kat: '7', bina: '2', niz: 'ayrik', arsa: '4000', nondaire: '800', iksa: 'fore', peyzaj: '85', bolge: 'ankara', ges: 'var' },
-    ne: 'A+ paketi (seçim kombinasyonu ve kalite kademeleri), ayrık nizam, iksa farkı, GES (kata bağlı), daire dışı alan, arsa/peyzaj ve bölge çarpanını birlikte sınar.' }
+    ne: 'A+ paketi (seçim kombinasyonu), ayrık nizam, iksa farkı, GES (kata bağlı), daire dışı alan, arsa/peyzaj ve bölge çarpanını birlikte sınar.' }
 ];
 
 /** Üç örneği verilen katsayı setiyle hesaplar → [{...örnek, g, r}] */
@@ -71,9 +71,8 @@ export const DEGISKEN = {
   poz: ['katsayi', 'Poz kataloğu: temel inşai birim fiyatlar (poz.<kod>.fiyat) ve oranlar (poz.<kod>.oran); katsayı panelinde "Birim fiyatlar"'],
   kalem: ['katsayi', 'Kalem listesi: her kalemin poz kodu/malzeme grubu, miktarı ve ek gider oranı (kalem.<id>.*); bedel = fiyat × miktar × (1 + ek gider oranı)'],
   malzeme: ['katsayi', 'Seçilebilir malzemelerin birim fiyatları (malzeme.<grup>.fiyat.<seçenek>, ₺/birim), adam-gün/birim (.ag), ek gider oranı (.isc) ve kullanım çarpanı (.miktar, birim / sürücü: m² inşaat ya da daire sayısı)'],
-  segment: ['katsayi', 'Segment ön ayarı: seçim kombinasyonu, süre, paket dışı adam-gün (segment.<paket>.*); kalite kademesi pozların kademe fiyatlarındadır'],
+  segment: ['katsayi', 'Segment ön ayarı: seçim kombinasyonu, süre, paket dışı adam-gün (segment.<paket>.*); kalite etkisi yalnız malzeme seçimlerinden gelir'],
   kirilim: ['katsayi', 'Kırılım grupları: Kaba Yapı · Kaba İnce · İnce Yapı · Cephe & Doğrama; kalem.*.grup bu sıraya göre dağıtır'],
-  kademe: ['katsayi', 'Kalite kademesi: kalite işaretli pozlarda poz.<kod>.kademe.<B|A|Aplus> (seçili segmentin kademesi kullanılır)'],
   // katsayı tabloları (tek yoldan okunmayanlar)
   nizam: ['katsayi', 'Nizam çarpanı tablosu: ayrık 1,012 · köşe 1,005 · 1 bitişik 1,000 · 2 bitişik 0,991 (nizam.*)'],
   'hiz.maliyet': ['katsayi', 'Seçili hızın maliyet çarpanı: hızlı 1,04 · normal 1,00 · ekonomik 0,98 (hiz.*.maliyet)'],
@@ -136,7 +135,7 @@ const DUGUMLER_TEMEL = [
   { id: 'k-ref', kol: 1, tur: 'katsayi', ad: 'ref.* fiyat bazı (kalibrasyon noktası)', formul: ['{ref.alan}, {ref.kat}, {ref.katy}: birim fiyatların geçerli olduğu proje koşulu; ölçek, kat ve kat yüksekliği eğrileri bu noktayı 1,0 kabul eder'],
     ornek: ({ C }) => [`{ref.alan} ${t(C.ref.alan)} · {ref.kat} ${C.ref.kat} · {ref.katy} ${t(C.ref.katy, 1)}`],
     ne: 'Hesap bu noktaya göre karşılaştırma yapmaz; yalnız eğrilerin normalizasyon noktasıdır. Fiyatlar bu koşul için kalibre edilir.' },
-  { id: 'k-poz', kol: 1, tur: 'katsayi', ad: 'poz.* · kalem.* temel pozlar ve kalemler', formul: ['{poz}: temel inşai birim fiyatlar (birim · oranlı); kalite işaretli pozlarda {kademe} (B / A / A+) fiyatı', '{kalem}: kalem bedeli = seçilen fiyat (poz kademesi ya da malzeme) × miktar/m² × (1 + ek gider oranı)', '{kirilim}: kalem grupları (kırılım grafiği)'],
+  { id: 'k-poz', kol: 1, tur: 'katsayi', ad: 'poz.* · kalem.* temel pozlar ve kalemler', formul: ['{poz}: temel inşai birim fiyatlar (birim · oranlı)', '{kalem}: kalem bedeli = seçilen fiyat (poz fiyatı) × miktar/m² × (1 + ek gider oranı)', '{kirilim}: kalem grupları (kırılım grafiği)'],
     ornek: ({ C, r }) => [`${Object.keys(C.poz).length} poz · ${Object.keys(C.kalem).length} kalem · taban inşaat ${t(r.ara.tamIns, 1)} ₺/m² · {kirilim} ${C.kirilim.gruplar.join(' / ')}`, `ek gider oranı: beton %${t(C.malzeme.beton.isc * 100, 2)} · demir %${t((C.kalem.demir.isc || 0) * 100, 2)} · demir ${t(C.poz['P-02']?.fiyat)} ₺/ton`],
     ne: 'Taban birimler sabit katsayı değil, kalemlerin toplamıdır; bütçe birimi poz fiyatlarını ve işçilik oranlarını günceller.' },
   { id: 'k-malzeme', kol: 1, tur: 'katsayi', ad: 'malzeme.* seçilebilir malzemelerin birim fiyatları', formul: ['{malzeme}: her seçenek kendi birim fiyatı (₺/m² cephe, ₺/adet, ₺/daire…), adam-gün/birim ve grubun ek gider oranı, kullanım çarpanı (birim / sürücü) ile', 'kalem bedeli = fiyat(seçilen) × miktar × (1 + ek gider oranı)   — taban/fark ayrımı yoktur', 'miktar/m² = kullanım çarpanı (sürücü "daire" ise × {daireSay} ÷ {alan})'],
@@ -150,9 +149,9 @@ const DUGUMLER_TEMEL = [
     ne: 'Kat eğrisi süreksizdir (15 katta en düşük); blok basamağı kat arttıkça küçülür (~1/kat).' },
   { id: 'k-carpan', kol: 1, tur: 'katsayi', ad: 'nizam · hız · otopark', formul: ['{nizam}: ayrık · köşe · b1 · b2', '{hiz.maliyet} · {hiz.sure}: hızlı / normal / ekonomik', '{otp.yokAy}: otopark yoksa süre farkı (otopark kalemleri bedelden düşer)'],
     ornek: ({ C }) => [`nizam: ayrık ${t(C.nizam.ayrik, 3)} · köşe ${t(C.nizam.kose, 3)} · b1 1,000 · b2 ${t(C.nizam.b2, 3)}`, `hız maliyet ${t(C.hiz.hizli.maliyet, 2)}/1,00/${t(C.hiz.yavas.maliyet, 2)} · süre ${t(C.hiz.hizli.sure, 2)}/1,00/${t(C.hiz.yavas.sure, 2)}`, `{otp.yokAy} ${C.otp.yokAy} ay`], ne: 'Küçük çarpanlar: nizam, hız; otopark yoksa süre kısalır ve otopark kalemleri bedelden düşer.' },
-  { id: 'k-seg', kol: 1, tur: 'katsayi', ad: 'segment.* · ges.*', formul: ['{segment}: ön ayar = seçim kombinasyonu + süre + paket dışı adam-gün', '{seg.ay}, {seg.agIns}, {seg.agMek}, {seg.agElk}: süre farkı ve paket dışı adam-gün (m² başına)', 'kalite kademesi segmentte değil, pozların {kademe} fiyatlarındadır', '{ges.katMin}, {ges.katMax}: GES kat sınırları'],
+  { id: 'k-seg', kol: 1, tur: 'katsayi', ad: 'segment.* · ges.*', formul: ['{segment}: ön ayar = seçim kombinasyonu + süre + paket dışı adam-gün', '{seg.ay}, {seg.agIns}, {seg.agMek}, {seg.agElk}: süre farkı ve paket dışı adam-gün (m² başına)', 'kalite etkisi yalnız malzeme seçimlerinden gelir', '{ges.katMin}, {ges.katMax}: GES kat sınırları'],
     ornek: ({ C, g }) => { const s = C.segment[g.seg]; return [`seçili paket (${SEGAD[g.seg]}): {seg.ay} ${s.ay} ay`, `{seg.agIns} ${t(s.agIns, 3)} · {seg.agMek} ${t(s.agMek, 3)} · {seg.agElk} ${t(s.agElk, 3)}`, `{ges.katMin} ${C.ges.katMin} · {ges.katMax} ${C.ges.katMax}`]; },
-    ne: 'Segment yalnız ön ayardır: seçimleri forma yazar, süre ve paket dışı adam-günü taşır; ince işlerin kalite fiyatı poz kademesindedir.' },
+    ne: 'Segment yalnız ön ayardır: seçimleri forma yazar, süre ve paket dışı adam-günü taşır.' },
   { id: 'k-fiyat', kol: 1, tur: 'katsayi', ad: 'peyzaj.kur · nondaireCarpan', formul: ['{peyzaj.kur}: peyzajı çarpan kur', '{nondaireCarpan}: daire dışı alan maliyet çarpanı'],
     ornek: ({ C }) => [`{peyzaj.kur} ${t(C.peyzaj.kur, 4)} · {nondaireCarpan} ${t(C.nondaireCarpan, 2)}`], ne: 'Peyzaj kurla çarpılıyor (bilinçli kural; gözden geçirilebilir).' },
   { id: 'k-sure', kol: 1, tur: 'katsayi', ad: 'sure.*', formul: ['{sure.a}, {sure.b}: süre = a + b × ln(alan)', '{sure.kat}, {sure.katTavan}: 10 kat üstü uzama', '{sure.min}, {sure.max}: sınırlar'],

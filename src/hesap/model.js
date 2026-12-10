@@ -4,7 +4,7 @@
  * Arayüzden bağımsızdır; React ve Netlify fonksiyonları aynı dosyayı kullanır.
  *
  * POZ + MALZEME TABANLI (ileri hesap): taban birimler kalemlerin toplamıdır. Katsayı setindeki bloklar:
- *   poz      fiyatlı temel birimler: 'birim' (mutlak ₺) ya da 'oranli' (oran × baz poz); kalite işaretli pozlarda `kademe: {B, A, Aplus}` (segmentin kademesi seçilir; küresel kalite oranı YOK)
+ *   poz      fiyatlı temel birimler: 'birim' (mutlak ₺) ya da 'oranli' (oran × baz poz)
  *   kalem    inşaat/mek/elk ₺/m² satırı: bedel = fiyat × miktar × (1 + ek gider oranı `isc`);  kat: 'tam' (ins: yapı çarpanı Yf) | 'yok' (mek/elk)
  *            poz kalemi: fiyat = pozFiyat(poz, segment), miktar = kalem.miktar (demir: beton m³/m² × demirKg/1000 × fire)
  *            malzeme kalemi: fiyat = SEÇİLEN malzemenin birim fiyatı (g.sec[grup], boşsa segment paketi), miktar = grup miktarı (birim / sürücü), isc = grubun isc'si
@@ -66,11 +66,10 @@ export function olcekDegeri(alan, O) {
   return ys[i] + (ys[i + 1] - ys[i]) * t;
 }
 
-/* poz fiyatı: kademeli poz (kademe: {B, A, Aplus}) segmentin kademesini, diğerleri 'birim' = mutlak ₺, 'oranli' = oran × baz poz fiyatı (bütçe yalnız baz pozu günceller) */
+/* poz fiyatı: 'birim' = mutlak ₺, 'oranli' = oran × baz poz fiyatı (bütçe yalnız baz pozu günceller) */
 export function pozFiyat(P, id, seg = 'A', derin = 0) {
   const p = P[id];
   if (!p || derin > 5) return 0;
-  if (p.kademe) return p.kademe[seg] ?? p.kademe.A ?? 0;
   return p.tur === 'oranli' ? p.oran * pozFiyat(P, p.baz, seg, derin + 1) : p.fiyat || 0;
 }
 /* malzeme birim fiyatı (₺/birim) */

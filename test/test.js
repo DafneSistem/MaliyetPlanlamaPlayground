@@ -67,11 +67,10 @@ if (!DIS_MALIYET) {
   dogru('poz: oranlı poz baz pozu izler', yakin(pozFiyat(C3.poz, 'P-90'), 2 * C.poz['P-02'].fiyat));
   const C4 = JSON.parse(JSON.stringify(C)); C4.malzeme.beton.isc = 0; C4.kalem.demir.isc = 0;
   dogru('işçilik: beton ve demir işçilik oranı 0 → bedel malzeme bedeline iner, tek kaynak kalem/grup yaprağı', calc(gT, C4).ara.insM2 < rt.ara.insM2 && kalemBedeli(C4, C4.kalem.beton) < kalemBedeli(C, C.kalem.beton) && !('P-03' in C.poz));
-  const kademeli = Object.values(C.poz).filter(p => p.kademe);
-  dogru('poz: kalite kademeli pozlar var (B ≤ A ≤ A+); küresel kalite oranı yok', kademeli.length > 10 && kademeli.every(p => p.kademe.B <= p.kademe.A && p.kademe.A <= p.kademe.Aplus) && Object.values(C.segment).every(x => !('kalite' in x)));
-  dogru('poz: kademe segmenti izler (B < A < A+ ince iş bedeli)', pozFiyat(C.poz, 'P-18', 'B') < pozFiyat(C.poz, 'P-18', 'A') && pozFiyat(C.poz, 'P-18', 'A') < pozFiyat(C.poz, 'P-18', 'Aplus'));
+  dogru('poz: kalite kademesi / küresel kalite oranı yok; poz fiyatı segmentten bağımsız', Object.values(C.poz).every(p => !p.kademe) && Object.values(C.segment).every(x => !('kalite' in x)) && pozFiyat(C.poz, 'P-18', 'B') === pozFiyat(C.poz, 'P-18', 'Aplus'));
   dogru('poz: otopark kalemleri toplamı ≈ eski otopark yok farkı (−2.644 ₺/m²)', yakin(rt.ara.insM2 - calc({ ...gT, otp: 'yok' }, C).ara.insM2, 2644, 5e-3), (rt.ara.insM2 - calc({ ...gT, otp: 'yok' }, C).ara.insM2).toFixed(0));
-  const L = karsilastir(C), m = k => enBuyuk(L, k);
+  // Kalite etkisi bilinçli kaldırıldı (segment = yalnız malzeme seçimi): eski modelle uyum yalnız A (Standart) segmentinde aranır; B/A+/karma sapması beklenir
+  const L = karsilastir(C).filter(x => x.ad.startsWith('A|')), m = k => enBuyuk(L, k);
   // Taban/fark ve kat sönümü kalktıktan sonra (referanstan bağımsız model) bilinçli sapma sınıfı: seçim×kat/blok kombinasyonları, B/A+ ve 'yok' seçenekleri (negatif fark yerine 0 ₺); A paketi referansta birebirdir
   dogru('geçiş öncesi modelle uyum (331 senaryo): ins ≤ %1,5 (referans dışı kombinasyonlarda bilinçli sapma)', Math.abs(m('ins').ins) <= 0.015, (m('ins').ins * 100).toFixed(3) + '% ' + m('ins').ad);
   dogru('geçiş öncesi modelle uyum: mek ≤ %1,5, elk ≤ %0,5', Math.abs(m('mek').mek) <= 0.015 && Math.abs(m('elk').elk) <= 0.005);
@@ -146,6 +145,6 @@ dogru('etiketler', etiketHata === 0);
 const bolumsuz = yaprak(set.katsayilar).filter(p => bolumOf(p, set.katsayilar)[1] === 'Diğer');
 dogru('katsayı paneli: her yaprak bir bölümde (Diğer yok)', bolumsuz.length === 0, bolumsuz.join());
 const gizli = yaprak(set.katsayilar).filter(gizliYaprak), gorunen = yaprak(set.katsayilar).filter(p => !gizliYaprak(p));
-dogru('katsayı paneli: poz fiyat/kademe, kalem miktar/isc, malzeme fiyat/miktar/isc/ag görünür; yapısal alanlar gizli', gorunen.includes('poz.P-02.fiyat') && gorunen.includes('poz.P-18.kademe.B') && gorunen.includes('kalem.demir.demirKg') && gorunen.includes('kalem.hafriyat.isc') && gizli.includes('kalem.beton.malzeme') && gizli.includes('poz.P-02.ad') && gorunen.includes('malzeme.cephe.miktar') && gorunen.includes('malzeme.beton.isc') && gorunen.includes('malzeme.cephe.ag.cam') && gorunen.includes('malzeme.cephe.fiyat.cam') && gizli.includes('malzeme.cephe.birim') && gizli.includes('malzeme.cephe.surucu') && gizli.includes('malzeme.iksa.agKatsiz'), gizli.length + ' gizli / ' + gorunen.length + ' görünür');
+dogru('katsayı paneli: poz fiyat, kalem miktar/isc, malzeme fiyat/miktar/isc/ag görünür; yapısal alanlar gizli', gorunen.includes('poz.P-02.fiyat') && gorunen.includes('poz.P-18.fiyat') && gorunen.includes('kalem.demir.demirKg') && gorunen.includes('kalem.hafriyat.isc') && gizli.includes('kalem.beton.malzeme') && gizli.includes('poz.P-02.ad') && gorunen.includes('malzeme.cephe.miktar') && gorunen.includes('malzeme.beton.isc') && gorunen.includes('malzeme.cephe.ag.cam') && gorunen.includes('malzeme.cephe.fiyat.cam') && gizli.includes('malzeme.cephe.birim') && gizli.includes('malzeme.cephe.surucu') && gizli.includes('malzeme.iksa.agKatsiz'), gizli.length + ' gizli / ' + gorunen.length + ' görünür');
 console.log(hata ? 'HATALAR VAR' : 'TAMAM');
 process.exit(hata ? 1 : 0);

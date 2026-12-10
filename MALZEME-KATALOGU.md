@@ -8,28 +8,28 @@ Kanıt düzeyi: **A** gerçek fiyat×miktar×işçilik · **B** ölçülmüş se
 
 ## Pozlar
 
-| Kod | Poz | Birim | Fiyat (kademeli: Ekonomik+ / Standart / A+) |
+| Kod | Poz | Birim | Fiyat |
 |---|---|---|---:|
 | P-02 | İnşaat demiri (işlenmiş) | ton | 34.378,60 |
 | P-04 | Hafriyat | m³ | 650,00 |
-| P-10 | Bodrum/otopark ek işleri | m² inşaat alanı | 622,42 / 730,63 / 873,96 |
-| P-11 | Temel/radye su yalıtımı | m² inşaat alanı | 596,32 / 700,00 / 837,32 |
-| P-13 | Duvar örgüsü (tuğla/gazbeton) | m² inşaat alanı | 1.107,46 / 1.300,00 / 1.555,03 |
-| P-14 | Sıva (iç + dış) | m² inşaat alanı | 766,70 / 900,00 / 1.076,56 |
-| P-15 | Isı-ses yalıtımı ve şap | m² inşaat alanı | 612,51 / 719,00 / 860,05 |
-| P-18 | Seramik / zemin kaplama | m² inşaat alanı | 1.363,03 / 1.600,00 / 1.913,88 |
-| P-19 | Boya-badana | m² inşaat alanı | 937,08 / 1.100,00 / 1.315,79 |
-| P-21 | Mutfak | m² inşaat alanı | 511,13 / 600,00 / 717,70 |
-| P-22 | Diğer ince işler | m² inşaat alanı | 778,63 / 914,00 / 1.093,30 |
-| P-32 | Sıhhi tesisat | m² inşaat alanı | 626,15 / 700,00 / 792,30 |
-| P-33 | Isıtma ve doğalgaz | m² inşaat alanı | 500,92 / 560,00 / 633,84 |
-| P-34 | Yangın tesisatı | m² inşaat alanı | 313,07 / 350,00 / 396,15 |
-| P-35 | Havalandırma / baca | m² inşaat alanı | 275,03 / 307,47 / 348,01 |
-| P-40 | Kablo, pano, ana dağıtım | m² inşaat alanı | 614,06 / 650,00 / 694,93 |
-| P-41 | Aydınlatma, priz, anahtar | m² inşaat alanı | 519,59 / 550,00 / 588,02 |
-| P-42 | Zayıf akım (TV, data, diyafon) | m² inşaat alanı | 330,65 / 350,00 / 374,19 |
-| P-43 | Topraklama ve paratoner | m² inşaat alanı | 141,71 / 150,00 / 160,37 |
-| P-44 | Diğer elektrik | m² inşaat alanı | 112,86 / 119,47 / 127,73 |
+| P-10 | Bodrum/otopark ek işleri | m² inşaat alanı | 730,63 |
+| P-11 | Temel/radye su yalıtımı | m² inşaat alanı | 700,00 |
+| P-13 | Duvar örgüsü (tuğla/gazbeton) | m² inşaat alanı | 1.300,00 |
+| P-14 | Sıva (iç + dış) | m² inşaat alanı | 900,00 |
+| P-15 | Isı-ses yalıtımı ve şap | m² inşaat alanı | 719,00 |
+| P-18 | Seramik / zemin kaplama | m² inşaat alanı | 1.600,00 |
+| P-19 | Boya-badana | m² inşaat alanı | 1.100,00 |
+| P-21 | Mutfak | m² inşaat alanı | 600,00 |
+| P-22 | Diğer ince işler | m² inşaat alanı | 914,00 |
+| P-32 | Sıhhi tesisat | m² inşaat alanı | 700,00 |
+| P-33 | Isıtma ve doğalgaz | m² inşaat alanı | 560,00 |
+| P-34 | Yangın tesisatı | m² inşaat alanı | 350,00 |
+| P-35 | Havalandırma / baca | m² inşaat alanı | 307,47 |
+| P-40 | Kablo, pano, ana dağıtım | m² inşaat alanı | 650,00 |
+| P-41 | Aydınlatma, priz, anahtar | m² inşaat alanı | 550,00 |
+| P-42 | Zayıf akım (TV, data, diyafon) | m² inşaat alanı | 350,00 |
+| P-43 | Topraklama ve paratoner | m² inşaat alanı | 150,00 |
+| P-44 | Diğer elektrik | m² inşaat alanı | 119,47 |
 | P-26 | Şantiye tesisi, vinç, iskele | m² inşaat alanı | 858,18 |
 
 ## Kalemler — İnşaat
@@ -39,20 +39,20 @@ Kanıt düzeyi: **A** gerçek fiyat×miktar×işçilik · **B** ölçülmüş se
 | Beton (hazır, yerinde) | Kaba Yapı | malzeme: beton | 0,6627 / m² | 45,82% | 3.736,0 | 14,16 | A |  |
 | Demir / donatı | Kaba Yapı | P-02 | 116 kg/m³ × beton | 45,82% | 3.932,6 | 14,90 | A |  |
 | Hafriyat | Kaba Yapı | P-04 | 1,3269 | 45,82% | 1.257,7 | 4,77 | A | otopark |
-| Bodrum/otopark ek işleri (rampa, yalıtım, drenaj) | Kaba Yapı | P-10 | 1,0000 | 0,00% | 730,6 | 2,77 | C | otopark, kademeli |
-| Temel/radye su yalıtımı | Kaba Yapı | P-11 | 1,0000 | 0,00% | 700,0 | 2,65 | C | kademeli |
+| Bodrum/otopark ek işleri (rampa, yalıtım, drenaj) | Kaba Yapı | P-10 | 1,0000 | 0,00% | 730,6 | 2,77 | C | otopark |
+| Temel/radye su yalıtımı | Kaba Yapı | P-11 | 1,0000 | 0,00% | 700,0 | 2,65 | C |  |
 | Şantiye tesisi, vinç, iskele (ek dışı) | Kaba Yapı | P-26 | 1,0000 | 0,00% | 858,2 | 3,25 | C |  |
 | İksa / temel | Kaba Yapı | malzeme: iksa | 0,1200 / m² | 45,82% | 656,2 | 2,49 | A | otopark |
 | Çatı | Kaba İnce | malzeme: cati | 0,2000 / m² | 0,00% | 544,3 | 2,06 | B |  |
-| Duvar örgüsü | Kaba İnce | P-13 | 1,0000 | 0,00% | 1.300,0 | 4,93 | C | kademeli |
-| Sıva (iç + dış) | Kaba İnce | P-14 | 1,0000 | 0,00% | 900,0 | 3,41 | C | kademeli |
-| Isı-ses yalıtımı ve şap | Kaba İnce | P-15 | 1,0000 | 0,00% | 719,0 | 2,72 | C | kademeli |
+| Duvar örgüsü | Kaba İnce | P-13 | 1,0000 | 0,00% | 1.300,0 | 4,93 | C |  |
+| Sıva (iç + dış) | Kaba İnce | P-14 | 1,0000 | 0,00% | 900,0 | 3,41 | C |  |
+| Isı-ses yalıtımı ve şap | Kaba İnce | P-15 | 1,0000 | 0,00% | 719,0 | 2,72 | C |  |
 | Parke | İnce Yapı | malzeme: parke | 0,4500 / m² | 0,00% | 457,1 | 1,73 | B |  |
 | Islak hacim (inşaat) | İnce Yapı | malzeme: islak | 2,0000 / daire | 0,00% | 457,1 | 1,73 | B |  |
-| Seramik / zemin kaplama | İnce Yapı | P-18 | 1,0000 | 0,00% | 1.600,0 | 6,06 | C | kademeli |
-| Boya-badana | İnce Yapı | P-19 | 1,0000 | 0,00% | 1.100,0 | 4,17 | C | kademeli |
-| Mutfak | İnce Yapı | P-21 | 1,0000 | 0,00% | 600,0 | 2,27 | C | kademeli |
-| Diğer ince işler | İnce Yapı | P-22 | 1,0000 | 0,00% | 914,0 | 3,46 | C | kademeli |
+| Seramik / zemin kaplama | İnce Yapı | P-18 | 1,0000 | 0,00% | 1.600,0 | 6,06 | C |  |
+| Boya-badana | İnce Yapı | P-19 | 1,0000 | 0,00% | 1.100,0 | 4,17 | C |  |
+| Mutfak | İnce Yapı | P-21 | 1,0000 | 0,00% | 600,0 | 2,27 | C |  |
+| Diğer ince işler | İnce Yapı | P-22 | 1,0000 | 0,00% | 914,0 | 3,46 | C |  |
 | Cephe | Cephe & Doğrama | malzeme: cephe | 0,5000 / m² | 0,00% | 1.980,5 | 7,51 | B |  |
 | Doğrama | Cephe & Doğrama | malzeme: dograma | 0,1600 / m² | 0,00% | 1.484,2 | 5,62 | B |  |
 | Korkuluk | Cephe & Doğrama | malzeme: korkuluk | 0,1000 / m² | 0,00% | 661,0 | 2,50 | B |  |
@@ -68,21 +68,21 @@ Kanıt düzeyi: **A** gerçek fiyat×miktar×işçilik · **B** ölçülmüş se
 |---|---|---|---:|---:|---:|---:|:-:|---|
 | Islak hacim tesisatı | İnce Yapı | malzeme: islakTes | 2,0000 / daire | 0,00% | 796,6 | 25,00 | B |  |
 | Asansör | İnce Yapı | malzeme: asansor | 0,0400 / daire | 0,00% | 382,4 | 12,00 | B |  |
-| Sıhhi tesisat | İnce Yapı | P-32 | 1,0000 | 0,00% | 700,0 | 21,97 | C | kademeli |
-| Isıtma ve doğalgaz | İnce Yapı | P-33 | 1,0000 | 0,00% | 560,0 | 17,57 | C | kademeli |
-| Yangın tesisatı | İnce Yapı | P-34 | 1,0000 | 0,00% | 350,0 | 10,98 | C | kademeli |
-| Havalandırma / baca | İnce Yapı | P-35 | 1,0000 | 0,00% | 307,5 | 9,65 | C | kademeli |
+| Sıhhi tesisat | İnce Yapı | P-32 | 1,0000 | 0,00% | 700,0 | 21,97 | C |  |
+| Isıtma ve doğalgaz | İnce Yapı | P-33 | 1,0000 | 0,00% | 560,0 | 17,57 | C |  |
+| Yangın tesisatı | İnce Yapı | P-34 | 1,0000 | 0,00% | 350,0 | 10,98 | C |  |
+| Havalandırma / baca | İnce Yapı | P-35 | 1,0000 | 0,00% | 307,5 | 9,65 | C |  |
 | Klima | İnce Yapı | malzeme: klima | 1,0000 / daire | 45,82% | 90,0 | 2,82 | — |  |
 
 ## Kalemler — Elektrik
 
 | Kalem | Grup | Kaynak | Miktar | İşçilik oranı | Bedel ₺/m² (A) | % | Kanıt | Not |
 |---|---|---|---:|---:|---:|---:|:-:|---|
-| Kablo, pano, ana dağıtım | İnce Yapı | P-40 | 1,0000 | 0,00% | 650,0 | 35,72 | C | kademeli |
-| Aydınlatma, priz, anahtar | İnce Yapı | P-41 | 1,0000 | 0,00% | 550,0 | 30,23 | C | kademeli |
-| Zayıf akım (TV, data, diyafon) | İnce Yapı | P-42 | 1,0000 | 0,00% | 350,0 | 19,24 | C | kademeli |
-| Topraklama ve paratoner | İnce Yapı | P-43 | 1,0000 | 0,00% | 150,0 | 8,24 | C | kademeli |
-| Diğer elektrik | İnce Yapı | P-44 | 1,0000 | 0,00% | 119,5 | 6,57 | C | kademeli |
+| Kablo, pano, ana dağıtım | İnce Yapı | P-40 | 1,0000 | 0,00% | 650,0 | 35,72 | C |  |
+| Aydınlatma, priz, anahtar | İnce Yapı | P-41 | 1,0000 | 0,00% | 550,0 | 30,23 | C |  |
+| Zayıf akım (TV, data, diyafon) | İnce Yapı | P-42 | 1,0000 | 0,00% | 350,0 | 19,24 | C |  |
+| Topraklama ve paratoner | İnce Yapı | P-43 | 1,0000 | 0,00% | 150,0 | 8,24 | C |  |
+| Diğer elektrik | İnce Yapı | P-44 | 1,0000 | 0,00% | 119,5 | 6,57 | C |  |
 | Akıllı ev | İnce Yapı | malzeme: akilli | 1,0000 / daire | 45,82% | 0,0 | 0,00 | — |  |
 | GES (güneş enerjisi) | İnce Yapı | malzeme: ges | 0,0100 / m² | 45,82% | 0,0 | 0,00 | — |  |
 
@@ -121,4 +121,4 @@ Fiyat = ₺/birim (işçilik hariç); [adam-gün/birim] köşeli parantezde. Kul
 | A Standart | 0 | 0,884 / 0,207 / 0,225 | cephe:mantolama dograma:aluminyum korkuluk:cam parke:laminat islak:orta cati:teras asansor:kaliteli beton:c30 panjur:yok kapidolap:lake tezgah:standart asmatavan:standart klima:bir ankastre:yok akilli:yok ges:yok iksa:mini |
 | Aplus A+ Lüks | 1 | 1,143 / 0,246 / 0,250 | cephe:prekast dograma:aluminyum korkuluk:cam parke:lamine islak:luks cati:teras asansor:ithal beton:c35 panjur:var kapidolap:lakeluks tezgah:porselen asmatavan:tum klima:iki ankastre:tam akilli:var ges:yok iksa:mini |
 
-_Kalite kademeleri (Ekonomik+/Standart/A+) kalite işaretli pozların kademe fiyatlarındadır; referansta eski (çarpan tabanlı) segment sonuçlarına kalibre edilmiştir. Teknik ofis hangi pozların kademe taşıyacağını ve fiyatları teyit eder._
+_Poz fiyatları segmentten bağımsızdır; segmentin kalite etkisi yalnız malzeme seçimlerinden gelir._

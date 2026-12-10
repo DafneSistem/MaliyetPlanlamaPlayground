@@ -13,10 +13,10 @@ Kök kurallar: [../../CLAUDE.md](../../CLAUDE.md) (§4 set/varyasyon özeti).
 - Tek global katsayı listesi vardır; Hızlı Tahmin ve Detaylı Analiz aynı katsayıları kullanır.
 - Panelde değişiklik sayfa yenilemede korunur (localStorage); "Sıfırla" set değerlerine döner. Başka bilgisayara taşınmaz.
 - **Varsayılanı güncelleme akışı:** ekip panelde ayarlar → "JSON indir" → dosya `varsayilan.json` (veya yeni set dosyası) olarak `setler/`e konur → derle/yayınla. Yalnız JSON indirmek varsayılanı değiştirmez.
-- Yapraklar sayı, metin ya da dizi olabilir (`prof.*`, `kat.tablo` dizi; panelde JSON olarak düzenlenir). Poz/kalem/segment yaprakları kimlikle adreslenir (`poz.P-02.fiyat`, `poz.P-20.kademe.B`, `kalem.demir.demirKg`, `kalem.cephe.isc`, `malzeme.cephe.fiyat.cam`, `malzeme.islak.miktar` (adet/daire), `malzeme.cephe.ag.cam`).
+- Yapraklar sayı, metin ya da dizi olabilir (`prof.*`, `kat.tablo` dizi; panelde JSON olarak düzenlenir). Poz/kalem/segment yaprakları kimlikle adreslenir (`poz.P-02.fiyat`, `kalem.demir.demirKg`, `kalem.cephe.isc`, `malzeme.cephe.fiyat.cam`, `malzeme.islak.miktar` (adet/daire), `malzeme.cephe.ag.cam`).
 
 ## Kurallar
-- **Yeni poz/kalem** eklemek: `varsayilan.json`'a ekle (poz: `tur`+`fiyat` (kaliteli ise `kademe`); kalem: `grup`, `dis`, `kat`, `poz`, `miktar`, `isc`; malzemeli kalemde `malzeme` + grupta `surucu`/`miktar`/`isc`/`fiyat`/`ag`) → etiket kendiliğinden türer (`etiketle`) → `node test/katalog-uret.mjs` → `npm test`.
+- **Yeni poz/kalem** eklemek: `varsayilan.json`'a ekle (poz: `tur`+`fiyat`; kalem: `grup`, `dis`, `kat`, `poz`, `miktar`, `isc`; malzemeli kalemde `malzeme` + grupta `surucu`/`miktar`/`isc`/`fiyat`/`ag`) → etiket kendiliğinden türer (`etiketle`) → `node test/katalog-uret.mjs` → `npm test`.
 - Yeni katsayı: `model.js`'te kullan → `varsayilan.json`'a ekle → etiket ekle → `npm test` (her yaprağın etiketi olmalı; `varsayim` rozeti için etki metni 1–50 karakter).
 - Rozet yalnız `varsayim` ("?") gösterilir.
 - Yapıyı bozan değişiklikte localStorage anahtarını yükseltin (eski çalışma kopyaları görünmez olur; kullanıcıya söyleyin).

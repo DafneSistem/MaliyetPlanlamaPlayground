@@ -10,8 +10,8 @@ const isc = k => (k.malzeme ? C.malzeme[k.malzeme].isc : k.isc) || 0;
 let o = `# Malzeme / poz kataloğu (otomatik üretilir)\n\nÜreten: \`node test/katalog-uret.mjs\` · kaynak: \`src/katsayi/setler/varsayilan.json\` (poz, malzeme, kalem, segment). Fiyat bazı (kalibrasyon noktası): ${C.ref.alan} m², ${C.ref.kat} kat, A paketi, İstanbul, otoparklı. Referansa karşılaştırma yapılmaz; birim fiyatlar bu koşul için kalibre edilir.\n\n`
   + `**Taban birimler (A paketi kalem toplamı):** inşaat ${f(T.ins)} · mekanik ${f(T.mek)} · elektrik ${f(T.elk)} ₺/m².\n\n`
   + `Kanıt düzeyi: **A** gerçek fiyat×miktar×işçilik · **B** ölçülmüş seçenek eğimi · **C** örnek yargı (**teknik ofis düzeltir**). C kalemlerinin pozları "m² inşaat alanı" biriminde taslak tutardır. Kalem bedeli = fiyat × miktar × (1 + işçilik-makine-fire oranı).\n\n`
-  + `## Pozlar\n\n| Kod | Poz | Birim | Fiyat (kademeli: Ekonomik+ / Standart / A+) |\n|---|---|---|---:|\n`;
-for (const [id, p] of Object.entries(C.poz)) o += `| ${id} | ${p.ad} | ${p.birim || '—'} | ${p.kademe ? ['B', 'A', 'Aplus'].map(s => f(p.kademe[s], 2)).join(' / ') : p.tur === 'oranli' ? p.oran + ' × ' + p.baz : f(p.fiyat, 2)} |\n`;
+  + `## Pozlar\n\n| Kod | Poz | Birim | Fiyat |\n|---|---|---|---:|\n`;
+for (const [id, p] of Object.entries(C.poz)) o += `| ${id} | ${p.ad} | ${p.birim || '—'} | ${p.tur === 'oranli' ? p.oran + ' × ' + p.baz : f(p.fiyat, 2)} |\n`;
 for (const dis of ['ins', 'mek', 'elk']) {
   o += `\n## Kalemler — ${DIS[dis]}\n\n| Kalem | Grup | Kaynak | Miktar | İşçilik oranı | Bedel ₺/m² (A) | % | Kanıt | Not |\n|---|---|---|---:|---:|---:|---:|:-:|---|\n`;
   for (const [id, k] of Object.entries(C.kalem)) {
@@ -35,6 +35,6 @@ for (const [id, m] of Object.entries(C.malzeme)) {
 const grup = C.kirilim.gruplar.map((ad, i) => `${ad} ${f(Object.values(C.kalem).filter(k => k.dis === 'ins' && k.grup === i).reduce((t, k) => t + kalemBedeli(C, k), 0), 0)}`).join(' · ');
 o += `\n**İnşaat grup toplamları (₺/m², A paketi):** ${grup}\n\n## Segmentler (ön ayar)\n\n| Segment | süre (ay) | paket dışı adam-gün ins / mek / elk (m²) | Seçimler |\n|---|---:|---|---|\n`;
 for (const [id, s] of Object.entries(C.segment)) o += `| ${id} ${s.ad} | ${s.ay} | ${f(s.agIns, 3)} / ${f(s.agMek, 3)} / ${f(s.agElk, 3)} | ${Object.entries(s.secimler).map(([k, v]) => k + ':' + v).join(' ')} |\n`;
-o += `\n_Kalite kademeleri (Ekonomik+/Standart/A+) kalite işaretli pozların kademe fiyatlarındadır; referansta eski (çarpan tabanlı) segment sonuçlarına kalibre edilmiştir. Teknik ofis hangi pozların kademe taşıyacağını ve fiyatları teyit eder._\n`;
+o += `\n_Poz fiyatları segmentten bağımsızdır; segmentin kalite etkisi yalnız malzeme seçimlerinden gelir._\n`;
 fs.writeFileSync(new URL('../MALZEME-KATALOGU.md', import.meta.url), o);
 console.log('MALZEME-KATALOGU.md yazıldı');
