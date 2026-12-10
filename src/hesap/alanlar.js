@@ -6,6 +6,7 @@ import { DIS_MALIYET } from './model.js';
 
 // seçenek: [anahtar, görünen ad, sayısal değer (verilmezse anahtar sayıdır)]
 const o = (k, ad, v) => ({ k: String(k), ad, v: v === undefined ? parseFloat(k) : v });
+const BOLGE_AD = { istanbul: 'İstanbul', izmir: 'İzmir', ankara: 'Ankara', marmara: 'Bursa / Marmara', ege: 'Ege–Akdeniz', icanadolu: 'İç Anadolu', karadeniz: 'Karadeniz', dogu: 'Doğu / GD' };
 
 export const SAYI = {   // sayı kutuları; ai: [alt, üst] yapay zekâ çıktısı için sınır, attr: <input> özellikleri
   alan:      { ad: 'Toplam inşaat alanı (m², brüt)', ai: [50, 100000], attr: { min: 50, step: 10 }, v: '3000', not: 'Otopark ve tüm bodrumlar dahil' },
@@ -29,8 +30,7 @@ export const SAYI = {   // sayı kutuları; ai: [alt, üst] yapay zekâ çıktı
 
 export const SEC = {    // açılır listeler
   peyzaj:   { ad: 'Peyzaj ₺/m²', v: '70', sec: [o(0, 'Yok'), o(70, 'Standart 70'), o(85, 'İyi 85'), o(110, 'Kapsamlı 110')] },
-  bolge:    { ad: 'Bölge', v: 'istanbul', sec: [o('istanbul', 'İstanbul', 1), o('izmir', 'İzmir', .99), o('ankara', 'Ankara', .98), o('marmara', 'Bursa / Marmara', .97),
-    o('ege', 'Ege–Akdeniz', .98), o('icanadolu', 'İç Anadolu', .94), o('karadeniz', 'Karadeniz', .95), o('dogu', 'Doğu / GD', .91)] },
+  bolge:    { ad: 'Bölge', v: 'istanbul', sec: Object.entries(BOLGE_AD).map(([k, ad]) => o(k, ad)) },   // çarpanları katsayı setinde: bolge.<kimlik>
   // Aşağıdaki listelerin birim fiyatları katsayı setindedir (malzeme.<grup>.fiyat.<anahtar>); burada yalnız kimlik + etiket vardır.
   iksa:     { ad: 'İksa / temel', v: 'mini', pro: true, sec: [o('radye', 'Radye (iksa yok)'), o('mini', 'Mini kazık'), o('fore', 'Fore kazık'), o('kuyu', 'Kuyu temel'), o('ankrajli', 'Ankrajlı derin iksa')] },
   beton:    { ad: 'Beton sınıfı', v: 'c30', pro: true, sec: [o('c30', 'C30'), o('c35', 'C35'), o('c40', 'C40')] },
@@ -106,7 +106,8 @@ export function kurallar(f) {
 export function girdiyeCevir(f, mod, C) {
   const g = { seg: f.seg, niz: f.niz, otp: f.otp, hiz: f.hiz };
   for (const k in SAYI) g[k] = SAYI[k].oto && (f[k] === '' || isNaN(parseFloat(f[k]))) ? null : parseFloat(f[k]) || 0;  // oto alan boşsa null = otomatik
-  for (const k of STATIK) g[k] = secimDegeri(k, f[k]);
+  g.peyzaj = secimDegeri('peyzaj', f.peyzaj);
+  g.bolge = C.bolge?.[f.bolge] ?? 1;   // bölge çarpanı katsayı setinden (bolge.<kimlik>)
   const sm = mod === 'hak' ? C.segment[f.seg].secimler : f;   // hızlı kipte seçimler segment paketinden
   g.sec = Object.fromEntries(Object.keys(C.malzeme).map(gid => [gid, sm[C.malzeme[gid].alan || gid]]));   // her malzeme grubu: seçilen malzemenin kimliği
   if (mod === 'hak') Object.assign(g, { fbeton: 0, fdemir: 0, fhafriyat: 0, demir: 0, gg: 11, kdv: 20, malik: null, kiraAy: null, kira: null, tasinma: null });

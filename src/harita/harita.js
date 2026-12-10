@@ -56,7 +56,7 @@ export const DEGISKEN = {
   kat: ['girdi', 'Kat sayısı'], bina: ['girdi', 'Blok sayısı'], katy: ['girdi', 'Kat yüksekliği (m)'],
   seg: ['girdi', 'Segment paketi: Ekonomik+ (B) / Standart (A) / A+ Lüks (Aplus); elle değiştirince "Özel" (taban segmenti korunur). Seçenekleri (cephe, parke…) doldurur'],
   niz: ['girdi', 'Nizam: ayrık / köşe / 1 bitişik / 2 bitişik'], otp: ['girdi', 'Bodrum + otopark var mı (var / yok)'], hiz: ['girdi', 'İnşaat hızı: hızlı / normal / ekonomik'],
-  bolge: ['girdi', 'Bölge çarpanı (İstanbul = 1,00 … Doğu/GD = 0,91); tüm imalat bedelini çarpar, süreyi ve adam-günü değil'],
+  bolge: ['girdi', 'Bölge çarpanı (katsayı setinde bolge.<kimlik>; İstanbul = 1,00 … Doğu/GD = 0,91); tüm imalat bedelini çarpar, süreyi ve adam-günü değil'],
   beton: ['girdi', 'Seçilen beton sınıfı (kimlik: c30 / c35 / c40); birim fiyatı malzeme.beton.fiyat'], cephe: ['girdi', 'Seçilen cephe malzemesi (kimlik: boya, mantolama, seramik, prekast, cam)'], dograma: ['girdi', 'Seçilen doğrama (pvc / aluminyum)'],
   korkuluk: ['girdi', 'Seçilen korkuluk (metal / cam)'], parke: ['girdi', 'Seçilen parke (laminat … masif)'], islak: ['girdi', 'Seçilen ıslak hacim (ekonomik / orta / lüks); inşaat ve tesisat grupları aynı seçimi kullanır'],
   cati: ['girdi', 'Seçilen çatı (teras / kiremit / kenet)'], asansor: ['girdi', 'Seçilen asansör (yerli / kaliteli / ithal)'],

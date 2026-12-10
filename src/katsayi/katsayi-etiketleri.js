@@ -32,6 +32,14 @@ export const KATSAYI_ETIKET = {
   'hiz.yavas.maliyet': ['Ekonomik/yavaş — maliyet çarpanı', '', 'kalibre', ''],
   'hiz.yavas.sure':    ['Ekonomik/yavaş — süre çarpanı', '', 'kalibre', ''],
   'otp.yokAy':     ['Bodrum/otopark yoksa — süre farkı (ay)', 'Negatif: bodrum yoksa süre kısalır.', 'kalibre', ''],
+  'bolge.istanbul': ['Bölge çarpanı — İstanbul', 'Seçilen bölgede tüm imalat bedelini (inşaat, mek, elk, peyzaj) çarpar; İstanbul = 1,00. Süreyi ve adam-günü değiştirmez.', 'varsayim', 'Bölge fiyat çarpanı (İstanbul)'],
+  'bolge.izmir': ['Bölge çarpanı — İzmir', 'Seçilen bölgede tüm imalat bedelini (inşaat, mek, elk, peyzaj) çarpar; İstanbul = 1,00. Süreyi ve adam-günü değiştirmez.', 'varsayim', 'Bölge fiyat çarpanı (İzmir)'],
+  'bolge.ankara': ['Bölge çarpanı — Ankara', 'Seçilen bölgede tüm imalat bedelini (inşaat, mek, elk, peyzaj) çarpar; İstanbul = 1,00. Süreyi ve adam-günü değiştirmez.', 'varsayim', 'Bölge fiyat çarpanı (Ankara)'],
+  'bolge.marmara': ['Bölge çarpanı — Bursa / Marmara', 'Seçilen bölgede tüm imalat bedelini (inşaat, mek, elk, peyzaj) çarpar; İstanbul = 1,00. Süreyi ve adam-günü değiştirmez.', 'varsayim', 'Bölge fiyat çarpanı (Bursa / Marmara)'],
+  'bolge.ege': ['Bölge çarpanı — Ege–Akdeniz', 'Seçilen bölgede tüm imalat bedelini (inşaat, mek, elk, peyzaj) çarpar; İstanbul = 1,00. Süreyi ve adam-günü değiştirmez.', 'varsayim', 'Bölge fiyat çarpanı (Ege–Akdeniz)'],
+  'bolge.icanadolu': ['Bölge çarpanı — İç Anadolu', 'Seçilen bölgede tüm imalat bedelini (inşaat, mek, elk, peyzaj) çarpar; İstanbul = 1,00. Süreyi ve adam-günü değiştirmez.', 'varsayim', 'Bölge fiyat çarpanı (İç Anadolu)'],
+  'bolge.karadeniz': ['Bölge çarpanı — Karadeniz', 'Seçilen bölgede tüm imalat bedelini (inşaat, mek, elk, peyzaj) çarpar; İstanbul = 1,00. Süreyi ve adam-günü değiştirmez.', 'varsayim', 'Bölge fiyat çarpanı (Karadeniz)'],
+  'bolge.dogu': ['Bölge çarpanı — Doğu / GD', 'Seçilen bölgede tüm imalat bedelini (inşaat, mek, elk, peyzaj) çarpar; İstanbul = 1,00. Süreyi ve adam-günü değiştirmez.', 'varsayim', 'Bölge fiyat çarpanı (Doğu / GD)'],
   'peyzaj.kur':    ['Peyzaj kur çarpanı', 'Peyzaj ₺ = max(0, arsa − alan/kat) × peyzaj ₺/m² × kur. Peyzaj kur ile çarpılır (bilinçli kural; gözden geçirilebilir).', 'kalibre', ''],
   'nondaireCarpan':['Daire dışı alan — maliyet çarpanı', 'Daire dışı alan maliyette bu katı kadar sayılır (0,5 = yarım). Mek/elk dahil.', 'kalibre', ''],
   'sure.a':        ['Süre — sabit (ay)', 'ay = (a + b·ln alan) × hız × blok × kat + segment + otopark farkı', 'kalibre', ''],
@@ -124,6 +132,6 @@ export function bolumOf(p, C) {
   if (a[0] === 'segment') return ['Segmentler (ön ayar)', C?.segment?.[a[1]]?.ad || a[1]];
   if (a[0] === 'ggKdvDisi' || a[0] === 'odeme' || p === 'dis.kiraSureOrani' || p === 'dis.malikM2') return ['Ticari kurallar', a[0] === 'odeme' ? 'Ödeme' : 'GG / KDV / dış maliyet'];
   const alt = { ref: 'Fiyat bazı (kalibrasyon noktası)', olcek: 'Ölçek eğrisi', kat: 'Kat ve blok', bina: 'Kat ve blok', katy: 'Küçük çarpanlar', nizam: 'Küçük çarpanlar', hiz: 'Küçük çarpanlar', otp: 'Küçük çarpanlar', nondaireCarpan: 'Küçük çarpanlar',
-    peyzaj: 'Küçük çarpanlar', sure: 'Süre', ag: 'Adam-gün ve işçi profili', prof: 'Adam-gün ve işçi profili', isGunuAy: 'Adam-gün ve işçi profili', ges: 'GES', kirilim: 'Kırılım ve sürüm', ver: 'Kırılım ve sürüm' }[a[0]] || 'Diğer';
+    peyzaj: 'Küçük çarpanlar', bolge: 'Bölge çarpanları', sure: 'Süre', ag: 'Adam-gün ve işçi profili', prof: 'Adam-gün ve işçi profili', isGunuAy: 'Adam-gün ve işçi profili', ges: 'GES', kirilim: 'Kırılım ve sürüm', ver: 'Kırılım ve sürüm' }[a[0]] || 'Diğer';
   return ['Model katsayıları', alt];
 }

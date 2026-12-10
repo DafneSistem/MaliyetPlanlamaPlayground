@@ -17,7 +17,7 @@ const yakin = (m, h, bag = 1e-5) => Math.abs(m - h) <= Math.max(1, Math.abs(h) *
 // 1) taban girdi (3000 m², 5 kat, 1 blok, İstanbul, Standart) — modelin KENDİ regresyon referansı (model/katsayı bilinçli değişince güncellenir)
 const gT = { alan: 3000, bolge: 1, seg: 'A', niz: 'b1', otp: 'var', hiz: 'normal', kat: 5, bina: 1, arsa: 0, katy: 2.9, nondaire: 0, demir: 0, fbeton: 0, fdemir: 0, fhafriyat: 0, peyzaj: 70, gg: 11, kdv: 20 };   // seçimler (g.sec) boş = segment paketi
 const r = calc(gT, set.katsayilar);
-const hedef = [['toplam', r.toplam, 124105242], ['imalat', r.imalat, 94183230], ['gg', r.gg, 10360155], ['kdv', r.kdv, 19561857], ['ay', r.ay, 16], ['adamgun', r.adamgun.top, 6450]];
+const hedef = [['toplam', r.toplam, 124116080], ['imalat', r.imalat, 94191455], ['gg', r.gg, 10361060], ['kdv', r.kdv, 19563565], ['ay', r.ay, 16], ['adamgun', r.adamgun.top, 6452]];
 for (const [ad, m, h] of hedef) dogru(ad.padEnd(8), yakin(m, h), `${Math.round(m)} (referans ${h})`);
 
 // 2) tutarlılık: nakit akışı toplamları = toplam, ödeme toplamları = toplam
@@ -59,7 +59,7 @@ if (!DIS_MALIYET) {
 // 4d) POZ TABANI: taban birimler kalem toplamıdır; poz fiyatı/oranı değişince taban ve toplam izler; geçiş öncesi modelle uyum
 {
   const C = set.katsayilar, T = tabanBirimleri(C), rt = calc(gT, C);
-  dogru('poz: taban ins/mek/elk = kalem toplamı (A paketi, iksa ve ilaveler dahil)', yakin(T.ins, 26388.6, 1e-4) && yakin(rt.ara.insM2, T.ins, 1e-6) && yakin(rt.ara.mekM2, T.mek) && yakin(rt.ara.elkM2, T.elk));
+  dogru('poz: taban ins/mek/elk = kalem toplamı (A paketi, iksa ve ilaveler dahil)', yakin(T.ins, 26391.2, 1e-4) && yakin(rt.ara.insM2, T.ins, 1e-6) && yakin(rt.ara.mekM2, T.mek) && yakin(rt.ara.elkM2, T.elk));
   const C2 = JSON.parse(JSON.stringify(C)); C2.malzeme.beton.fiyat.c30 *= 1.1;
   const d = calc(gT, C2).ara.insM2 - rt.ara.insM2, beklenen = C.malzeme.beton.miktar * C.malzeme.beton.fiyat.c30 * 0.1 * (1 + C.malzeme.beton.isc);
   dogru('malzeme: beton (C30) birim fiyatı +%10 → inşaat ₺/m² beklenen kadar artar', yakin(d, beklenen, 1e-6), d.toFixed(2) + ' ₺/m²');
@@ -142,6 +142,12 @@ for (const p of yaprak(set.katsayilar)) {
   if (!(!!e && (e[2] !== 'varsayim' || (e[3].length >= 1 && e[3].length <= 50)))) { etiketHata++; console.log('HATA', 'etiket/etki:', p, e ? '(' + (e[3] || '').length + ' kr)' : 'etiket yok'); }
 }
 dogru('etiketler', etiketHata === 0);
+{ // bölge çarpanı katsayı setinden: bolge.ankara değişince Ankara'lı toplam orantılı değişir, İstanbul'unki değişmez
+  const Cb = JSON.parse(JSON.stringify(set.katsayilar)); Cb.bolge.ankara = 0.49;
+  const fa = { ...varsayilanForm(set.katsayilar), bolge: 'ankara' }, fi = { ...varsayilanForm(set.katsayilar), bolge: 'istanbul' };
+  const ts = (F, C) => calc(girdiyeCevir(F, 'pro', C), C).imalat;
+  dogru('bölge çarpanı katsayıdan: bolge.ankara 0,98 → 0,49 imalatı yarılar, İstanbul değişmez', yakin(ts(fa, Cb) / ts(fa, set.katsayilar), 0.5, 1e-9) && yakin(ts(fi, Cb), ts(fi, set.katsayilar), 1e-12));
+}
 const bolumsuz = yaprak(set.katsayilar).filter(p => bolumOf(p, set.katsayilar)[1] === 'Diğer');
 dogru('katsayı paneli: her yaprak bir bölümde (Diğer yok)', bolumsuz.length === 0, bolumsuz.join());
 const gizli = yaprak(set.katsayilar).filter(gizliYaprak), gorunen = yaprak(set.katsayilar).filter(p => !gizliYaprak(p));

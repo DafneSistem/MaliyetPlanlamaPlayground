@@ -13,4 +13,4 @@ Kök kurallar: [../CLAUDE.md](../CLAUDE.md).
 
 ## Hızlı yanıtlar
 - `npm test` = `test.js` + `ai-test.js`; `test.js` sonunda "TAMAM" yazar.
-- Taban regresyon referansı (toplam 124.105.242 ₺, 16 ay, 6.450 adam-gün) modelin **kendi** referansıdır; model/katsayı bilinçli değişince güncellenir ve çalışma günlüğüne yazılır.
+- Taban regresyon referansı (toplam 124.116.080 ₺, 16 ay, 6.452 adam-gün) modelin **kendi** referansıdır; model/katsayı bilinçli değişince güncellenir ve çalışma günlüğüne yazılır.

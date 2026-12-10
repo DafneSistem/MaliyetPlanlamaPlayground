@@ -85,7 +85,7 @@ export default function App() {
           </div>
         </div>
       </div>
-      <KatsayiPaneli K={K} g={g} r={r} />
+      <KatsayiPaneli K={K} r={r} />
       {harita && r && <HesapHaritasi kapat={() => setHarita(false)} g={g} r={r} C={K.katsayilar} setAd={set.ad + (set.varyasyon ? ' · ' + set.varyasyon : '')} degisen={dg} />}
     </>
   );

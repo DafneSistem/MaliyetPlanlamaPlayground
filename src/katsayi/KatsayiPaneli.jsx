@@ -1,20 +1,16 @@
 import { useMemo, useRef, useState } from 'react';
 import { bolumOf, etiketle, gizliYaprak } from './katsayi-etiketleri.js';
-import { calc } from '../hesap/model.js';
 import { esit, getP, yapraklar } from './katsayilar.js';
+import { SEC } from '../hesap/alanlar.js';
 
 // segmentler panelde değil, formdaki "Segment ayarları" penceresinde düzenlenir
 const BOLUM_SIRA = [['Birim fiyatlar (pozlar)', 'Pozlar'], ['Kalemler (metraj)', 'Kalemler'], ['Malzemeler (birim fiyatlar)', 'Malzemeler'], ['Ticari kurallar', 'Ticari'], ['Model katsayıları', 'Model']];
-const fmtB = x => x.toLocaleString('tr-TR', { maximumFractionDigits: 0 });
 const fmtY = (x, n = 1) => x.toLocaleString('tr-TR', { maximumFractionDigits: n });
-const yuzde = (v, v0) => (v0 ? ((v / v0 - 1) * 100) : 0);   // bağıl değişim (%)
-const delta = (d, birim = '%') => (Math.abs(d) < 0.005 ? '' : ' (' + (d > 0 ? '+' : '−') + fmtY(Math.abs(d), 2) + birim + ')');
 const BOS_FORM = { ad: '', varyasyon: '', yer: '', donem: '', yonetmelik: '', yazar: '', tarih: '', aciklama: '' };
 
-/* Tek katsayı satırı: yazarken geçersiz değer kenarlığı kırmızı yapar, geçerliyse hesaba işler. */
-function Satir({ p, v, taban, duzenle, geriAl, C, kal }) {
-  const et = etiketle(p, C) || [p, '', 'varsayim', ''], dizi = Array.isArray(v), tv = getP(taban, p), degisti = !esit(v, tv);
-  const r = ['?', et[3] || 'Varsayım — teknik ofis ayarlamalı'];
+/* Düzenlenebilir değer kutusu + "geri al" düğmesi: yazarken geçersiz değer kenarlığı kırmızı yapar, geçerliyse hesaba işler. */
+function Girdi({ p, v, taban, duzenle, geriAl, c }) {
+  const dizi = Array.isArray(v), tv = getP(taban, p), degisti = !esit(v, tv);
   const [metin, setMetin] = useState(null), [kotu, setKotu] = useState(false);
   const gorunen = metin ?? (dizi ? JSON.stringify(v) : String(v));
   const yaz = t => {
@@ -24,9 +20,7 @@ function Satir({ p, v, taban, duzenle, geriAl, C, kal }) {
     else { setKotu(false); duzenle(p, t); }
   };
   return (
-    <div className={'krow' + (degisti ? ' degisti' : '') + (dizi ? ' dizi' : '')} data-p={p}>
-      <div className="ad" title={et[1]}>{et[0]}{et[2] === 'varsayim' && <span className="rozet varsayim" title={r[1]}>{r[0]}</span>}
-        <small>{et[1]}{kal ? <b> Şu an: {fmtY(kal.bedelM2)} ₺/m² · %{fmtY(kal.pay * 100)} pay</b> : null}<br /><code>{p}</code>{degisti ? ' · set: ' + JSON.stringify(tv) : ''}</small></div>
+    <div className={'girdi' + (degisti ? ' degisti' : '') + (c ? ' ' + c : '')} data-p={p} title={degisti ? 'Set değeri: ' + JSON.stringify(tv) : undefined}>
       <input type={dizi ? 'text' : typeof v === 'number' ? 'number' : 'text'} step="any" value={gorunen} style={kotu ? { borderColor: 'var(--bad)' } : undefined}
         onChange={e => yaz(e.target.value)} onBlur={() => { setMetin(null); setKotu(false); }} />
       {!dizi && <button className="geri" title="Setteki değere dön" aria-label="Setteki değere dön" onClick={() => { setMetin(null); geriAl(p); }}>
@@ -35,7 +29,91 @@ function Satir({ p, v, taban, duzenle, geriAl, C, kal }) {
   );
 }
 
-export function KatsayiPaneli({ K, g, r }) {
+/* Tek katsayı satırı (kart) */
+function Satir({ p, v, taban, duzenle, geriAl, C, kal }) {
+  const et = etiketle(p, C) || [p, '', 'varsayim', ''], dizi = Array.isArray(v), tv = getP(taban, p), degisti = !esit(v, tv);
+  const r = ['?', et[3] || 'Varsayım — teknik ofis ayarlamalı'];
+  return (
+    <div className={'krow' + (degisti ? ' degisti' : '') + (dizi ? ' dizi' : '')} data-p={p}>
+      <div className="ad" title={et[1]}>{et[0]}{et[2] === 'varsayim' && <span className="rozet varsayim" title={r[1]}>{r[0]}</span>}
+        <small>{et[1]}{kal ? <b> Şu an: {fmtY(kal.bedelM2)} ₺/m² · %{fmtY(kal.pay * 100)} pay</b> : null}<br /><code>{p}</code>{degisti ? ' · set: ' + JSON.stringify(tv) : ''}</small></div>
+      <Girdi p={p} v={v} taban={taban} duzenle={duzenle} geriAl={geriAl} />
+    </div>
+  );
+}
+
+/* Malzeme kartı: bir malzeme grubunun tüm bilgisi tek yerde — çarpan + ek gider oranı, altında seçenek başına birim fiyat ve adam-gün */
+function MalzemeKarti({ g, L, C, taban, duzenle, geriAl, kal }) {
+  const M = C.malzeme[g], sur = M.surucu === 'daire' ? 'daire' : 'm² inşaat', gi = p => <Girdi p={p} v={getP(C, p)} taban={taban} duzenle={duzenle} geriAl={geriAl} />;
+  const var_ = p => L.includes(p), secimler = Object.keys(M.fiyat || {}).filter(s => var_(`malzeme.${g}.fiyat.${s}`) || var_(`malzeme.${g}.ag.${s}`));
+  const sad = s => SEC[M.alan || g]?.sec.find(x => x.k === s)?.ad || s;
+  return (
+    <div className="mkart" data-g={g}>
+      <div className="mbas"><b>{M.ad}</b><span className="mut"> · {M.birim}</span>{kal && <span className="mnow">Şu an: {fmtY(kal.bedelM2)} ₺/m² · %{fmtY(kal.pay * 100)} pay</span>}</div>
+      {M.not && <div className="mnot" title={M.not}>{M.not}</div>}
+      {(var_(`malzeme.${g}.miktar`) || var_(`malzeme.${g}.isc`)) && <div className="mgrid m2">
+        {var_(`malzeme.${g}.miktar`) && <label>Kullanım çarpanı <span className="mut">({M.birim} / {sur})</span>{gi(`malzeme.${g}.miktar`)}</label>}
+        {var_(`malzeme.${g}.isc`) && <label>Ek gider oranı <span className="mut">(× fiyat)</span>{gi(`malzeme.${g}.isc`)}</label>}
+      </div>}
+      {secimler.length > 0 && <div className="mgrid m3">
+        <span className="mh">Seçenek</span><span className="mh">Birim fiyat (₺/{M.birim})</span><span className="mh">Adam-gün/{M.birim}</span>
+        {secimler.map(s => [<span key={s + 'a'} className="msec">{sad(s)}</span>,
+          <div key={s + 'f'}>{var_(`malzeme.${g}.fiyat.${s}`) ? gi(`malzeme.${g}.fiyat.${s}`) : null}</div>,
+          <div key={s + 'g'}>{var_(`malzeme.${g}.ag.${s}`) ? gi(`malzeme.${g}.ag.${s}`) : null}</div>])}
+      </div>}
+    </div>
+  );
+}
+
+/* Aileler: aynı konudaki yapraklar tek kartta; ortak açıklama bir kez yazılır (yalnız görsel gruplama, veri/hesap değişmez) */
+const AILE = { ref: 'ref', olcek: 'olcek', kat: 'katblok', bina: 'katblok', nizam: 'nizam', hiz: 'hiz', bolge: 'bolge', sure: 'sure', prof: 'prof', odeme: 'odeme', ges: 'ges' };
+const AILE_AD = { ref: 'Fiyat bazı (kalibrasyon noktası)', olcek: 'Ölçek eğrisi', katblok: 'Kat ve blok', nizam: 'Nizam', hiz: 'İnşaat hızı', bolge: 'Bölge çarpanları', sure: 'Süre', prof: 'İşçi profili', odeme: 'Ödeme', ges: 'GES' };
+/* ortak açıklaması olan aileler: yaprak başına açıklama tekrarlanmaz */
+const AILE_ACIK = {
+  bolge: 'Seçilen bölgede tüm imalat bedelini (inşaat, mek, elk, peyzaj) çarpar; İstanbul = 1,00. Süreyi ve adam-günü değiştirmez.',
+  nizam: 'İnşaat ₺/m² çarpanı; 1 bitişik nizam referanstır (1,00).',
+  hiz: 'Maliyet çarpanı tüm ₺/m² bedelini (ins, mek, elk), süre çarpanı inşaat süresini çarpar.',
+  prof: 'Aylık işçi ağırlıkları (13 aylık profil); başka sürelere yeniden örneklenir.',
+};
+const kisa = ad => (ad.includes(' — ') ? ad.split(' — ').slice(1).join(' — ') : ad);
+
+function AileKarti({ a, L, C, taban, duzenle, geriAl, baslik }) {
+  const gi = p => <Girdi p={p} v={getP(C, p)} taban={taban} duzenle={duzenle} geriAl={geriAl} />;
+  const ortak = AILE_ACIK[a];
+  const ust = <div className="abas">{baslik && <b>{AILE_AD[a]}</b>}{ortak && <span className="aacik">{ortak}</span>}</div>;
+  if (a === 'hiz') {   // satır = hız seçeneği, sütun = maliyet / süre çarpanı
+    const ids = [...new Set(L.map(p => p.split('.')[1]))];
+    return <div className="akart" data-a={a}>{ust}<div className="mgrid m3">
+      <span className="mh">Seçenek</span><span className="mh">Maliyet çarpanı</span><span className="mh">Süre çarpanı</span>
+      {ids.map(s => [<span key={s} className="msec">{(etiketle('hiz.' + s + '.maliyet', C) || [s])[0].split(' — ')[0]}</span>,
+        <div key={s + 'm'}>{L.includes('hiz.' + s + '.maliyet') ? gi('hiz.' + s + '.maliyet') : null}</div>,
+        <div key={s + 's'}>{L.includes('hiz.' + s + '.sure') ? gi('hiz.' + s + '.sure') : null}</div>])}
+    </div></div>;
+  }
+  return (
+    <div className="akart" data-a={a}>{ust}
+      <div className="agrid">{L.map(p => {
+        const et = etiketle(p, C) || [p, ''], dizi = Array.isArray(getP(C, p));
+        return <div key={p} className={'acell' + (dizi ? ' dizi' : '')}><label title={et[1]}>{kisa(et[0])}</label>
+          {!ortak && et[1] && <small>{et[1]}</small>}{gi(p)}</div>;
+      })}</div>
+    </div>
+  );
+}
+
+/* yaprak listesini sıra korunarak aile kartlarına ve tek satırlara ayırır */
+function aileleriGrupla(L) {
+  const out = [], idx = {};
+  for (const p of L) {
+    const a = AILE[p.split('.')[0]];
+    if (!a) { out.push({ p }); continue; }
+    if (idx[a] === undefined) { idx[a] = out.length; out.push({ aile: a, L: [] }); }
+    out[idx[a]].L.push(p);
+  }
+  return out;
+}
+
+export function KatsayiPaneli({ K, r }) {
   const [ara, setAra] = useState(''), [sekme, setSekme] = useState(BOLUM_SIRA[0][0]), [sadeceFark, setSadeceFark] = useState(false);
   const [kaydet, setKaydet] = useState(null);  // null | form alanları
   const dosya = useRef(null);
@@ -49,7 +127,6 @@ export function KatsayiPaneli({ K, g, r }) {
       return !a || p.toLowerCase().includes(a) || et[0].toLowerCase().includes(a) || (et[1] || '').toLowerCase().includes(a);
     });
   }, [katsayilar, taban, ara, sadeceFark]);
-  const r0 = useMemo(() => (g && taban ? calc(g, taban) : null), [g, taban]);   // setin kayıtlı değerleriyle aynı girdi: kalibrasyon farkı için
   const kalemler = useMemo(() => Object.fromEntries((r?.kalemler || []).map(x => [x.id, x])), [r]);
   const kalemId = p => { const a = p.split('.'); if (a[0] === 'kalem') return a[1]; if (a[0] === 'malzeme') return Object.keys(katsayilar.kalem).find(id => katsayilar.kalem[id].malzeme === a[1]); return null; };
   const kalSatir = p => { const son = p.split('.').slice(2).join('.'); return /^(miktar|isc)$/.test(son) ? kalemler[kalemId(p)] : null; };
@@ -104,17 +181,11 @@ export function KatsayiPaneli({ K, g, r }) {
         <label><input type="checkbox" id="kfark" checked={sadeceFark} onChange={e => setSadeceFark(e.target.checked)} /> değişenler</label></div>
       {!aramada && <div className="ksekme" role="tablist">{bolumler.map(([b, , n]) => <button key={b} role="tab" aria-selected={b === sekme} className={'ktab' + (b === sekme ? ' on' : '')} onClick={() => setSekme(b)}>{BOLUM_SIRA.find(x => x[0] === b)[1]} <span className="mut">{n}</span></button>)}</div>}
       <div className="kgovde" id="kgovde">
-        {r && <div className="ozet" id="kozet">
-          <div><b>Toplam</b> {fmtB(r.dis.genel)} ₺{r0 ? delta(yuzde(r.dis.genel, r0.dis.genel)) : ''} · <b>İmalat</b> {fmtB(r.imalat)} ₺{r0 ? delta(yuzde(r.imalat, r0.imalat)) : ''}</div>
-          <div>İnşaat {fmtB(r.ara.insM2)}{r0 ? delta(yuzde(r.ara.insM2, r0.ara.insM2)) : ''} · Mek {fmtB(r.ara.mekM2)}{r0 ? delta(yuzde(r.ara.mekM2, r0.ara.mekM2)) : ''} · Elk {fmtB(r.ara.elkM2)}{r0 ? delta(yuzde(r.ara.elkM2, r0.ara.elkM2)) : ''} ₺/m²</div>
-          <div>{r.insKir.map((k, i) => <span key={k.ad}>{i ? ' · ' : ''}{k.ad} %{fmtY(k.pct * 100)}{r0 ? delta((k.pct - r0.insKir[i].pct) * 100, ' puan') : ''}</span>)} <span className="mut">(inşaat içi pay)</span></div>
-          <div className="mut">Parantez: setin kayıtlı değerlerine göre fark{r0 ? '' : ' (hesap yok)'}.</div>
-        </div>}
         {aramada && <div className="mut ksay">{satirlar.length} sonuç (tüm gruplarda)</div>}
         {gorunen.length && gorunen.some(b => b[2]) ? gorunen.map(([ad, altlar, n]) => (
           <div key={ad} className="kbolum">{aramada && <div className="kbaslik">{ad} <span className="mut">({n})</span></div>}
             {altlar.map(([alt, L]) => <div key={alt}>{alt && <div className="kalt">{alt}</div>}
-              <div className="kizgara">{L.map(p => <Satir key={p} p={p} v={getP(katsayilar, p)} taban={taban} duzenle={K.duzenle} geriAl={K.geriAl} C={katsayilar} kal={kalSatir(p)} />)}</div></div>)}
+              <div className={'kizgara' + (ad.startsWith('Malzemeler') ? ' mliste' : '')}>{!ad.startsWith('Malzemeler') && !/^(Model|Ticari)/.test(ad) ? L.map(p => <Satir key={p} p={p} v={getP(katsayilar, p)} taban={taban} duzenle={K.duzenle} geriAl={K.geriAl} C={katsayilar} kal={kalSatir(p)} />) : ad.startsWith('Malzemeler') ? [...new Set(L.filter(p => p.startsWith('malzeme.')).map(p => p.split('.')[1]))].map(g => <MalzemeKarti key={g} g={g} L={L} C={katsayilar} taban={taban} duzenle={K.duzenle} geriAl={K.geriAl} kal={kalSatir('malzeme.' + g + '.miktar')} />) : aileleriGrupla(L).map(x => x.aile ? <AileKarti key={x.aile} a={x.aile} L={x.L} C={katsayilar} taban={taban} duzenle={K.duzenle} geriAl={K.geriAl} baslik={AILE_AD[x.aile] !== alt} /> : <Satir key={x.p} p={x.p} v={getP(katsayilar, x.p)} taban={taban} duzenle={K.duzenle} geriAl={K.geriAl} C={katsayilar} kal={kalSatir(x.p)} />)}</div></div>)}
           </div>))
           : <div className="mut" style={{ padding: '12px 0' }}>Eşleşen katsayı yok.</div>}
       </div>

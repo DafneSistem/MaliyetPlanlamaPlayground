@@ -18,7 +18,7 @@
     "olcek": {
       "a": 30673.5,
       "b": -535.19,
-      "tavan": 18273.7,
+      "tavan": 18300,
       "kucukAlan": [
         100,
         150,
@@ -42,46 +42,46 @@
     },
     "kat": {
       "tablo": [
-        1.43576,
-        1.15332,
-        1.05918,
-        1.03228,
+        1.436,
+        1.153,
+        1.059,
+        1.032,
         1,
-        0.978481,
-        0.96311,
-        0.951582,
-        0.942616,
-        0.935443,
-        0.930307,
-        0.926028,
-        0.922407,
-        0.919303,
-        0.916613,
-        0.918223,
-        0.920049,
-        0.922057,
-        0.924283,
-        0.926508,
-        0.928958,
-        0.931408,
-        0.934059,
-        0.936711,
-        0.939362,
-        0.942229,
-        0.945095,
-        0.947962,
-        0.950829,
-        0.953695,
-        0.956731,
-        0.959767,
-        0.962803,
-        0.965838,
-        0.968874,
-        0.972016,
-        0.975157,
-        0.978298,
-        0.98144,
-        0.984581
+        0.9785,
+        0.9631,
+        0.9516,
+        0.9426,
+        0.9354,
+        0.9303,
+        0.926,
+        0.9224,
+        0.9193,
+        0.9166,
+        0.9182,
+        0.92,
+        0.9221,
+        0.9243,
+        0.9265,
+        0.929,
+        0.9314,
+        0.9341,
+        0.9367,
+        0.9394,
+        0.9422,
+        0.9451,
+        0.948,
+        0.9508,
+        0.9537,
+        0.9567,
+        0.9598,
+        0.9628,
+        0.9658,
+        0.9689,
+        0.972,
+        0.9752,
+        0.9783,
+        0.9814,
+        0.9846
       ]
     },
     "bina": {
@@ -124,13 +124,13 @@
       ]
     },
     "katy": {
-      "etki": 0.113793
+      "etki": 0.114
     },
     "nizam": {
-      "ayrik": 1.01241,
-      "kose": 1.00532,
+      "ayrik": 1.01,
+      "kose": 1.01,
       "b1": 1,
-      "b2": 0.991134
+      "b2": 0.991
     },
     "hiz": {
       "hizli": {
@@ -150,7 +150,17 @@
       "yokAy": -2
     },
     "peyzaj": {
-      "kur": 51.078728
+      "kur": 51.08
+    },
+    "bolge": {
+      "istanbul": 1,
+      "izmir": 0.99,
+      "ankara": 0.98,
+      "marmara": 0.97,
+      "ege": 0.98,
+      "icanadolu": 0.94,
+      "karadeniz": 0.95,
+      "dogu": 0.91
     },
     "nondaireCarpan": 0.5,
     "sure": {
@@ -163,55 +173,55 @@
     },
     "ag": {
       "katOrani": 0.7,
-      "demirKg": 0.002619
+      "demirKg": 0.00262
     },
     "isGunuAy": 24,
     "ggKdvDisi": 0.65,
     "prof": {
       "ins": [
-        3.351820054945055,
-        9.915293144355646,
-        7.465417395104896,
-        7.465417395104896,
-        7.465417395104896,
-        9.929005135489513,
-        10.235916739510484,
-        9.756717335972857,
-        9.812690540158366,
-        7.16661481900453,
-        7.166614819004521,
-        7.074604072398195,
-        4.866346153846151
+        3.4,
+        9.9,
+        7.5,
+        7.5,
+        7.5,
+        9.9,
+        10.2,
+        9.8,
+        9.8,
+        7.2,
+        7.2,
+        7.1,
+        4.9
       ],
       "mek": [
         0,
         0,
         0,
-        0.13955662393162446,
-        1.3955662393162394,
-        1.3955662393162394,
-        1.3955662393162385,
-        1.3955662393162405,
-        1.3955662393162385,
-        2.286372481684984,
-        2.084287240537239,
-        2.084287240537242,
-        1.2714152167277148
+        0.1,
+        1.4,
+        1.4,
+        1.4,
+        1.4,
+        1.4,
+        2.3,
+        2.1,
+        2.1,
+        1.3
       ],
       "elk": [
         0,
         0,
         0,
         0,
-        1.0864339464882946,
-        1.2933737458193983,
-        1.2933737458193972,
-        1.2933737458193992,
-        1.536763168896319,
-        2.81455764005017,
-        1.702256218645484,
-        1.5211838942307707,
-        1.5211838942307683
+        1.1,
+        1.3,
+        1.3,
+        1.3,
+        1.5,
+        2.8,
+        1.7,
+        1.5,
+        1.5
       ]
     },
     "ver": "v6-bagimsiz",
@@ -247,7 +257,7 @@
         "ad": "Bodrum/otopark ek işleri",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "fiyat": 730.633
+        "fiyat": 730.63
       },
       "P-11": {
         "ad": "Temel/radye su yalıtımı",
@@ -319,7 +329,7 @@
         "ad": "Havalandırma / baca",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "fiyat": 307.465
+        "fiyat": 307.46
       },
       "P-40": {
         "ad": "Kablo, pano, ana dağıtım",
@@ -355,7 +365,7 @@
         "ad": "Şantiye tesisi, vinç, iskele",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "fiyat": 858.177
+        "fiyat": 858.18
       }
     },
     "kalem": {
@@ -374,8 +384,8 @@
         "kat": "tam",
         "poz": "P-02",
         "demirKg": 116,
-        "fire": 1.020408827,
-        "isc": 0.4582,
+        "fire": 1.02,
+        "isc": 0.458,
         "ov": "fdemir"
       },
       "hafriyat": {
@@ -384,8 +394,8 @@
         "dis": "ins",
         "kat": "tam",
         "poz": "P-04",
-        "miktar": 1.3269,
-        "isc": 0.4582,
+        "miktar": 1.33,
+        "isc": 0.458,
         "ov": "fhafriyat",
         "otopark": true
       },
@@ -687,9 +697,9 @@
           "iksa": "mini"
         },
         "ay": 0,
-        "agIns": 0.70639765,
-        "agMek": 0.17040007,
-        "agElk": 0.20000003
+        "agIns": 0.706,
+        "agMek": 0.17,
+        "agElk": 0.2
       },
       "A": {
         "ad": "Standart",
@@ -713,8 +723,8 @@
           "iksa": "mini"
         },
         "ay": 0,
-        "agIns": 0.88425,
-        "agMek": 0.206625,
+        "agIns": 0.884,
+        "agMek": 0.207,
         "agElk": 0.225
       },
       "Aplus": {
@@ -739,9 +749,9 @@
           "iksa": "mini"
         },
         "ay": 1,
-        "agIns": 1.1434534,
-        "agMek": 0.24607613,
-        "agElk": 0.24999975
+        "agIns": 1.14,
+        "agMek": 0.246,
+        "agElk": 0.25
       }
     },
     "kirilim": {
@@ -762,17 +772,17 @@
         "isc": 0,
         "not": "Cephe alanı ≈ inşaat alanının yarısı varsayıldı (m² cephe / m² inşaat). Projeye göre değişir; geometriden türetme eğri yeniden ifadesiyle (3. adım) gelecek.",
         "fiyat": {
-          "boya": 3564.954,
+          "boya": 3564.95,
           "mantolama": 3961.06,
-          "seramik": 4555.219,
-          "prekast": 6733.802,
+          "seramik": 4555.22,
+          "prekast": 6733.8,
           "cam": 7922.12
         },
         "ag": {
-          "boya": 0.18225,
-          "mantolama": 0.2025,
-          "seramik": 0.232875,
-          "prekast": 0.34425,
+          "boya": 0.182,
+          "mantolama": 0.203,
+          "seramik": 0.233,
+          "prekast": 0.344,
           "cam": 0.405
         }
       },
@@ -784,8 +794,8 @@
         "isc": 0,
         "not": "Pencere + balkon kapısı alanı ≈ inşaat alanının %16'sı varsayıldı. Projeye göre değişir.",
         "fiyat": {
-          "pvc": 6771.5256,
-          "aluminyum": 9276.0625
+          "pvc": 6771.53,
+          "aluminyum": 9276.06
         }
       },
       "korkuluk": {
@@ -796,7 +806,7 @@
         "isc": 0,
         "not": "Balkon/merdiven korkuluğu m² inşaat başına 0,10 mtül varsayıldı. Projeye göre değişir.",
         "fiyat": {
-          "metal": 3635.478,
+          "metal": 3635.48,
           "cam": 6609.96
         }
       },
@@ -808,16 +818,16 @@
         "isc": 0,
         "not": "Yaşam alanı zemini ≈ inşaat alanının %45'i varsayıldı. Projeye göre değişir.",
         "fiyat": {
-          "laminat": 1015.7733,
-          "salon": 1320.5053,
-          "lamine": 2031.5467,
+          "laminat": 1015.77,
+          "salon": 1320.51,
+          "lamine": 2031.55,
           "masif": 3047.32
         },
         "ag": {
           "laminat": 0.075,
-          "salon": 0.097500001,
-          "lamine": 0.15000001,
-          "masif": 0.22500001
+          "salon": 0.0975,
+          "lamine": 0.15,
+          "masif": 0.225
         }
       },
       "islak": {
@@ -833,9 +843,9 @@
           "luks": 38396.23
         },
         "ag": {
-          "ekonomik": 4.8599991,
-          "orta": 6.075,
-          "luks": 8.5049996
+          "ekonomik": 4.86,
+          "orta": 6.08,
+          "luks": 8.5
         }
       },
       "islakTes": {
@@ -852,9 +862,9 @@
           "luks": 66915.32
         },
         "ag": {
-          "ekonomik": 0.57000003,
-          "orta": 0.7125,
-          "luks": 0.99749994
+          "ekonomik": 0.57,
+          "orta": 0.713,
+          "luks": 0.997
         }
       },
       "cati": {
@@ -865,9 +875,9 @@
         "isc": 0,
         "not": "Çatı alanı ≈ taban alanı ≈ inşaat alanı ÷ kat (referans 5 kat) varsayıldı; kat etkisi kat eğrisindedir, geometriden türetme 3. adımda.",
         "fiyat": {
-          "teras": 2721.455,
-          "kiremit": 3537.8915,
-          "kenet": 4082.1825
+          "teras": 2721.45,
+          "kiremit": 3537.89,
+          "kenet": 4082.18
         }
       },
       "asansor": {
@@ -892,18 +902,18 @@
         "ad": "Beton sınıfı",
         "birim": "m³ beton",
         "surucu": "alan",
-        "miktar": 0.662744,
-        "isc": 0.4582,
+        "miktar": 0.663,
+        "isc": 0.458,
         "not": "Beton hacmi (m³/m²) mevcut metraj değeridir; demir miktarı bununla türetilir. Formdaki \"Beton ₺/m³\" açık fiyat seçilen fiyatın yerine geçer.",
         "fiyat": {
           "c30": 3865.84,
-          "c35": 4059.132,
-          "c40": 4252.424
+          "c35": 4059.13,
+          "c40": 4252.42
         },
         "ag": {
-          "c30": 0.76386961,
-          "c35": 0.80206309,
-          "c40": 0.84025657
+          "c30": 0.764,
+          "c35": 0.802,
+          "c40": 0.84
         }
       },
       "iksa": {
@@ -911,21 +921,21 @@
         "birim": "m² iksa yüzeyi",
         "surucu": "alan",
         "miktar": 0.12,
-        "isc": 0.4582,
+        "isc": 0.458,
         "not": "İksa yüzeyi ≈ 0,12 m²/m² inşaat varsayıldı (çevre × derinlik). Geometriden türetme 3. adımda.",
         "fiyat": {
           "radye": 0,
           "mini": 3750,
           "fore": 6250,
-          "kuyu": 9166.6667,
+          "kuyu": 9166.67,
           "ankrajli": 12500
         },
         "ag": {
           "radye": 0,
-          "mini": 0.50625,
-          "fore": 0.84375,
-          "kuyu": 1.2375,
-          "ankrajli": 1.6875
+          "mini": 0.506,
+          "fore": 0.844,
+          "kuyu": 1.24,
+          "ankrajli": 1.69
         },
         "agKatsiz": true
       },
@@ -934,7 +944,7 @@
         "birim": "m² panjur",
         "surucu": "alan",
         "miktar": 0.1,
-        "isc": 0.4582,
+        "isc": 0.458,
         "not": "Panjur alanı ≈ 0,10 m²/m² inşaat varsayıldı. Projeye göre değişir.",
         "fiyat": {
           "yok": 0,
@@ -946,12 +956,12 @@
         "birim": "daire",
         "surucu": "daire",
         "miktar": 1,
-        "isc": 0.4582,
+        "isc": 0.458,
         "not": "Daire başına bir kapı + dolap takımı. Fiyatlar işçilik hariç malzeme birim fiyatıdır; eski \"İç kapı ve dolap\" kalemi bu gruba taşındı.",
         "fiyat": {
-          "lake": 111095.8716,
-          "mdf": 78310.1221,
-          "lakeluks": 131801.9202
+          "lake": 111095.87,
+          "mdf": 78310.12,
+          "lakeluks": 131801.92
         }
       },
       "tezgah": {
@@ -959,11 +969,11 @@
         "birim": "mtül",
         "surucu": "daire",
         "miktar": 6,
-        "isc": 0.4582,
+        "isc": 0.458,
         "not": "Daire başına ≈6 mtül. Standart tezgâh payı (300 ₺/m²) varsayımdır; \"Mutfak\" kaleminden ayrıldı.",
         "fiyat": {
-          "standart": 4114.6619,
-          "porselen": 7114.6619
+          "standart": 4114.66,
+          "porselen": 7114.66
         }
       },
       "asmatavan": {
@@ -971,12 +981,12 @@
         "birim": "daire",
         "surucu": "daire",
         "miktar": 1,
-        "isc": 0.4582,
+        "isc": 0.458,
         "not": "Daire başına bir paket. Standart asma tavan payı (150 ₺/m²) varsayımdır; \"Diğer ince işler\" kaleminden ayrıldı.",
         "fiyat": {
           "yok": 0,
-          "standart": 12343.9857,
-          "tum": 66343.9857
+          "standart": 12343.99,
+          "tum": 66343.99
         }
       },
       "klima": {
@@ -984,12 +994,12 @@
         "birim": "daire",
         "surucu": "daire",
         "miktar": 1,
-        "isc": 0.4582,
+        "isc": 0.458,
         "not": "Daire başına bir klima paketi (\"2 adet\" = iki klimalık paket). 1 adet payı (90 ₺/m²) varsayımdır; \"Isıtma ve doğalgaz\" kaleminden ayrıldı.",
         "fiyat": {
           "yok": 0,
-          "bir": 7406.3914,
-          "iki": 18206.3914
+          "bir": 7406.39,
+          "iki": 18206.39
         }
       },
       "ankastre": {
@@ -997,7 +1007,7 @@
         "birim": "daire",
         "surucu": "daire",
         "miktar": 1,
-        "isc": 0.4582,
+        "isc": 0.458,
         "not": "Set fiyatı daire başına.",
         "fiyat": {
           "yok": 0,
@@ -1010,7 +1020,7 @@
         "birim": "daire",
         "surucu": "daire",
         "miktar": 1,
-        "isc": 0.4582,
+        "isc": 0.458,
         "not": "Paket fiyatı daire başına.",
         "fiyat": {
           "yok": 0,
@@ -1022,7 +1032,7 @@
         "birim": "kWp",
         "surucu": "alan",
         "miktar": 0.01,
-        "isc": 0.4582,
+        "isc": 0.458,
         "not": "Referans 3000 m² için ≈30 kWp varsayıldı; çatı alanı/kat sınırı (ges.*) ayrıca uygulanır.",
         "fiyat": {
           "yok": 0,

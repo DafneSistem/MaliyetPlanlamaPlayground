@@ -2,7 +2,7 @@
 
 Üreten: `node test/katalog-uret.mjs` · kaynak: `src/katsayi/setler/varsayilan.json` (poz, malzeme, kalem, segment). Fiyat bazı (kalibrasyon noktası): 3000 m², 5 kat, A paketi, İstanbul, otoparklı. Referansa karşılaştırma yapılmaz; birim fiyatlar bu koşul için kalibre edilir.
 
-**Taban birimler (A paketi kalem toplamı):** inşaat 26.388,5 · mekanik 3.186,4 · elektrik 1.819,5 ₺/m².
+**Taban birimler (A paketi kalem toplamı):** inşaat 26.391,2 · mekanik 3.186,4 · elektrik 1.819,5 ₺/m².
 
 Kanıt düzeyi: **A** gerçek fiyat×miktar×işçilik · **B** ölçülmüş seçenek eğimi · **C** örnek yargı (**teknik ofis düzeltir**). C kalemlerinin pozları "m² inşaat alanı" biriminde taslak tutardır. Kalem bedeli = fiyat × miktar × (1 + işçilik-makine-fire oranı).
 
@@ -24,7 +24,7 @@ Kanıt düzeyi: **A** gerçek fiyat×miktar×işçilik · **B** ölçülmüş se
 | P-32 | Sıhhi tesisat | m² inşaat alanı | 700,00 |
 | P-33 | Isıtma ve doğalgaz | m² inşaat alanı | 560,00 |
 | P-34 | Yangın tesisatı | m² inşaat alanı | 350,00 |
-| P-35 | Havalandırma / baca | m² inşaat alanı | 307,47 |
+| P-35 | Havalandırma / baca | m² inşaat alanı | 307,46 |
 | P-40 | Kablo, pano, ana dağıtım | m² inşaat alanı | 650,00 |
 | P-41 | Aydınlatma, priz, anahtar | m² inşaat alanı | 550,00 |
 | P-42 | Zayıf akım (TV, data, diyafon) | m² inşaat alanı | 350,00 |
@@ -36,13 +36,13 @@ Kanıt düzeyi: **A** gerçek fiyat×miktar×işçilik · **B** ölçülmüş se
 
 | Kalem | Grup | Kaynak | Miktar | İşçilik oranı | Bedel ₺/m² (A) | % | Kanıt | Not |
 |---|---|---|---:|---:|---:|---:|:-:|---|
-| Beton (hazır, yerinde) | Kaba Yapı | malzeme: beton | 0,6627 / m² | 45,82% | 3.736,0 | 14,16 | A |  |
-| Demir / donatı | Kaba Yapı | P-02 | 116 kg/m³ × beton | 45,82% | 3.932,6 | 14,90 | A |  |
-| Hafriyat | Kaba Yapı | P-04 | 1,3269 | 45,82% | 1.257,7 | 4,77 | A | otopark |
+| Beton (hazır, yerinde) | Kaba Yapı | malzeme: beton | 0,6630 / m² | 45,80% | 3.736,9 | 14,16 | A |  |
+| Demir / donatı | Kaba Yapı | P-02 | 116 kg/m³ × beton | 45,80% | 3.932,0 | 14,90 | A |  |
+| Hafriyat | Kaba Yapı | P-04 | 1,3300 | 45,80% | 1.260,4 | 4,78 | A | otopark |
 | Bodrum/otopark ek işleri (rampa, yalıtım, drenaj) | Kaba Yapı | P-10 | 1,0000 | 0,00% | 730,6 | 2,77 | C | otopark |
 | Temel/radye su yalıtımı | Kaba Yapı | P-11 | 1,0000 | 0,00% | 700,0 | 2,65 | C |  |
 | Şantiye tesisi, vinç, iskele (ek dışı) | Kaba Yapı | P-26 | 1,0000 | 0,00% | 858,2 | 3,25 | C |  |
-| İksa / temel | Kaba Yapı | malzeme: iksa | 0,1200 / m² | 45,82% | 656,2 | 2,49 | A | otopark |
+| İksa / temel | Kaba Yapı | malzeme: iksa | 0,1200 / m² | 45,80% | 656,1 | 2,49 | A | otopark |
 | Çatı | Kaba İnce | malzeme: cati | 0,2000 / m² | 0,00% | 544,3 | 2,06 | B |  |
 | Duvar örgüsü | Kaba İnce | P-13 | 1,0000 | 0,00% | 1.300,0 | 4,93 | C |  |
 | Sıva (iç + dış) | Kaba İnce | P-14 | 1,0000 | 0,00% | 900,0 | 3,41 | C |  |
@@ -53,14 +53,14 @@ Kanıt düzeyi: **A** gerçek fiyat×miktar×işçilik · **B** ölçülmüş se
 | Boya-badana | İnce Yapı | P-19 | 1,0000 | 0,00% | 1.100,0 | 4,17 | C |  |
 | Mutfak | İnce Yapı | P-21 | 1,0000 | 0,00% | 600,0 | 2,27 | C |  |
 | Diğer ince işler | İnce Yapı | P-22 | 1,0000 | 0,00% | 914,0 | 3,46 | C |  |
-| Cephe | Cephe & Doğrama | malzeme: cephe | 0,5000 / m² | 0,00% | 1.980,5 | 7,51 | B |  |
+| Cephe | Cephe & Doğrama | malzeme: cephe | 0,5000 / m² | 0,00% | 1.980,5 | 7,50 | B |  |
 | Doğrama | Cephe & Doğrama | malzeme: dograma | 0,1600 / m² | 0,00% | 1.484,2 | 5,62 | B |  |
 | Korkuluk | Cephe & Doğrama | malzeme: korkuluk | 0,1000 / m² | 0,00% | 661,0 | 2,50 | B |  |
-| Motorlu panjur | Cephe & Doğrama | malzeme: panjur | 0,1000 / m² | 45,82% | 0,0 | 0,00 | — |  |
-| Ankastre | İnce Yapı | malzeme: ankastre | 1,0000 / daire | 45,82% | 0,0 | 0,00 | — |  |
-| Mutfak tezgâhı | İnce Yapı | malzeme: tezgah | 6,0000 / daire | 45,82% | 300,0 | 1,14 | — |  |
-| Kapı & dolap farkı | İnce Yapı | malzeme: kapidolap | 1,0000 / daire | 45,82% | 1.350,0 | 5,12 | — |  |
-| Asma tavan | İnce Yapı | malzeme: asmatavan | 1,0000 / daire | 45,82% | 150,0 | 0,57 | — |  |
+| Motorlu panjur | Cephe & Doğrama | malzeme: panjur | 0,1000 / m² | 45,80% | 0,0 | 0,00 | — |  |
+| Ankastre | İnce Yapı | malzeme: ankastre | 1,0000 / daire | 45,80% | 0,0 | 0,00 | — |  |
+| Mutfak tezgâhı | İnce Yapı | malzeme: tezgah | 6,0000 / daire | 45,80% | 300,0 | 1,14 | — |  |
+| Kapı & dolap farkı | İnce Yapı | malzeme: kapidolap | 1,0000 / daire | 45,80% | 1.349,8 | 5,11 | — |  |
+| Asma tavan | İnce Yapı | malzeme: asmatavan | 1,0000 / daire | 45,80% | 150,0 | 0,57 | — |  |
 
 ## Kalemler — Mekanik
 
@@ -72,7 +72,7 @@ Kanıt düzeyi: **A** gerçek fiyat×miktar×işçilik · **B** ölçülmüş se
 | Isıtma ve doğalgaz | İnce Yapı | P-33 | 1,0000 | 0,00% | 560,0 | 17,57 | C |  |
 | Yangın tesisatı | İnce Yapı | P-34 | 1,0000 | 0,00% | 350,0 | 10,98 | C |  |
 | Havalandırma / baca | İnce Yapı | P-35 | 1,0000 | 0,00% | 307,5 | 9,65 | C |  |
-| Klima | İnce Yapı | malzeme: klima | 1,0000 / daire | 45,82% | 90,0 | 2,82 | — |  |
+| Klima | İnce Yapı | malzeme: klima | 1,0000 / daire | 45,80% | 90,0 | 2,82 | — |  |
 
 ## Kalemler — Elektrik
 
@@ -83,8 +83,8 @@ Kanıt düzeyi: **A** gerçek fiyat×miktar×işçilik · **B** ölçülmüş se
 | Zayıf akım (TV, data, diyafon) | İnce Yapı | P-42 | 1,0000 | 0,00% | 350,0 | 19,24 | C |  |
 | Topraklama ve paratoner | İnce Yapı | P-43 | 1,0000 | 0,00% | 150,0 | 8,24 | C |  |
 | Diğer elektrik | İnce Yapı | P-44 | 1,0000 | 0,00% | 119,5 | 6,57 | C |  |
-| Akıllı ev | İnce Yapı | malzeme: akilli | 1,0000 / daire | 45,82% | 0,0 | 0,00 | — |  |
-| GES (güneş enerjisi) | İnce Yapı | malzeme: ges | 0,0100 / m² | 45,82% | 0,0 | 0,00 | — |  |
+| Akıllı ev | İnce Yapı | malzeme: akilli | 1,0000 / daire | 45,80% | 0,0 | 0,00 | — |  |
+| GES (güneş enerjisi) | İnce Yapı | malzeme: ges | 0,0100 / m² | 45,80% | 0,0 | 0,00 | — |  |
 
 ## Malzemeler (birim fiyatlar)
 
@@ -100,10 +100,10 @@ Fiyat = ₺/birim (işçilik hariç); [adam-gün/birim] köşeli parantezde. Kul
 | Islak hacim (tesisat) (islakTes) | adet ıslak hacim | daire | 2,0000 | 0,0% | ekonomik 38.237 [0,57] · **orta** 47.797 [0,71] · luks 66.915 [1,00] | 796,6 | Daire başına 2 ıslak hacim varsayıldı. İnşaat kısmı "Islak hacim (inşaat)" grubunda. |
 | Çatı (cati) | m² çatı | alan | 0,2000 | 0,0% | **teras** 2.721 · kiremit 3.538 · kenet 4.082 | 544,3 | Çatı alanı ≈ taban alanı ≈ inşaat alanı ÷ kat (referans 5 kat) varsayıldı; kat etkisi kat eğrisindedir, geometriden türetme 3. adımda. |
 | Asansör (asansor) | adet | daire | 0,0400 | 0,0% | yerli 802.985 [39,90] · **kaliteli** 1.147.122 [57,00] · ithal 1.605.971 [79,80] | 382,4 | Daire başına 0,04 adet (25 daire / asansör) varsayıldı; büyük projede kat/blok sayısına göre adet projeye özel çarpanla ileride eklenecek. |
-| Beton sınıfı (beton) | m³ beton | alan | 0,6627 | 45,8% | **c30** 3.866 [0,76] · c35 4.059 [0,80] · c40 4.252 [0,84] | 3.736,0 | Beton hacmi (m³/m²) mevcut metraj değeridir; demir miktarı bununla türetilir. Formdaki "Beton ₺/m³" açık fiyat seçilen fiyatın yerine geçer. |
-| İksa / temel (iksa) | m² iksa yüzeyi | alan | 0,1200 | 45,8% | radye 0 [0,00] · **mini** 3.750 [0,51] · fore 6.250 [0,84] · kuyu 9.167 [1,24] · ankrajli 12.500 [1,69] | 656,2 | İksa yüzeyi ≈ 0,12 m²/m² inşaat varsayıldı (çevre × derinlik). Geometriden türetme 3. adımda. |
+| Beton sınıfı (beton) | m³ beton | alan | 0,6630 | 45,8% | **c30** 3.866 [0,76] · c35 4.059 [0,80] · c40 4.252 [0,84] | 3.736,9 | Beton hacmi (m³/m²) mevcut metraj değeridir; demir miktarı bununla türetilir. Formdaki "Beton ₺/m³" açık fiyat seçilen fiyatın yerine geçer. |
+| İksa / temel (iksa) | m² iksa yüzeyi | alan | 0,1200 | 45,8% | radye 0 [0,00] · **mini** 3.750 [0,51] · fore 6.250 [0,84] · kuyu 9.167 [1,24] · ankrajli 12.500 [1,69] | 656,1 | İksa yüzeyi ≈ 0,12 m²/m² inşaat varsayıldı (çevre × derinlik). Geometriden türetme 3. adımda. |
 | Motorlu panjur (panjur) | m² panjur | alan | 0,1000 | 45,8% | **yok** 0 · var 3.500 | 0,0 | Panjur alanı ≈ 0,10 m²/m² inşaat varsayıldı. Projeye göre değişir. |
-| Kapı & dolap (kapidolap) | daire | daire | 1,0000 | 45,8% | **lake** 111.096 · mdf 78.310 · lakeluks 131.802 | 1.350,0 | Daire başına bir kapı + dolap takımı. Fiyatlar işçilik hariç malzeme birim fiyatıdır; eski "İç kapı ve dolap" kalemi bu gruba taşındı. |
+| Kapı & dolap (kapidolap) | daire | daire | 1,0000 | 45,8% | **lake** 111.096 · mdf 78.310 · lakeluks 131.802 | 1.349,8 | Daire başına bir kapı + dolap takımı. Fiyatlar işçilik hariç malzeme birim fiyatıdır; eski "İç kapı ve dolap" kalemi bu gruba taşındı. |
 | Mutfak tezgahı (tezgah) | mtül | daire | 6,0000 | 45,8% | **standart** 4.115 · porselen 7.115 | 300,0 | Daire başına ≈6 mtül. Standart tezgâh payı (300 ₺/m²) varsayımdır; "Mutfak" kaleminden ayrıldı. |
 | Asma tavan (asmatavan) | daire | daire | 1,0000 | 45,8% | yok 0 · **standart** 12.344 · tum 66.344 | 150,0 | Daire başına bir paket. Standart asma tavan payı (150 ₺/m²) varsayımdır; "Diğer ince işler" kaleminden ayrıldı. |
 | Klima (klima) | daire | daire | 1,0000 | 45,8% | yok 0 · **bir** 7.406 · iki 18.206 | 90,0 | Daire başına bir klima paketi ("2 adet" = iki klimalık paket). 1 adet payı (90 ₺/m²) varsayımdır; "Isıtma ve doğalgaz" kaleminden ayrıldı. |
@@ -111,7 +111,7 @@ Fiyat = ₺/birim (işçilik hariç); [adam-gün/birim] köşeli parantezde. Kul
 | Akıllı ev (akilli) | daire | daire | 1,0000 | 45,8% | **yok** 0 · var 30.000 | 0,0 | Paket fiyatı daire başına. |
 | GES (güneş enerjisi) (ges) | kWp | alan | 0,0100 | 45,8% | **yok** 0 · var 20.000 | 0,0 | Referans 3000 m² için ≈30 kWp varsayıldı; çatı alanı/kat sınırı (ges.*) ayrıca uygulanır. |
 
-**İnşaat grup toplamları (₺/m², A paketi):** Kaba Yapı 11.871 · Kaba İnce 3.463 · İnce Yapı 6.928 · Cephe & Doğrama 4.126
+**İnşaat grup toplamları (₺/m², A paketi):** Kaba Yapı 11.874 · Kaba İnce 3.463 · İnce Yapı 6.928 · Cephe & Doğrama 4.126
 
 ## Segmentler (ön ayar)
 
@@ -119,6 +119,6 @@ Fiyat = ₺/birim (işçilik hariç); [adam-gün/birim] köşeli parantezde. Kul
 |---|---:|---|---|
 | B Ekonomik+ | 0 | 0,706 / 0,170 / 0,200 | cephe:mantolama dograma:pvc korkuluk:metal parke:laminat islak:ekonomik cati:teras asansor:yerli beton:c30 panjur:yok kapidolap:mdf tezgah:standart asmatavan:yok klima:yok ankastre:yok akilli:yok ges:yok iksa:mini |
 | A Standart | 0 | 0,884 / 0,207 / 0,225 | cephe:mantolama dograma:aluminyum korkuluk:cam parke:laminat islak:orta cati:teras asansor:kaliteli beton:c30 panjur:yok kapidolap:lake tezgah:standart asmatavan:standart klima:bir ankastre:yok akilli:yok ges:yok iksa:mini |
-| Aplus A+ Lüks | 1 | 1,143 / 0,246 / 0,250 | cephe:prekast dograma:aluminyum korkuluk:cam parke:lamine islak:luks cati:teras asansor:ithal beton:c35 panjur:var kapidolap:lakeluks tezgah:porselen asmatavan:tum klima:iki ankastre:tam akilli:var ges:yok iksa:mini |
+| Aplus A+ Lüks | 1 | 1,140 / 0,246 / 0,250 | cephe:prekast dograma:aluminyum korkuluk:cam parke:lamine islak:luks cati:teras asansor:ithal beton:c35 panjur:var kapidolap:lakeluks tezgah:porselen asmatavan:tum klima:iki ankastre:tam akilli:var ges:yok iksa:mini |
 
 _Poz fiyatları segmentten bağımsızdır; segmentin kalite etkisi yalnız malzeme seçimlerinden gelir._
