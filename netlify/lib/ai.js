@@ -3,6 +3,7 @@
  * Model zinciri: sırayla denenir (lite öncelikli); bir model yanıt vermezse (kota, hata, zaman aşımı, boş/bozuk çıktı)
  * kullanıcıya hissettirmeden sıradakine geçilir. */
 import { aiDogrula, aiSemasi } from '../../src/hesap/alanlar.js';
+import { SISTEM_BILGI } from './bilgi.js';
 
 export const MAX_PROMPT = 500;
 
@@ -71,6 +72,25 @@ export async function doldur({ prompt, mod }, { istemci, modeller = modelListesi
         break;
       }
     }
+  }
+  return { hata: 'Yapay zekâ servisine şu an ulaşılamıyor. Biraz sonra yeniden deneyin.', durum: 'tum-modeller-basarisiz', denemeler };
+}
+
+/* Soru-cevap: sistem bilgisi + kullanıcının mevcut form durumu (yalnız girdi/seçim; hesap sonucu YOK) → kısa metin yanıt. Aynı model zinciri, serbest metin çıktı. */
+export const MAX_SORU = 300;
+export async function sor({ soru, durum }, { istemci, modeller = modelListesi(), modelSure = 6000, toplamSure = 12000, simdi = Date.now }) {
+  const denemeler = [], t0 = simdi();
+  const sistem = `Sen kentsel dönüşüm maliyet aracının yardımcısısın; yalnız aşağıdaki sistem bilgisine dayanarak kullanıcının araç hakkındaki sorusunu yanıtlarsın.\n\n${SISTEM_BILGI}\n\nKullanıcının formdaki mevcut girdileri (yalnız girdi ve seçimler, hesap sonucu değil):\n${durum || '(bilgi yok)'}`;
+  const icerik = [{ role: 'user', parts: [{ text: `<soru>\n${soru}\n</soru>` }] }];
+  for (const model of modeller) {
+    if (simdi() - t0 > toplamSure) { denemeler.push(`${model}:sure-asimi`); break; }
+    try {
+      const y = await istemci.models.generateContent({ model, contents: icerik, config: { systemInstruction: sistem, maxOutputTokens: 1024, abortSignal: AbortSignal.timeout(modelSure) } });
+      const cevap = (y?.text || '').trim().slice(0, 2000);
+      if (y?.promptFeedback?.blockReason || !cevap) { denemeler.push(`${model}:${y?.promptFeedback?.blockReason ? 'engellendi' : 'bos'}`); continue; }
+      denemeler.push(`${model}:ok`);
+      return { cevap, model, denemeler, jeton: { girdi: y?.usageMetadata?.promptTokenCount ?? 0, cikti: y?.usageMetadata?.candidatesTokenCount ?? 0 } };
+    } catch (e) { denemeler.push(`${model}:http-${e?.status ?? e?.name ?? 'hata'}`); console.error('Gemini hatası (sor):', model, e?.status, String(e?.message).slice(0, 200)); }
   }
   return { hata: 'Yapay zekâ servisine şu an ulaşılamıyor. Biraz sonra yeniden deneyin.', durum: 'tum-modeller-basarisiz', denemeler };
 }

@@ -1,13 +1,14 @@
 /* AI + robot kontrolü testleri — ağ ve ücretli çağrı YOK (sahte istemci/günlük). node test/ai-test.js */
 import { imzala, dogrula } from '../netlify/lib/imza.js';
 import { SEKILLER, degerlendir, yenidenOrnekle } from '../netlify/lib/sekil.js';
-import { doldur, katalog, sema, VARSAYILAN_MODELLER, modelListesi } from '../netlify/lib/ai.js';
+import { doldur, sor, MAX_SORU, katalog, sema, VARSAYILAN_MODELLER, modelListesi } from '../netlify/lib/ai.js';
 import { gunlukle } from '../netlify/lib/gas.js';
 import { hazirla } from '../netlify/functions/ai-doldur.js';
+import { hazirla as hazirlaSor } from '../netlify/functions/ai-sor.js';
 import robotSor from '../netlify/functions/robot-sor.js';
 import robotDogrula from '../netlify/functions/robot-dogrula.js';
 import { aiDogrula, kurallar, varsayilanForm, girdiyeCevir } from '../src/hesap/alanlar.js';
-import { aiUygula } from '../src/ai/ai.js';
+import { aiUygula, htmlTemizle } from '../src/ai/ai.js';
 import { calc } from '../src/hesap/model.js';
 import fs from 'node:fs';
 
@@ -113,6 +114,19 @@ dogru('toplam süre bütçesi aşılınca zincir durur', s7.durum === 'tum-model
 const s8 = await doldur({ prompt: 'x', mod: 'pro' }, { istemci: sahte({}) });
 dogru('tüm modeller başarısız → tek genel hata (ayrıntı kullanıcıya gitmez)', s8.durum === 'tum-modeller-basarisiz' && s8.denemeler.length === M.length && !/404|gemini/.test(s8.hata));
 
+/* ---- Soru-cevap: sistem bilgisi + form durumu, serbest metin ---- */
+sahte.cagrilar = [];
+const q1 = await sor({ soru: 'Cephe maliyeti nereden geliyor?', durum: 'Kat sayısı: 5' }, { istemci: sahte({ [M[0]]: { text: 'Cephe bedeli katsayı panelindeki malzeme kartından gelir.', usageMetadata: {} } }) });
+const qc = sahte.cagrilar.at(-1);
+dogru('sor: yanıt + sistem bilgisi ve form durumu istemde, JSON kipi yok', /malzeme kartı/.test(q1.cevap) && q1.model === M[0] && /Hiçbir tutar/.test(qc.config.systemInstruction) && /Kat sayısı: 5/.test(qc.config.systemInstruction) && !qc.config.responseMimeType && /<soru>/.test(qc.contents[0].parts[0].text));
+const q2 = await sor({ soru: 'x', durum: '' }, { istemci: sahte({ [M[0]]: hataKodu(429), [M[1]]: { text: '  ', usageMetadata: {} }, [M[2]]: { text: 'tamam', usageMetadata: {} } }) });
+dogru('sor: hata/boş yanıtta sıradaki modele geçer', q2.cevap === 'tamam' && q2.model === M[2]);
+dogru('sor: tüm modeller başarısız → genel hata', (await sor({ soru: 'x' }, { istemci: sahte({}) })).durum === 'tum-modeller-basarisiz');
+
+dogru('htmlTemizle: izinli etiketler kalır, öznitelik/script/bilinmeyen etiket atılır, **kalın** → <b>, metin kaçışlanır',
+  htmlTemizle('<p onclick="x()">A **kalın** <script>alert(1)</script><a href="javascript:1">l</a> 1 < 2 &amp; <code>k</code></p><ul><li>b</li></ul>') === '<p>A <b>kalın</b> alert(1)l 1 &lt; 2 &amp; <code>k</code></p><ul><li>b</li></ul>'
+  && htmlTemizle('```html\n<p>x</p>\n```') === '<p>x</p>');
+
 /* ---- AI ucu: belirteç, kota, günlük ---- */
 const kayitlar = []; const uc = hazirla({ istemci: () => sahte({ [M[0]]: hataKodu(429), [M[1]]: yanitla() }), gunluk: async k => { kayitlar.push(k); } });
 const ai = (govde) => uc(iste(govde), { ip: '9.9.9.9' });
@@ -123,6 +137,11 @@ dogru('ai-doldur: başarı + günlük kaydı', ok.status === 200 && okJ.alanlar.
 dogru('ai-doldur: günlükte ham IP yok', !JSON.stringify(kayitlar[0]).includes('9.9.9.9') && kayitlar[0].ip.length === 12);
 dogru('ai-doldur: uzun metin 400', (await ai({ prompt: 'a'.repeat(501), belirtec: iyiJ.belirtec })).status === 400);
 dogru('ai-doldur: boş metin 400', (await ai({ prompt: '  ', belirtec: iyiJ.belirtec })).status === 400);
+const qk = []; const qu = hazirlaSor({ istemci: () => sahte({ [M[0]]: { text: 'Hesap haritasına bakın.', usageMetadata: { promptTokenCount: 900, candidatesTokenCount: 30 } } }), gunluk: async k => { qk.push(k); } });
+const qs = g => qu(iste(g), { ip: '9.9.9.9' });
+dogru('ai-sor: belirteçsiz 401, boş 400, uzun 400', (await qs({ soru: 'x' })).status === 401 && (await qs({ soru: ' ', belirtec: iyiJ.belirtec })).status === 400 && (await qs({ soru: 'a'.repeat(MAX_SORU + 1), belirtec: iyiJ.belirtec })).status === 400);
+const qo = await qs({ soru: 'Bu nasıl hesaplanıyor?', belirtec: iyiJ.belirtec, durum: 'Kat sayısı: 5' }), qoJ = await qo.json();
+dogru('ai-sor: başarı + günlük (mod sor)', qo.status === 200 && qoJ.cevap === 'Hesap haritasına bakın.' && qk.length === 1 && qk[0].mod === 'sor' && qk[0].prompt === 'Bu nasıl hesaplanıyor?' && qk[0].durum === 'ok');
 let son = 200; for (let i = 0; i < 40 && son !== 429; i++) son = (await ai({ prompt: 'x', belirtec: iyiJ.belirtec })).status;
 dogru('ai-doldur: oturum sınırı 429', son === 429);
 const ret = hazirla({ istemci: () => sahte({}), gunluk: async k => { kayitlar.push(k); } });

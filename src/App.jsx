@@ -3,7 +3,7 @@ import { calc } from './hesap/model.js';
 import { girdiyeCevir, kurallar, paketUygula, varsayilanForm } from './hesap/alanlar.js';
 import { useKatsayilar } from './katsayi/katsayilar.js';
 import { flash, gecis, giris, kartlariKaldir, sirayla } from './ui/hareket.js';
-import { aiUygula } from './ai/ai.js';
+import { aiUygula, durumMetni } from './ai/ai.js';
 import { AiCubugu } from './ai/AiCubugu.jsx';
 import { GirdiFormu } from './ui/GirdiFormu.jsx';
 import { AdamGunKarti, IsciKarti, KirilimKarti, NakitKarti } from './ui/Grafikler.jsx';
@@ -68,7 +68,7 @@ export default function App() {
           </div>
         </header>
 
-        <AiCubugu mod={mod} uygula={aiUygulaAnimli} />
+        <AiCubugu mod={mod} uygula={aiUygulaAnimli} durum={durumMetni(f)} />
 
         <div className="layout">
           <div><GirdiFormu f={f} mod={mod} ayarla={ayarla} paket={paket} dis={r?.dis} C={K.katsayilar} duzenle={K.duzenle} /></div>

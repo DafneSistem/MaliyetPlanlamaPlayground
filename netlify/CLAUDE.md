@@ -6,6 +6,8 @@ Kök kurallar: [../CLAUDE.md](../CLAUDE.md) (§9). İstemci tarafı: [../src/ai/
 |---|---|
 | `functions/robot-sor.js`, `robot-dogrula.js` | Robot kontrolü: tek kullanımlık soru, şekil eşleme, 20 dk oturum belirteci. |
 | `functions/ai-doldur.js` | Bina bilgisi doldurma (Gemini, şema + doğrulama, model zinciri, kota, günlük). |
+| `functions/ai-sor.js` | Soru-cevap modu (aynı belirteç/kota/günlük; `mod: 'sor'` olarak kaydedilir). |
+| `lib/bilgi.js` | `SISTEM_BILGI`: soru-cevap için elle yazılmış, sayısız sistem açıklaması. **Hesap mantığı değişince burası da güncellenir** (model.js başlığı, CLAUDE.md §5 ile birlikte). |
 | `lib/ai.js` | İstem + şema + doğrulama + model zinciri (`VARSAYILAN_MODELLER`). |
 | `lib/sekil.js`, `imza.js`, `depo.js`, `gas.js`, `ortak.js` | Şekil eşleyici; HMAC imza; sayaçlar (Blobs/bellek); GAS günlüğü; ortak yardımcılar. |
 

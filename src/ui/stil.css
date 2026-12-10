@@ -262,3 +262,20 @@ body.panel-acik #kpanel{display:flex}
 .acell{display:flex;flex-direction:column;gap:3px;min-width:0}.acell.dizi{grid-column:1/-1}
 .acell label{margin:0;font-size:12px;line-height:16px;font-weight:500}
 .acell small{font-size:11px;line-height:14px;color:var(--mut)}
+
+/* AI soru-cevap modu */
+.aietiketsatir{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}.aietiketsatir .aietiket{margin:0}
+.aimod{display:inline-flex;gap:2px;padding:3px;background:var(--card);border:1.5px solid var(--acc);border-radius:10px}
+.aimod button{height:28px;padding:0 14px;border:0;border-radius:7px;background:none;color:var(--ink2);font:600 13px/16px var(--sans);cursor:pointer}
+.aimod button.on{background:var(--acc);color:#fff;box-shadow:none}
+.aicevap{margin-top:10px;padding:10px 12px;border:1px solid var(--aikenar);border-radius:8px;background:rgba(255,255,255,.7);font-size:13px;line-height:19px}
+.aihtml p{margin:0 0 6px}.aihtml ul,.aihtml ol{margin:0 0 6px;padding-left:18px}.aihtml li{margin:2px 0}.aihtml code{font:12px/16px var(--mono);background:var(--raised);padding:0 4px;border-radius:4px}
+.aicevap .mut{margin-top:8px}
+.aihazir{margin-bottom:8px}
+/* mod renkleri: çok soft, gradyantlı; Doldur = yeşil-turkuaz, Soru-cevap = lavanta-mavi */
+.aibar{--aikenar:var(--line)}
+.aibar.m-doldur{--aikenar:#cfe6d9;background:linear-gradient(135deg,#f6fbf8 0%,#f1f8fa 100%);border-color:#d6e9df}
+.aibar.m-sor{--aikenar:#ddd8f0;background:linear-gradient(135deg,#f8f6fd 0%,#f1f4fc 100%);border-color:#e0dcf2}
+.aibar.m-sor .aimod{border-color:#6a5fc1}
+.aibar.m-sor .aimod button.on{background:#6a5fc1;color:#fff}
+.aibar.m-sor .act{background:#6a5fc1;border-color:#6a5fc1}

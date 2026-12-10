@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 /* `npm run dev` sırasında /api/* isteklerini netlify/functions içindeki gerçek işleyicilere yönlendirir (Netlify CLI gerekmez).
  * .env burada okunur ve yalnız sunucu sürecine verilir; tarayıcı paketine girmez. Yayında bunun yerine Netlify çalışır. */
 function yerelApi(env) {
-  const rotalar = { '/api/robot-sor': 'robot-sor', '/api/robot-dogrula': 'robot-dogrula', '/api/ai-doldur': 'ai-doldur' };
+  const rotalar = { '/api/robot-sor': 'robot-sor', '/api/robot-dogrula': 'robot-dogrula', '/api/ai-doldur': 'ai-doldur', '/api/ai-sor': 'ai-sor' };
   return {
     name: 'yerel-api',
     configureServer(server) {
