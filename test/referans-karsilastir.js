@@ -14,7 +14,7 @@ const referans = JSON.parse(fs.readFileSync(new URL('./referans-eski.json', impo
 export function karsilastir(C) {
   return referans.filter(s => s.f.seg !== 'E').map(s => {   // En Ekonomik (E) segmenti kaldırıldı
     const f = { ...s.f };
-    for (const k in ESKI) f[k] = SEC[k].sec[ESKI[k].indexOf(f[k])].k;
+    for (const k in ESKI) f[k] = k === 'kapidolap' ? { 0: 'lake', '-150': 'mdf' }[f[k]] : SEC[k].sec[ESKI[k].indexOf(f[k])].k;   // kapı-dolap listesi artık 3 seçenekli (mdf, lake, lakeluks)
     const r = calc(girdiyeCevir(kurallar(f), 'pro', C), C), sap = (y, e) => (e ? (y - e) / e : 0);
     return { ad: s.ad, ins: sap(r.ara.insM2, s.ins), mek: sap(r.ara.mekM2, s.mek), elk: sap(r.ara.elkM2, s.elk), toplam: sap(r.toplam, s.toplam), ay: r.ay - s.ay, adamgun: sap(r.adamgun.top, s.adamgun), kirTop: r.insKir.reduce((x, k) => x + k.tl, 0) - r.disiplin.ins };
   });

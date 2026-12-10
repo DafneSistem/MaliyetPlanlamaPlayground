@@ -1,10 +1,10 @@
 /* Hızlı doğrulama: node test/test.js
  * Taban regresyonu, hesap tutarlılığı, form varsayılanı, dış maliyetler, harita tutarlılığı, etiketler. */
 import fs from 'node:fs';
-import { calc, DIS_MALIYET, kalemBedeli, pozFiyat, tabanBirimleri } from '../src/hesap/model.js';
+import { calc, DIS_MALIYET, kalemBedeli, malzemeFiyat, malzemeMiktari, pozFiyat, tabanBirimleri } from '../src/hesap/model.js';
 import { bolumOf, etiketle, gizliYaprak } from '../src/katsayi/katsayi-etiketleri.js';
 import { enBuyuk, karsilastir } from './referans-karsilastir.js';
-import { varsayilanForm, girdiyeCevir, paketUygula } from '../src/hesap/alanlar.js';
+import { varsayilanForm, girdiyeCevir, paketUygula, SEC, secimMetni } from '../src/hesap/alanlar.js';
 import { BILGI, BILGI_MAX } from '../src/ui/bilgi.js';
 import { aciklama, DUGUMLER, HESAPLI_ORNEKLER, KULLANIM, OKLAR, ornekSatirlari, TANIM } from '../src/harita/harita.js';
 
@@ -15,8 +15,7 @@ const dogru = (ad, ok, ek = '') => { if (!ok) hata++; console.log(ok ? 'OK  ' : 
 const yakin = (m, h, bag = 1e-5) => Math.abs(m - h) <= Math.max(1, Math.abs(h) * bag);
 
 // 1) taban girdi (3000 m², 5 kat, 1 blok, İstanbul, Standart) — modelin KENDİ regresyon referansı (model/katsayı bilinçli değişince güncellenir)
-const gT = { alan: 3000, bolge: 1, seg: 'A', niz: 'b1', otp: 'var', hiz: 'normal', kat: 5, bina: 1, arsa: 0, katy: 2.9, nondaire: 0, beton: 1, demir: 116, fbeton: 0, fdemir: 0, cephe: 1, dograma: 1, korkuluk: 1,
-  panjur: 0, parke: 1, islak: 1, cati: 1, asansor: 1, kapidolap: 0, tezgah: 0, asmatavan: 0, klima: 0, iksa: 450, fhafriyat: 0, peyzaj: 70, ankastre: 0, akilli: 0, ges: 0, gg: 11, kdv: 20 };
+const gT = { alan: 3000, bolge: 1, seg: 'A', niz: 'b1', otp: 'var', hiz: 'normal', kat: 5, bina: 1, arsa: 0, katy: 2.9, nondaire: 0, demir: 0, fbeton: 0, fdemir: 0, fhafriyat: 0, peyzaj: 70, gg: 11, kdv: 20 };   // seçimler (g.sec) boş = segment paketi
 const r = calc(gT, set.katsayilar);
 const hedef = [['toplam', r.toplam, 124105242], ['imalat', r.imalat, 94183230], ['gg', r.gg, 10360155], ['kdv', r.kdv, 19561857], ['ay', r.ay, 16], ['adamgun', r.adamgun.top, 6450]];
 for (const [ad, m, h] of hedef) dogru(ad.padEnd(8), yakin(m, h), `${Math.round(m)} (referans ${h})`);
@@ -52,7 +51,7 @@ if (!DIS_MALIYET) {
   const seg = sk => calc(girdiyeCevir(paketUygula(gs, sk, C), 'pro', C), C), A = seg('A'), Ap = seg('Aplus'), E = seg('B');
   const ince = rr => rr.insKir[2].pct + rr.insKir[3].pct;
   dogru('kırılım: ince+cephe payı: B < A < A+', ince(Ap) > ince(A) && ince(E) < ince(A), [E, A, Ap].map(x => ince(x).toFixed(3)).join(' < '));
-  const rx = calc({ ...gT, bolge: 0.95, alan: 12000, kat: 8, bina: 2, nondaire: 500, arsa: 4000, iksa: 750, cephe: 1.7, parke: 2, panjur: 150, fbeton: 4200, hiz: 'hizli' }, C);
+  const rx = calc({ ...gT, bolge: 0.95, alan: 12000, kat: 8, bina: 2, nondaire: 500, arsa: 4000, sec: { iksa: 'fore', cephe: 'prekast', parke: 'lamine', panjur: 'var' }, fbeton: 4200, hiz: 'hizli' }, C);
   dogru('kırılım: Σkalem = inşaat bedeli (karma girdi)', Math.abs(top(rx) - rx.disiplin.ins) < 1e-3 && Math.abs(kir(rx).reduce((x, y) => x + y, 0) - 1) < 1e-9);
   dogru('kırılım: otopark yok → kaba yapı payı düşer', calc({ ...gT, otp: 'yok' }, C).insKir[0].pct < taban[0]);
 }
@@ -60,22 +59,57 @@ if (!DIS_MALIYET) {
 // 4d) POZ TABANI: taban birimler kalem toplamıdır; poz fiyatı/oranı değişince taban ve toplam izler; geçiş öncesi modelle uyum
 {
   const C = set.katsayilar, T = tabanBirimleri(C), rt = calc(gT, C);
-  dogru('poz: taban ins/mek/elk = kalem toplamı (ölçek eğrisi 3000 m²: ins + iksa)', yakin(T.ins + C.ref.iksa * (1 + C.poz['P-03'].oran), 26388.6, 1e-4) && yakin(rt.ara.insM2, T.ins + C.ref.iksa * (1 + C.poz['P-03'].oran), 1e-6) && yakin(rt.ara.mekM2, T.mek) && yakin(rt.ara.elkM2, T.elk));
-  const C2 = JSON.parse(JSON.stringify(C)); C2.poz['P-01'].fiyat *= 1.1;
-  const d = calc(gT, C2).ara.insM2 - rt.ara.insM2, beklenen = C.kalem.beton.miktar * C.poz['P-01'].fiyat * 0.1 * (1 + C.poz['P-03'].oran);
-  dogru('poz: beton pozu +%10 → inşaat ₺/m² beklenen kadar artar', yakin(d, beklenen, 1e-6), d.toFixed(2) + ' ₺/m²');
-  const C3 = JSON.parse(JSON.stringify(C)); C3.poz['P-90'] = { ad: 'oranlı deneme', tur: 'oranli', baz: 'P-01', oran: 2 };
-  dogru('poz: oranlı poz baz pozu izler', yakin(pozFiyat(C3.poz, 'P-90'), 2 * C.poz['P-01'].fiyat));
-  const C4 = JSON.parse(JSON.stringify(C)); C4.poz['P-03'].oran = 0;
-  dogru('poz: ek oranı 0 → beton/demir kalemleri malzeme bedeline iner', yakin(calc(gT, C4).ara.insM2 < rt.ara.insM2 ? 1 : 0, 1) && kalemBedeli(C4, C4.kalem.beton) < kalemBedeli(C, C.kalem.beton));
-  const kalite = Object.values(C.kalem).filter(k => k.kalite).length;
-  dogru('poz: kalite işaretli kalem var; A segmentinde kalite oranları 1', kalite > 5 && Object.values(C.segment.A.kalite).every(x => x === 1));
+  dogru('poz: taban ins/mek/elk = kalem toplamı (A paketi, iksa ve ilaveler dahil)', yakin(T.ins, 26388.6, 1e-4) && yakin(rt.ara.insM2, T.ins, 1e-6) && yakin(rt.ara.mekM2, T.mek) && yakin(rt.ara.elkM2, T.elk));
+  const C2 = JSON.parse(JSON.stringify(C)); C2.malzeme.beton.fiyat.c30 *= 1.1;
+  const d = calc(gT, C2).ara.insM2 - rt.ara.insM2, beklenen = C.malzeme.beton.miktar * C.malzeme.beton.fiyat.c30 * 0.1 * (1 + C.malzeme.beton.isc);
+  dogru('malzeme: beton (C30) birim fiyatı +%10 → inşaat ₺/m² beklenen kadar artar', yakin(d, beklenen, 1e-6), d.toFixed(2) + ' ₺/m²');
+  const C3 = JSON.parse(JSON.stringify(C)); C3.poz['P-90'] = { ad: 'oranlı deneme', tur: 'oranli', baz: 'P-02', oran: 2 };
+  dogru('poz: oranlı poz baz pozu izler', yakin(pozFiyat(C3.poz, 'P-90'), 2 * C.poz['P-02'].fiyat));
+  const C4 = JSON.parse(JSON.stringify(C)); C4.malzeme.beton.isc = 0; C4.kalem.demir.isc = 0;
+  dogru('işçilik: beton ve demir işçilik oranı 0 → bedel malzeme bedeline iner, tek kaynak kalem/grup yaprağı', calc(gT, C4).ara.insM2 < rt.ara.insM2 && kalemBedeli(C4, C4.kalem.beton) < kalemBedeli(C, C.kalem.beton) && !('P-03' in C.poz));
+  const kademeli = Object.values(C.poz).filter(p => p.kademe);
+  dogru('poz: kalite kademeli pozlar var (B ≤ A ≤ A+); küresel kalite oranı yok', kademeli.length > 10 && kademeli.every(p => p.kademe.B <= p.kademe.A && p.kademe.A <= p.kademe.Aplus) && Object.values(C.segment).every(x => !('kalite' in x)));
+  dogru('poz: kademe segmenti izler (B < A < A+ ince iş bedeli)', pozFiyat(C.poz, 'P-18', 'B') < pozFiyat(C.poz, 'P-18', 'A') && pozFiyat(C.poz, 'P-18', 'A') < pozFiyat(C.poz, 'P-18', 'Aplus'));
   dogru('poz: otopark kalemleri toplamı ≈ eski otopark yok farkı (−2.644 ₺/m²)', yakin(rt.ara.insM2 - calc({ ...gT, otp: 'yok' }, C).ara.insM2, 2644, 5e-3), (rt.ara.insM2 - calc({ ...gT, otp: 'yok' }, C).ara.insM2).toFixed(0));
   const L = karsilastir(C), m = k => enBuyuk(L, k);
-  dogru('geçiş öncesi modelle uyum (331 senaryo): ins ≤ %0,5', Math.abs(m('ins').ins) <= 0.005, (m('ins').ins * 100).toFixed(3) + '% ' + m('ins').ad);
-  dogru('geçiş öncesi modelle uyum: mek ≤ %0,5, elk ≤ %0,5', Math.abs(m('mek').mek) <= 0.005 && Math.abs(m('elk').elk) <= 0.005);
-  dogru('geçiş öncesi modelle uyum: toplam ≤ %0,5, adam-gün ≤ %0,5, süre ±0 ay', Math.abs(m('toplam').toplam) <= 0.005 && Math.abs(m('adamgun').adamgun) <= 0.005 && L.every(x => x.ay === 0), (m('toplam').toplam * 100).toFixed(3) + '%');
+  // Taban/fark ve kat sönümü kalktıktan sonra (referanstan bağımsız model) bilinçli sapma sınıfı: seçim×kat/blok kombinasyonları, B/A+ ve 'yok' seçenekleri (negatif fark yerine 0 ₺); A paketi referansta birebirdir
+  dogru('geçiş öncesi modelle uyum (331 senaryo): ins ≤ %1,5 (referans dışı kombinasyonlarda bilinçli sapma)', Math.abs(m('ins').ins) <= 0.015, (m('ins').ins * 100).toFixed(3) + '% ' + m('ins').ad);
+  dogru('geçiş öncesi modelle uyum: mek ≤ %1,5, elk ≤ %0,5', Math.abs(m('mek').mek) <= 0.015 && Math.abs(m('elk').elk) <= 0.005);
+  dogru('geçiş öncesi modelle uyum: toplam ≤ %1,5, adam-gün ≤ %0,5, süre ±0 ay', Math.abs(m('toplam').toplam) <= 0.015 && Math.abs(m('adamgun').adamgun) <= 0.005 && L.every(x => x.ay === 0), (m('toplam').toplam * 100).toFixed(3) + '%');
   dogru('geçiş: Σ kırılım = inşaat bedeli (tüm senaryolar)', L.every(x => Math.abs(x.kirTop) < 1e-3));
+}
+
+// 4e) MALZEMELER: her seçenek birim fiyatlı; referans/taban yok; fiyat, çarpan ve sürücü tek kaynaktan izlenir; form etiketi birim fiyat gösterir
+{
+  const C = set.katsayilar, M = C.malzeme, rt = calc(gT, C);
+  const eksik = [];
+  for (const [gid, m] of Object.entries(M)) {
+    const alan = SEC[m.alan || gid];
+    if (!alan) { eksik.push(gid + ': form alanı yok'); continue; }
+    for (const s of alan.sec) if (!(typeof m.fiyat[s.k] === 'number' && m.fiyat[s.k] >= 0)) eksik.push(gid + '.' + s.k);
+    if (!['alan', 'daire'].includes(m.surucu) || !(m.miktar > 0) || !m.birim || !m.not || typeof m.isc !== 'number') eksik.push(gid + ': surucu/miktar/birim/not/isc');
+    if ('ref' in m || 'tur' in m) eksik.push(gid + ': taban/fark alanı kalmış');
+  }
+  dogru('malzeme: her seçeneğin birim fiyatı var; sürücü, miktar, birim, not, isc tanımlı; taban/fark yok', eksik.length === 0, eksik.join());
+  const C5 = JSON.parse(JSON.stringify(C)); C5.malzeme.cephe.fiyat.mantolama *= 1.1;
+  dogru('malzeme: seçili cephe fiyatı +%10 → cephe kalemi tam bedeli +%10', yakin(kalemBedeli(C5, C5.kalem.cephe), kalemBedeli(C, C.kalem.cephe) * 1.1, 1e-9) && calc(gT, C5).ara.insM2 > rt.ara.insM2);
+  const gC = { ...gT, sec: { cephe: 'cam' } }, C6 = JSON.parse(JSON.stringify(C)); C6.malzeme.cephe.fiyat.cam *= 1.2;
+  dogru('malzeme: seçilen (cam) malzemenin fiyatı +%20 → toplam izler; seçilmeyen fiyat sonucu etkilemez', calc(gC, C6).ara.insM2 > calc(gC, C).ara.insM2 && calc(gT, C6).ara.insM2 === rt.ara.insM2);
+  const C7 = JSON.parse(JSON.stringify(C)); C7.malzeme.cephe.miktar *= 2;
+  dogru('malzeme: kullanım çarpanı ×2 → cephe kalemi tam bedeli ×2', yakin(kalemBedeli(C7, C7.kalem.cephe), 2 * kalemBedeli(C, C.kalem.cephe), 1e-9));
+  const sirali = (g, anahtarlar) => anahtarlar.every((k, i) => i === 0 || M[g].fiyat[anahtarlar[i - 1]] <= M[g].fiyat[k]);
+  dogru('malzeme: fiyat sıralaması makul (cephe, parke, klima, iksa, kapı-dolap)', sirali('cephe', ['boya', 'mantolama', 'seramik', 'prekast', 'cam']) && sirali('parke', ['laminat', 'salon', 'lamine', 'masif']) && sirali('klima', ['yok', 'bir', 'iki']) && sirali('iksa', ['radye', 'mini', 'fore', 'kuyu', 'ankrajli']) && sirali('kapidolap', ['mdf', 'lake', 'lakeluks']));
+  dogru('malzeme: form etiketi birim fiyat gösterir (×oran değil)', secimMetni(C, 'cephe', 'mantolama').includes('₺/m² cephe') && !secimMetni(C, 'cephe', 'mantolama').includes('×') && secimMetni(C, 'islak', 'orta').includes('₺/adet') && secimMetni(C, 'panjur', 'yok') === '', secimMetni(C, 'cephe', 'mantolama') + secimMetni(C, 'klima', 'iki'));
+  dogru('malzeme: eski secim bloğu, ref.iksa/ref.demir, kat.opsiyonOrani kalktı; malzeme kalemlerinde poz/miktar yok', !('secim' in C) && !('iksa' in C.ref) && !('demir' in C.ref) && !('opsiyonOrani' in C.kat) && Object.values(C.kalem).filter(k => k.malzeme).every(k => k.malzeme in M && !('poz' in k) && !('miktar' in k) && !('ilave' in k) && k.kat !== 'opsiyon'));
+  // sürücü: daire sayısı tek kaynak
+  const gD = { ...gT, malik: 50 }, rd = calc(gD, C);
+  const daireGrup = Object.keys(M).filter(g => M[g].surucu === 'daire'), kb = (rr, id) => rr.kalemler.find(x => x.id === id).bedelM2;
+  dogru('sürücü: daire sayısı ×2 (25 → 50) → daire başı malzeme kalemleri ×2, alan sürücülüler aynı', yakin(kb(rd, 'islak'), 2 * kb(rt, 'islak'), 1e-9) && yakin(kb(rd, 'asansor'), 2 * kb(rt, 'asansor'), 1e-9) && yakin(kb(rd, 'cephe'), kb(rt, 'cephe'), 1e-9), daireGrup.join());
+  dogru('sürücü: daire sayısı otomatik = alan ÷ dis.malikM2 (yuvarlanmaz); malzemeMiktari ıslak hacim 2 adet/daire', yakin(rt.ara.daireSay, 3000 / C.dis.malikM2, 1e-12) && yakin(malzemeMiktari(C, 'islak', 3000, null), 2 * 25 / 3000, 1e-9) && yakin(calc({ ...gT, alan: 3100 }, C).ara.daireSay, 3100 / C.dis.malikM2, 1e-12));
+  dogru('kalemler çıktısı: Σ tl = imalat − peyzaj; her kalem fiyat × miktar × (1 + isc)', Math.abs(rt.kalemler.reduce((x, k) => x + k.tl, 0) - (rt.imalat - rt.peyzaj)) < 1e-3 && rt.kalemler.every(k => k.fiyat * k.miktar <= k.bedelM2 + 1e-9) && Math.abs(rt.kalemler.reduce((x, k) => x + k.pay, 0) - (rt.imalat - rt.peyzaj) / rt.imalat) < 1e-9);
+  dogru('demir: miktar beton m³/m² × kg/m³ ÷ 1000 × fire; formdaki kg/m³ ölçekler', yakin(rt.kalemler.find(k => k.id === 'demir').miktar, C.malzeme.beton.miktar * C.kalem.demir.demirKg / 1000 * C.kalem.demir.fire, 1e-12) && yakin(calc({ ...gT, demir: 2 * C.kalem.demir.demirKg }, C).kalemler.find(k => k.id === 'demir').miktar, 2 * rt.kalemler.find(k => k.id === 'demir').miktar, 1e-12));
+  const ag = calc({ ...gT, sec: { cephe: 'cam' } }, C).adamgun.top - rt.adamgun.top;
+  dogru('adam-gün: seçilen malzemenin adam-gün/birim değeri toplama girer (cephe cam > mantolama)', ag > 0 && yakin(ag, 3000 * C.malzeme.cephe.miktar * (C.malzeme.cephe.ag.cam - C.malzeme.cephe.ag.mantolama), 1e-9), ag.toFixed(1));
 }
 
 // 4c) bilgi rozeti metinleri: boş değil, en çok 50 karakter; kartlarda kullanılan her id kayıtlı
@@ -112,6 +146,6 @@ dogru('etiketler', etiketHata === 0);
 const bolumsuz = yaprak(set.katsayilar).filter(p => bolumOf(p, set.katsayilar)[1] === 'Diğer');
 dogru('katsayı paneli: her yaprak bir bölümde (Diğer yok)', bolumsuz.length === 0, bolumsuz.join());
 const gizli = yaprak(set.katsayilar).filter(gizliYaprak), gorunen = yaprak(set.katsayilar).filter(p => !gizliYaprak(p));
-dogru('katsayı paneli: poz fiyat/oran, kalem miktar/ek görünür; yapısal alanlar gizli', gorunen.includes('poz.P-01.fiyat') && gorunen.includes('kalem.beton.miktar') && gizli.includes('kalem.beton.poz') && gizli.includes('poz.P-01.ad'), gizli.length + ' gizli / ' + gorunen.length + ' görünür');
+dogru('katsayı paneli: poz fiyat/kademe, kalem miktar/isc, malzeme fiyat/miktar/isc/ag görünür; yapısal alanlar gizli', gorunen.includes('poz.P-02.fiyat') && gorunen.includes('poz.P-18.kademe.B') && gorunen.includes('kalem.demir.demirKg') && gorunen.includes('kalem.hafriyat.isc') && gizli.includes('kalem.beton.malzeme') && gizli.includes('poz.P-02.ad') && gorunen.includes('malzeme.cephe.miktar') && gorunen.includes('malzeme.beton.isc') && gorunen.includes('malzeme.cephe.ag.cam') && gorunen.includes('malzeme.cephe.fiyat.cam') && gizli.includes('malzeme.cephe.birim') && gizli.includes('malzeme.cephe.surucu') && gizli.includes('malzeme.iksa.agKatsiz'), gizli.length + ' gizli / ' + gorunen.length + ' görünür');
 console.log(hata ? 'HATALAR VAR' : 'TAMAM');
 process.exit(hata ? 1 : 0);

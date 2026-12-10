@@ -13,9 +13,7 @@
       "alan": 3000,
       "kat": 5,
       "katy": 2.9,
-      "bina": 1,
-      "iksa": 450,
-      "demir": 116
+      "bina": 1
     },
     "olcek": {
       "a": 30673.5,
@@ -84,8 +82,7 @@
         0.978298,
         0.98144,
         0.984581
-      ],
-      "opsiyonOrani": 1.1897
+      ]
     },
     "bina": {
       "tavan": 6,
@@ -165,18 +162,8 @@
       "max": 36
     },
     "ag": {
-      "ins": 1.6875,
-      "mek": 0.2375,
-      "elk": 0.225,
       "katOrani": 0.7,
-      "cephe": 0.10125,
-      "parke": 0.03375,
-      "islak": 0.10125,
-      "beton": 0.50625,
-      "demirKg": 0.002619,
-      "iksa": 0.000135,
-      "mekIslak": 0.011875,
-      "mekAsansor": 0.019
+      "demirKg": 0.002619
     },
     "isGunuAy": 24,
     "ggKdvDisi": 0.65,
@@ -227,7 +214,7 @@
         1.5211838942307683
       ]
     },
-    "ver": "v5-poz",
+    "ver": "v6-bagimsiz",
     "odeme": {
       "hakedisOrani": 0.95,
       "teminatAy1": 0.03,
@@ -244,22 +231,11 @@
       "katMax": 1.6
     },
     "poz": {
-      "P-01": {
-        "ad": "Hazır beton C30",
-        "birim": "m³",
-        "tur": "birim",
-        "fiyat": 3865.84
-      },
       "P-02": {
         "ad": "İnşaat demiri (işlenmiş)",
         "birim": "ton",
         "tur": "birim",
         "fiyat": 34378.6
-      },
-      "P-03": {
-        "ad": "Yerinde işçilik-makine-fire eki (malzeme bedeline)",
-        "tur": "ek",
-        "oran": 0.4582
       },
       "P-04": {
         "ad": "Hafriyat",
@@ -271,163 +247,181 @@
         "ad": "Bodrum/otopark ek işleri",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "fiyat": 730.633
+        "kademe": {
+          "B": 622.4194,
+          "A": 730.633,
+          "Aplus": 873.9641
+        }
       },
       "P-11": {
         "ad": "Temel/radye su yalıtımı",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "fiyat": 700
-      },
-      "P-12": {
-        "ad": "Çatı",
-        "birim": "m² inşaat alanı",
-        "tur": "birim",
-        "fiyat": 544.291
+        "kademe": {
+          "B": 596.3234,
+          "A": 700,
+          "Aplus": 837.3217
+        }
       },
       "P-13": {
         "ad": "Duvar örgüsü (tuğla/gazbeton)",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "fiyat": 1300
+        "kademe": {
+          "B": 1107.4578,
+          "A": 1300,
+          "Aplus": 1555.026
+        }
       },
       "P-14": {
         "ad": "Sıva (iç + dış)",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "fiyat": 900
+        "kademe": {
+          "B": 766.7016,
+          "A": 900,
+          "Aplus": 1076.5565
+        }
       },
       "P-15": {
         "ad": "Isı-ses yalıtımı ve şap",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "fiyat": 719
-      },
-      "P-16": {
-        "ad": "Parke",
-        "birim": "m² inşaat alanı",
-        "tur": "birim",
-        "fiyat": 457.098
-      },
-      "P-17": {
-        "ad": "Islak hacim (inşaat)",
-        "birim": "m² inşaat alanı",
-        "tur": "birim",
-        "fiyat": 457.098
+        "kademe": {
+          "B": 612.5094,
+          "A": 719,
+          "Aplus": 860.049
+        }
       },
       "P-18": {
         "ad": "Seramik / zemin kaplama",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "fiyat": 1600
+        "kademe": {
+          "B": 1363.025,
+          "A": 1600,
+          "Aplus": 1913.8782
+        }
       },
       "P-19": {
         "ad": "Boya-badana",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "fiyat": 1100
-      },
-      "P-20": {
-        "ad": "İç kapı ve dolap",
-        "birim": "m² inşaat alanı",
-        "tur": "birim",
-        "fiyat": 1350
+        "kademe": {
+          "B": 937.0797,
+          "A": 1100,
+          "Aplus": 1315.7912
+        }
       },
       "P-21": {
         "ad": "Mutfak",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "fiyat": 900
+        "kademe": {
+          "B": 511.1344,
+          "A": 600,
+          "Aplus": 717.7043
+        }
       },
       "P-22": {
         "ad": "Diğer ince işler",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "fiyat": 1064
-      },
-      "P-23": {
-        "ad": "Cephe",
-        "birim": "m² inşaat alanı",
-        "tur": "birim",
-        "fiyat": 1980.53
-      },
-      "P-24": {
-        "ad": "Doğrama",
-        "birim": "m² inşaat alanı",
-        "tur": "birim",
-        "fiyat": 1484.17
-      },
-      "P-25": {
-        "ad": "Korkuluk",
-        "birim": "m² inşaat alanı",
-        "tur": "birim",
-        "fiyat": 660.996
-      },
-      "P-30": {
-        "ad": "Islak hacim tesisatı",
-        "birim": "m² inşaat alanı",
-        "tur": "birim",
-        "fiyat": 796.611
-      },
-      "P-31": {
-        "ad": "Asansör",
-        "birim": "m² inşaat alanı",
-        "tur": "birim",
-        "fiyat": 382.374
+        "kademe": {
+          "B": 778.628,
+          "A": 914,
+          "Aplus": 1093.3029
+        }
       },
       "P-32": {
         "ad": "Sıhhi tesisat",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "fiyat": 700
+        "kademe": {
+          "B": 626.1484,
+          "A": 700,
+          "Aplus": 792.3032
+        }
       },
       "P-33": {
         "ad": "Isıtma ve doğalgaz",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "fiyat": 650
+        "kademe": {
+          "B": 500.9187,
+          "A": 560,
+          "Aplus": 633.8426
+        }
       },
       "P-34": {
         "ad": "Yangın tesisatı",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "fiyat": 350
+        "kademe": {
+          "B": 313.0742,
+          "A": 350,
+          "Aplus": 396.1516
+        }
       },
       "P-35": {
         "ad": "Havalandırma / baca",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "fiyat": 307.465
+        "kademe": {
+          "B": 275.0268,
+          "A": 307.465,
+          "Aplus": 348.0078
+        }
       },
       "P-40": {
         "ad": "Kablo, pano, ana dağıtım",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "fiyat": 650
+        "kademe": {
+          "B": 614.055,
+          "A": 650,
+          "Aplus": 694.928
+        }
       },
       "P-41": {
         "ad": "Aydınlatma, priz, anahtar",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "fiyat": 550
+        "kademe": {
+          "B": 519.585,
+          "A": 550,
+          "Aplus": 588.016
+        }
       },
       "P-42": {
         "ad": "Zayıf akım (TV, data, diyafon)",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "fiyat": 350
+        "kademe": {
+          "B": 330.645,
+          "A": 350,
+          "Aplus": 374.192
+        }
       },
       "P-43": {
         "ad": "Topraklama ve paratoner",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "fiyat": 150
+        "kademe": {
+          "B": 141.705,
+          "A": 150,
+          "Aplus": 160.368
+        }
       },
       "P-44": {
         "ad": "Diğer elektrik",
         "birim": "m² inşaat alanı",
         "tur": "birim",
-        "fiyat": 119.47
+        "kademe": {
+          "B": 112.8633,
+          "A": 119.47,
+          "Aplus": 127.7278
+        }
       },
       "P-26": {
         "ad": "Şantiye tesisi, vinç, iskele",
@@ -442,10 +436,7 @@
         "grup": 0,
         "dis": "ins",
         "kat": "tam",
-        "poz": "P-01",
-        "miktar": 0.662744,
-        "ek": "P-03",
-        "secim": "beton",
+        "malzeme": "beton",
         "ov": "fbeton"
       },
       "demir": {
@@ -454,10 +445,10 @@
         "dis": "ins",
         "kat": "tam",
         "poz": "P-02",
-        "miktar": 0.0784473,
-        "ek": "P-03",
-        "ov": "fdemir",
-        "olcek": "demir"
+        "demirKg": 116,
+        "fire": 1.020408827,
+        "isc": 0.4582,
+        "ov": "fdemir"
       },
       "hafriyat": {
         "ad": "Hafriyat",
@@ -466,7 +457,7 @@
         "kat": "tam",
         "poz": "P-04",
         "miktar": 1.3269,
-        "ek": "P-03",
+        "isc": 0.4582,
         "ov": "fhafriyat",
         "otopark": true
       },
@@ -477,8 +468,7 @@
         "kat": "tam",
         "poz": "P-10",
         "miktar": 1,
-        "otopark": true,
-        "kalite": true
+        "otopark": true
       },
       "temelYal": {
         "ad": "Temel/radye su yalıtımı",
@@ -486,8 +476,7 @@
         "dis": "ins",
         "kat": "tam",
         "poz": "P-11",
-        "miktar": 1,
-        "kalite": true
+        "miktar": 1
       },
       "santiye": {
         "ad": "Şantiye tesisi, vinç, iskele (ek dışı)",
@@ -501,9 +490,8 @@
         "ad": "İksa / temel",
         "grup": 0,
         "dis": "ins",
-        "kat": "opsiyon",
-        "ilave": "iksa",
-        "ek": "P-03",
+        "kat": "tam",
+        "malzeme": "iksa",
         "otopark": true
       },
       "cati": {
@@ -511,9 +499,7 @@
         "grup": 1,
         "dis": "ins",
         "kat": "tam",
-        "poz": "P-12",
-        "miktar": 1,
-        "secim": "cati"
+        "malzeme": "cati"
       },
       "duvar": {
         "ad": "Duvar örgüsü",
@@ -521,8 +507,7 @@
         "dis": "ins",
         "kat": "tam",
         "poz": "P-13",
-        "miktar": 1,
-        "kalite": true
+        "miktar": 1
       },
       "siva": {
         "ad": "Sıva (iç + dış)",
@@ -530,8 +515,7 @@
         "dis": "ins",
         "kat": "tam",
         "poz": "P-14",
-        "miktar": 1,
-        "kalite": true
+        "miktar": 1
       },
       "yalitim": {
         "ad": "Isı-ses yalıtımı ve şap",
@@ -539,26 +523,21 @@
         "dis": "ins",
         "kat": "tam",
         "poz": "P-15",
-        "miktar": 1,
-        "kalite": true
+        "miktar": 1
       },
       "parke": {
         "ad": "Parke",
         "grup": 2,
         "dis": "ins",
         "kat": "tam",
-        "poz": "P-16",
-        "miktar": 1,
-        "secim": "parke"
+        "malzeme": "parke"
       },
       "islak": {
         "ad": "Islak hacim (inşaat)",
         "grup": 2,
         "dis": "ins",
         "kat": "tam",
-        "poz": "P-17",
-        "miktar": 1,
-        "secim": "islak"
+        "malzeme": "islak"
       },
       "seramik": {
         "ad": "Seramik / zemin kaplama",
@@ -566,8 +545,7 @@
         "dis": "ins",
         "kat": "tam",
         "poz": "P-18",
-        "miktar": 1,
-        "kalite": true
+        "miktar": 1
       },
       "boya": {
         "ad": "Boya-badana",
@@ -575,17 +553,7 @@
         "dis": "ins",
         "kat": "tam",
         "poz": "P-19",
-        "miktar": 1,
-        "kalite": true
-      },
-      "icKapi": {
-        "ad": "İç kapı ve dolap",
-        "grup": 2,
-        "dis": "ins",
-        "kat": "tam",
-        "poz": "P-20",
-        "miktar": 1,
-        "kalite": true
+        "miktar": 1
       },
       "mutfak": {
         "ad": "Mutfak",
@@ -593,8 +561,7 @@
         "dis": "ins",
         "kat": "tam",
         "poz": "P-21",
-        "miktar": 1,
-        "kalite": true
+        "miktar": 1
       },
       "digerInce": {
         "ad": "Diğer ince işler",
@@ -602,93 +569,77 @@
         "dis": "ins",
         "kat": "tam",
         "poz": "P-22",
-        "miktar": 1,
-        "kalite": true
+        "miktar": 1
       },
       "cephe": {
         "ad": "Cephe",
         "grup": 3,
         "dis": "ins",
         "kat": "tam",
-        "poz": "P-23",
-        "miktar": 1,
-        "secim": "cephe"
+        "malzeme": "cephe"
       },
       "dograma": {
         "ad": "Doğrama",
         "grup": 3,
         "dis": "ins",
         "kat": "tam",
-        "poz": "P-24",
-        "miktar": 1,
-        "secim": "dograma"
+        "malzeme": "dograma"
       },
       "korkuluk": {
         "ad": "Korkuluk",
         "grup": 3,
         "dis": "ins",
         "kat": "tam",
-        "poz": "P-25",
-        "miktar": 1,
-        "secim": "korkuluk"
+        "malzeme": "korkuluk"
       },
-      "i_panjur": {
+      "panjur": {
         "ad": "Motorlu panjur",
         "grup": 3,
         "dis": "ins",
-        "kat": "opsiyon",
-        "ilave": "panjur",
-        "ek": "P-03"
+        "kat": "tam",
+        "malzeme": "panjur"
       },
-      "i_ankastre": {
+      "ankastre": {
         "ad": "Ankastre",
         "grup": 2,
         "dis": "ins",
-        "kat": "opsiyon",
-        "ilave": "ankastre",
-        "ek": "P-03"
+        "kat": "tam",
+        "malzeme": "ankastre"
       },
-      "i_tezgah": {
+      "tezgah": {
         "ad": "Mutfak tezgâhı",
         "grup": 2,
         "dis": "ins",
-        "kat": "opsiyon",
-        "ilave": "tezgah",
-        "ek": "P-03"
+        "kat": "tam",
+        "malzeme": "tezgah"
       },
-      "i_kapidolap": {
+      "kapidolap": {
         "ad": "Kapı & dolap farkı",
         "grup": 2,
         "dis": "ins",
-        "kat": "opsiyon",
-        "ilave": "kapidolap",
-        "ek": "P-03"
+        "kat": "tam",
+        "malzeme": "kapidolap"
       },
-      "i_asmatavan": {
+      "asmatavan": {
         "ad": "Asma tavan",
         "grup": 2,
         "dis": "ins",
-        "kat": "opsiyon",
-        "ilave": "asmatavan",
-        "ek": "P-03"
+        "kat": "tam",
+        "malzeme": "asmatavan"
       },
       "mekIslak": {
         "ad": "Islak hacim tesisatı",
         "grup": 2,
         "dis": "mek",
         "kat": "yok",
-        "poz": "P-30",
-        "miktar": 1,
-        "secim": "islak"
+        "malzeme": "islakTes"
       },
       "asansor": {
         "ad": "Asansör",
         "grup": 2,
         "dis": "mek",
         "kat": "yok",
-        "poz": "P-31",
-        "miktar": 1,
-        "secim": "asansor"
+        "malzeme": "asansor"
       },
       "sihhi": {
         "ad": "Sıhhi tesisat",
@@ -696,8 +647,7 @@
         "dis": "mek",
         "kat": "yok",
         "poz": "P-32",
-        "miktar": 1,
-        "kalite": true
+        "miktar": 1
       },
       "isitma": {
         "ad": "Isıtma ve doğalgaz",
@@ -705,8 +655,7 @@
         "dis": "mek",
         "kat": "yok",
         "poz": "P-33",
-        "miktar": 1,
-        "kalite": true
+        "miktar": 1
       },
       "yangin": {
         "ad": "Yangın tesisatı",
@@ -714,8 +663,7 @@
         "dis": "mek",
         "kat": "yok",
         "poz": "P-34",
-        "miktar": 1,
-        "kalite": true
+        "miktar": 1
       },
       "havalandirma": {
         "ad": "Havalandırma / baca",
@@ -723,16 +671,14 @@
         "dis": "mek",
         "kat": "yok",
         "poz": "P-35",
-        "miktar": 1,
-        "kalite": true
+        "miktar": 1
       },
-      "i_klima": {
+      "klima": {
         "ad": "Klima",
         "grup": 2,
         "dis": "mek",
         "kat": "yok",
-        "ilave": "klima",
-        "ek": "P-03"
+        "malzeme": "klima"
       },
       "kablo": {
         "ad": "Kablo, pano, ana dağıtım",
@@ -740,8 +686,7 @@
         "dis": "elk",
         "kat": "yok",
         "poz": "P-40",
-        "miktar": 1,
-        "kalite": true
+        "miktar": 1
       },
       "aydinlatma": {
         "ad": "Aydınlatma, priz, anahtar",
@@ -749,8 +694,7 @@
         "dis": "elk",
         "kat": "yok",
         "poz": "P-41",
-        "miktar": 1,
-        "kalite": true
+        "miktar": 1
       },
       "zayif": {
         "ad": "Zayıf akım (TV, data, diyafon)",
@@ -758,8 +702,7 @@
         "dis": "elk",
         "kat": "yok",
         "poz": "P-42",
-        "miktar": 1,
-        "kalite": true
+        "miktar": 1
       },
       "topraklama": {
         "ad": "Topraklama ve paratoner",
@@ -767,8 +710,7 @@
         "dis": "elk",
         "kat": "yok",
         "poz": "P-43",
-        "miktar": 1,
-        "kalite": true
+        "miktar": 1
       },
       "digerElk": {
         "ad": "Diğer elektrik",
@@ -776,110 +718,22 @@
         "dis": "elk",
         "kat": "yok",
         "poz": "P-44",
-        "miktar": 1,
-        "kalite": true
+        "miktar": 1
       },
-      "i_akilli": {
+      "akilli": {
         "ad": "Akıllı ev",
         "grup": 2,
         "dis": "elk",
         "kat": "yok",
-        "ilave": "akilli",
-        "ek": "P-03"
+        "malzeme": "akilli"
       },
-      "i_ges": {
+      "ges": {
         "ad": "GES (güneş enerjisi)",
         "grup": 2,
         "dis": "elk",
         "kat": "yok",
-        "ilave": "ges",
-        "ek": "P-03",
+        "malzeme": "ges",
         "ges": true
-      }
-    },
-    "secim": {
-      "cephe": {
-        "boya": 0.9,
-        "mantolama": 1,
-        "seramik": 1.15,
-        "prekast": 1.7,
-        "cam": 2
-      },
-      "dograma": {
-        "pvc": 0.73,
-        "aluminyum": 1
-      },
-      "korkuluk": {
-        "metal": 0.55,
-        "cam": 1
-      },
-      "parke": {
-        "laminat": 1,
-        "salon": 1.3,
-        "lamine": 2,
-        "masif": 3
-      },
-      "islak": {
-        "ekonomik": 0.8,
-        "orta": 1,
-        "luks": 1.4
-      },
-      "cati": {
-        "teras": 1,
-        "kiremit": 1.3,
-        "kenet": 1.5
-      },
-      "asansor": {
-        "yerli": 0.7,
-        "kaliteli": 1,
-        "ithal": 1.4
-      },
-      "beton": {
-        "c30": 1,
-        "c35": 1.05,
-        "c40": 1.1
-      },
-      "iksa": {
-        "radye": 0,
-        "mini": 450,
-        "fore": 750,
-        "kuyu": 1100,
-        "ankrajli": 1500
-      },
-      "panjur": {
-        "yok": 0,
-        "var": 350
-      },
-      "kapidolap": {
-        "lake": 0,
-        "mdf": -150
-      },
-      "tezgah": {
-        "standart": 0,
-        "porselen": 150
-      },
-      "asmatavan": {
-        "yok": -150,
-        "standart": 0,
-        "tum": 450
-      },
-      "klima": {
-        "yok": -90,
-        "bir": 0,
-        "iki": 90
-      },
-      "ankastre": {
-        "yok": 0,
-        "temel": 250,
-        "tam": 600
-      },
-      "akilli": {
-        "yok": 0,
-        "var": 250
-      },
-      "ges": {
-        "yok": 0,
-        "var": 200
       }
     },
     "segment": {
@@ -901,17 +755,13 @@
           "klima": "yok",
           "ankastre": "yok",
           "akilli": "yok",
-          "ges": "yok"
-        },
-        "kalite": {
-          "ins": 0.86691,
-          "mek": 0.91977,
-          "elk": 0.9447
+          "ges": "yok",
+          "iksa": "mini"
         },
         "ay": 0,
-        "agIns": 0.878222,
-        "agMek": 0.813474,
-        "agElk": 0.888889
+        "agIns": 0.70639765,
+        "agMek": 0.17040007,
+        "agElk": 0.20000003
       },
       "A": {
         "ad": "Standart",
@@ -931,17 +781,13 @@
           "klima": "bir",
           "ankastre": "yok",
           "akilli": "yok",
-          "ges": "yok"
-        },
-        "kalite": {
-          "ins": 1,
-          "mek": 1,
-          "elk": 1
+          "ges": "yok",
+          "iksa": "mini"
         },
         "ay": 0,
-        "agIns": 1,
-        "agMek": 1,
-        "agElk": 1
+        "agIns": 0.88425,
+        "agMek": 0.206625,
+        "agElk": 0.225
       },
       "Aplus": {
         "ad": "A+ Lüks",
@@ -955,23 +801,19 @@
           "asansor": "ithal",
           "beton": "c35",
           "panjur": "var",
-          "kapidolap": "lake",
+          "kapidolap": "lakeluks",
           "tezgah": "porselen",
           "asmatavan": "tum",
           "klima": "iki",
           "ankastre": "tam",
           "akilli": "var",
-          "ges": "yok"
-        },
-        "kalite": {
-          "ins": 1.18638,
-          "mek": 1.12595,
-          "elk": 1.06912
+          "ges": "yok",
+          "iksa": "mini"
         },
         "ay": 1,
-        "agIns": 1.26411,
-        "agMek": 1.21811,
-        "agElk": 1.11111
+        "agIns": 1.1434534,
+        "agMek": 0.24607613,
+        "agElk": 0.24999975
       }
     },
     "kirilim": {
@@ -982,6 +824,283 @@
         "Cephe & Doğrama"
       ],
       "peyzaj": 3
+    },
+    "malzeme": {
+      "cephe": {
+        "ad": "Cephe",
+        "birim": "m² cephe",
+        "surucu": "alan",
+        "miktar": 0.5,
+        "isc": 0,
+        "not": "Cephe alanı ≈ inşaat alanının yarısı varsayıldı (m² cephe / m² inşaat). Projeye göre değişir; geometriden türetme eğri yeniden ifadesiyle (3. adım) gelecek.",
+        "fiyat": {
+          "boya": 3564.954,
+          "mantolama": 3961.06,
+          "seramik": 4555.219,
+          "prekast": 6733.802,
+          "cam": 7922.12
+        },
+        "ag": {
+          "boya": 0.18225,
+          "mantolama": 0.2025,
+          "seramik": 0.232875,
+          "prekast": 0.34425,
+          "cam": 0.405
+        }
+      },
+      "dograma": {
+        "ad": "Doğrama",
+        "birim": "m² doğrama",
+        "surucu": "alan",
+        "miktar": 0.16,
+        "isc": 0,
+        "not": "Pencere + balkon kapısı alanı ≈ inşaat alanının %16'sı varsayıldı. Projeye göre değişir.",
+        "fiyat": {
+          "pvc": 6771.5256,
+          "aluminyum": 9276.0625
+        }
+      },
+      "korkuluk": {
+        "ad": "Korkuluk",
+        "birim": "mtül",
+        "surucu": "alan",
+        "miktar": 0.1,
+        "isc": 0,
+        "not": "Balkon/merdiven korkuluğu m² inşaat başına 0,10 mtül varsayıldı. Projeye göre değişir.",
+        "fiyat": {
+          "metal": 3635.478,
+          "cam": 6609.96
+        }
+      },
+      "parke": {
+        "ad": "Parke",
+        "birim": "m² parke",
+        "surucu": "alan",
+        "miktar": 0.45,
+        "isc": 0,
+        "not": "Yaşam alanı zemini ≈ inşaat alanının %45'i varsayıldı. Projeye göre değişir.",
+        "fiyat": {
+          "laminat": 1015.7733,
+          "salon": 1320.5053,
+          "lamine": 2031.5467,
+          "masif": 3047.32
+        },
+        "ag": {
+          "laminat": 0.075,
+          "salon": 0.097500001,
+          "lamine": 0.15000001,
+          "masif": 0.22500001
+        }
+      },
+      "islak": {
+        "ad": "Islak hacim (inşaat)",
+        "birim": "adet ıslak hacim",
+        "surucu": "daire",
+        "miktar": 2,
+        "isc": 0,
+        "not": "Daire başına 2 ıslak hacim varsayıldı (daire sayısı formdan/alan ÷ daire başı alan). Büyük ıslak hacimler için çarpanı ya da fiyatı artırın. Tesisat kısmı \"Islak hacim (tesisat)\" grubunda.",
+        "fiyat": {
+          "ekonomik": 21940.7,
+          "orta": 27425.88,
+          "luks": 38396.23
+        },
+        "ag": {
+          "ekonomik": 4.8599991,
+          "orta": 6.075,
+          "luks": 8.5049996
+        }
+      },
+      "islakTes": {
+        "ad": "Islak hacim (tesisat)",
+        "birim": "adet ıslak hacim",
+        "surucu": "daire",
+        "miktar": 2,
+        "isc": 0,
+        "alan": "islak",
+        "not": "Daire başına 2 ıslak hacim varsayıldı. İnşaat kısmı \"Islak hacim (inşaat)\" grubunda.",
+        "fiyat": {
+          "ekonomik": 38237.33,
+          "orta": 47796.66,
+          "luks": 66915.32
+        },
+        "ag": {
+          "ekonomik": 0.57000003,
+          "orta": 0.7125,
+          "luks": 0.99749994
+        }
+      },
+      "cati": {
+        "ad": "Çatı",
+        "birim": "m² çatı",
+        "surucu": "alan",
+        "miktar": 0.2,
+        "isc": 0,
+        "not": "Çatı alanı ≈ taban alanı ≈ inşaat alanı ÷ kat (referans 5 kat) varsayıldı; kat etkisi kat eğrisindedir, geometriden türetme 3. adımda.",
+        "fiyat": {
+          "teras": 2721.455,
+          "kiremit": 3537.8915,
+          "kenet": 4082.1825
+        }
+      },
+      "asansor": {
+        "ad": "Asansör",
+        "birim": "adet",
+        "surucu": "daire",
+        "miktar": 0.04,
+        "isc": 0,
+        "not": "Daire başına 0,04 adet (25 daire / asansör) varsayıldı; büyük projede kat/blok sayısına göre adet projeye özel çarpanla ileride eklenecek.",
+        "fiyat": {
+          "yerli": 802985.4,
+          "kaliteli": 1147122,
+          "ithal": 1605970.8
+        },
+        "ag": {
+          "yerli": 39.9,
+          "kaliteli": 57,
+          "ithal": 79.8
+        }
+      },
+      "beton": {
+        "ad": "Beton sınıfı",
+        "birim": "m³ beton",
+        "surucu": "alan",
+        "miktar": 0.662744,
+        "isc": 0.4582,
+        "not": "Beton hacmi (m³/m²) mevcut metraj değeridir; demir miktarı bununla türetilir. Formdaki \"Beton ₺/m³\" açık fiyat seçilen fiyatın yerine geçer.",
+        "fiyat": {
+          "c30": 3865.84,
+          "c35": 4059.132,
+          "c40": 4252.424
+        },
+        "ag": {
+          "c30": 0.76386961,
+          "c35": 0.80206309,
+          "c40": 0.84025657
+        }
+      },
+      "iksa": {
+        "ad": "İksa / temel",
+        "birim": "m² iksa yüzeyi",
+        "surucu": "alan",
+        "miktar": 0.12,
+        "isc": 0.4582,
+        "not": "İksa yüzeyi ≈ 0,12 m²/m² inşaat varsayıldı (çevre × derinlik). Geometriden türetme 3. adımda.",
+        "fiyat": {
+          "radye": 0,
+          "mini": 3750,
+          "fore": 6250,
+          "kuyu": 9166.6667,
+          "ankrajli": 12500
+        },
+        "ag": {
+          "radye": 0,
+          "mini": 0.50625,
+          "fore": 0.84375,
+          "kuyu": 1.2375,
+          "ankrajli": 1.6875
+        },
+        "agKatsiz": true
+      },
+      "panjur": {
+        "ad": "Motorlu panjur",
+        "birim": "m² panjur",
+        "surucu": "alan",
+        "miktar": 0.1,
+        "isc": 0.4582,
+        "not": "Panjur alanı ≈ 0,10 m²/m² inşaat varsayıldı. Projeye göre değişir.",
+        "fiyat": {
+          "yok": 0,
+          "var": 3500
+        }
+      },
+      "kapidolap": {
+        "ad": "Kapı & dolap",
+        "birim": "daire",
+        "surucu": "daire",
+        "miktar": 1,
+        "isc": 0.4582,
+        "not": "Daire başına bir kapı + dolap takımı. Fiyatlar işçilik hariç malzeme birim fiyatıdır; eski \"İç kapı ve dolap\" kalemi bu gruba taşındı.",
+        "fiyat": {
+          "lake": 111095.8716,
+          "mdf": 78310.1221,
+          "lakeluks": 131801.9202
+        }
+      },
+      "tezgah": {
+        "ad": "Mutfak tezgahı",
+        "birim": "mtül",
+        "surucu": "daire",
+        "miktar": 6,
+        "isc": 0.4582,
+        "not": "Daire başına ≈6 mtül. Standart tezgâh payı (300 ₺/m²) varsayımdır; \"Mutfak\" kaleminden ayrıldı.",
+        "fiyat": {
+          "standart": 4114.6619,
+          "porselen": 7114.6619
+        }
+      },
+      "asmatavan": {
+        "ad": "Asma tavan",
+        "birim": "daire",
+        "surucu": "daire",
+        "miktar": 1,
+        "isc": 0.4582,
+        "not": "Daire başına bir paket. Standart asma tavan payı (150 ₺/m²) varsayımdır; \"Diğer ince işler\" kaleminden ayrıldı.",
+        "fiyat": {
+          "yok": 0,
+          "standart": 12343.9857,
+          "tum": 66343.9857
+        }
+      },
+      "klima": {
+        "ad": "Klima",
+        "birim": "daire",
+        "surucu": "daire",
+        "miktar": 1,
+        "isc": 0.4582,
+        "not": "Daire başına bir klima paketi (\"2 adet\" = iki klimalık paket). 1 adet payı (90 ₺/m²) varsayımdır; \"Isıtma ve doğalgaz\" kaleminden ayrıldı.",
+        "fiyat": {
+          "yok": 0,
+          "bir": 7406.3914,
+          "iki": 18206.3914
+        }
+      },
+      "ankastre": {
+        "ad": "Ankastre",
+        "birim": "daire",
+        "surucu": "daire",
+        "miktar": 1,
+        "isc": 0.4582,
+        "not": "Set fiyatı daire başına.",
+        "fiyat": {
+          "yok": 0,
+          "temel": 30000,
+          "tam": 72000
+        }
+      },
+      "akilli": {
+        "ad": "Akıllı ev",
+        "birim": "daire",
+        "surucu": "daire",
+        "miktar": 1,
+        "isc": 0.4582,
+        "not": "Paket fiyatı daire başına.",
+        "fiyat": {
+          "yok": 0,
+          "var": 30000
+        }
+      },
+      "ges": {
+        "ad": "GES (güneş enerjisi)",
+        "birim": "kWp",
+        "surucu": "alan",
+        "miktar": 0.01,
+        "isc": 0.4582,
+        "not": "Referans 3000 m² için ≈30 kWp varsayıldı; çatı alanı/kat sınırı (ges.*) ayrıca uygulanır.",
+        "fiyat": {
+          "yok": 0,
+          "var": 20000
+        }
+      }
     }
   }
 }

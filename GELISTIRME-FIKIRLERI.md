@@ -21,7 +21,15 @@ Henüz belirsiz olanlar (sonra netleşecek):
 ### A2. Malzeme fiyat kataloğu
 Her malzemenin (beton, demir, hafriyat, cephe, doğrama, parke vb.) birim fiyatı katsayılar bölümünde belirlenebilecek.
 Bugünkü durum: yalnız beton/demir/hafriyat için fiyat farkı (`fiyat.*`; formda `fbeton`, `fdemir`, `fhafriyat`) ve seçenek birimleri (`secenek.*`) var; ayrıntılı bir katalog yok.
-**Durum (2026-12-10): büyük ölçüde yapıldı.** Poz tabanlı model (`poz`, `kalem`, `secim`, `segment`; bkz. kök CLAUDE.md §5d, `MALZEME-KATALOGU.md`): fiyatlar panelde "Birim fiyatlar (pozlar)" bölümünde, kalemler kırılım gruplarına doğrudan bağlı, taban birim kalem toplamı. Kalanlar: pozlara fiyat **tarih/kaynak/onay** alanı, C kalemlerinin gerçek pozlara bölünmesi, P-03 ek oranının işçilik/makine/fire pozlarına açılması, kat/blok eğrilerinin kalem bazına taşınması (adam-günün poz işçilik-gününden türetilmesi).
+**Durum (2026-12-10): büyük ölçüde yapıldı; seçilebilir malzemelerin birim fiyatları `malzeme.*` bloğunda (panelde "Malzemeler" sekmesi). Gelecek: projeye özel malzeme kullanım çarpanı (örn. asansör adedi büyük projede 1–2+; bugün yalnız not ve tahmini `miktar`).** Poz tabanlı model (`poz`, `kalem`, `secim`, `segment`; bkz. kök CLAUDE.md §5d, `MALZEME-KATALOGU.md`): fiyatlar panelde "Birim fiyatlar (pozlar)" bölümünde, kalemler kırılım gruplarına doğrudan bağlı, taban birim kalem toplamı. Kalanlar: pozlara fiyat **tarih/kaynak/onay** alanı, C kalemlerinin gerçek pozlara bölünmesi, P-03 ek oranının işçilik/makine/fire pozlarına açılması, kat/blok eğrilerinin kalem bazına taşınması (adam-günün poz işçilik-gününden türetilmesi).
+
+### A3. Referanssız model — 3. adım (teknik ofis kararı bekler)
+Referans bağı koparıldı (CLAUDE.md §5d); kalan referans bağımlılığı ölçek/kat/blok/nizam eğrileridir (`ref.alan/kat/katy` = kalibrasyon noktası). Sıradaki işler:
+- **Sabit/değişken gider ayrımı:** ölçek eğrisini (`a + b·ln(alan)`) ve kat/blok tablolarını sabit gider (şantiye, asansör kuyusu, çatı) ile alana bağlı gider olarak yeniden ifade etmek.
+- **Geometri sürücüleri:** çatı (0,20), iksa (0,12) ve cephe (çevre × kat) miktarlarını bina geometrisinden türetmek; kat/blok eğrisi bu etkileri zaten içerdiğinden eğri yeniden ifade edilmeden yapılırsa çift sayım olur.
+- **Proje bazlı sabit adet:** asansör gibi gruplarda daire başı oran yerine proje bazlı adet (bugün 0,04 adet/daire).
+- **Poz katalogu bölünmesi:** taslak pozların (P-10…P-44) ve kalem işçilik oranlarının (0,4582 tohum) bileşenlere ayrılması; gömülü taban payları (tezgâh 300, klima 90, asma tavan 150 ₺/m²) hangi pozdan düşüldüğünün teyidi.
+- `MALIYET-MODELI-DURUM-RAPORU.html` eski anlatımı içeriyor: yenilensin mi, silinsin mi kararı.
 
 ## B. Claude'un 5 önerisi
 

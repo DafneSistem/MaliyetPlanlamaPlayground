@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { SEC, SECIM_ALANLARI, SEGAD, secimMetni } from '../hesap/alanlar.js';
 
-const KALITE = [['ins', 'İnşaat'], ['mek', 'Mekanik'], ['elk', 'Elektrik']];
-const SURE = [['ay', 'Süre farkı (ay)'], ['agIns', 'Adam-gün çarpanı · inşaat'], ['agMek', 'Adam-gün çarpanı · mekanik'], ['agElk', 'Adam-gün çarpanı · elektrik']];
+const SURE = [['ay', 'Süre farkı (ay)'], ['agIns', 'Paket dışı adam-gün/m² · inşaat'], ['agMek', 'Paket dışı adam-gün/m² · mekanik'], ['agElk', 'Paket dışı adam-gün/m² · elektrik']];
 
-/* Segment ön ayarlarının düzenlendiği pencere: segment = malzeme seçimleri + kalite oranları + süre/adam-gün.
+/* Segment ön ayarlarının düzenlendiği pencere: segment = malzeme seçimleri + süre + paket dışı adam-gün (kalite kademesi poz fiyatlarında).
  * Değişiklik katsayı setine (segment.<id>.*) yazılır; "Özel" form durumu buraya bağlı değildir. */
 export function SegmentAyarlari({ C, duzenle, ilk, kapat }) {
   const [s, setS] = useState(ilk);
@@ -19,14 +18,13 @@ export function SegmentAyarlari({ C, duzenle, ilk, kapat }) {
         <div className="seggov">
           <div className="kalt">Malzeme seçimleri</div>
           <div className="segiki">
-          {SECIM_ALANLARI.filter(k => k !== 'iksa').map(k => (
+          {SECIM_ALANLARI.map(k => (
             <div className="segrow" key={k}><label>{SEC[k].ad}</label>
               <select value={sg.secimler[k]} onChange={e => duzenle(p('secimler.' + k), e.target.value)}>{SEC[k].sec.map(o => <option key={o.k} value={o.k}>{o.ad}{secimMetni(C, k, o.k)}</option>)}</select></div>))}
           </div>
           <div className="segiki segalt">
-            <div><div className="kalt">Kalite oranı (kalite kalemlerinin çarpanı)</div>
-              {KALITE.map(([k, ad]) => <div className="segrow" key={k}><label>{ad}</label>{sayi(p('kalite.' + k), sg.kalite[k])}</div>)}</div>
-            <div><div className="kalt">Süre ve adam-gün</div>
+            <div className="mut">İnce işler, tesisat ve elektrik pozlarının kalite kademesi (Ekonomik+ / Standart / A+) katsayı panelinde, Pozlar sekmesinde pozun kendi fiyatıdır.</div>
+            <div><div className="kalt">Süre ve paket dışı adam-gün</div>
               {SURE.map(([k, ad]) => <div className="segrow" key={k}><label>{ad}</label>{sayi(p(k), sg[k])}</div>)}</div>
           </div>
         </div>

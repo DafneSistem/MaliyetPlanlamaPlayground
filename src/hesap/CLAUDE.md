@@ -5,13 +5,13 @@ Kök kurallar: [../../CLAUDE.md](../../CLAUDE.md). Burası "ne nasıl hesaplanı
 | Dosya | Görev |
 |---|---|
 | `model.js` | `calc(girdi, katsayilar)`: SAF fonksiyon (React/Node/Netlify aynı dosyayı kullanır). **Başlık yorumu tüm formüllerin özetidir**: önce onu okuyun. |
-| `alanlar.js` | Bina bilgisi girdilerinin TEK tanımı: form alanları, `girdiyeCevir(f, mod, C)` (form → calc girdisi; seçim kimlikleri katsayı setindeki değerlere çevrilir), AI şeması/doğrulaması, seçenek listeleri (`SEC`: kimlik + etiket; değerler `secim.*`'da), `varsayilanForm(C)`, `paketUygula(f, seg, C)`, arayüz kuralları (`kurallar`, blok ≤ alan/400). |
+| `alanlar.js` | Bina bilgisi girdilerinin TEK tanımı: form alanları, `girdiyeCevir(f, mod, C)` (form → calc girdisi; seçim **kimlikleri** `g.sec` olarak aynen geçer, fiyata `model.js` çevirir), AI şeması/doğrulaması, seçenek listeleri (`SEC`: kimlik + etiket; birim fiyatlar `malzeme.*`'da; `secimMetni` formda birim fiyat gösterir), `varsayilanForm(C)`, `paketUygula(f, seg, C)`, arayüz kuralları (`kurallar`, blok ≤ alan/400). |
 
 ## Hızlı yanıtlar
 - Toplam = `imalat + gg + kdv`; ekrandaki ana toplam = bu + dış maliyetler (`r.dis.genel`). GG/KDV dış maliyetlere uygulanmaz.
-- İnşaat ₺/m² = `R·Fy·Fh·(yapı + ek)`; mek/elk kat-blok-kat yüksekliğinden bağımsızdır. Bölge yalnız bedeli çarpar (süreyi/adam-günü değil).
-- **Poz tabanlı (ileri hesap):** `tabanBirimleri(C)` = kalemlerin toplamı; kalem bedeli = `pozFiyat × miktar × (1 + ek)`. `tam` kalemler `Fk·Fb·Fn`, `opsiyon` kalemler (iksa, ilaveler, seçim/fiyat farkı) `Fku·Fbu` alır. **İnşaat kırılımı** (`r.insKir`) kalem gruplarının toplamıdır (Σ = inşaat bedeli). `calc` girdisi hâlâ sayısaldır (`g.cephe` = oran, `g.iksa` = ₺/m²); kimlik → sayı çevirisi `alanlar.js`'te.
-- Süre `a + b·ln(alan)` ile; adam-gün m² başına (alandan bağımsız); işçi sayısını süre belirler.
+- İnşaat ₺/m² = `R·Fy·Fh·Yf·Σ ins kalem`; mek/elk kat-blok-kat yüksekliğinden bağımsızdır. Bölge yalnız bedeli çarpar (süreyi/adam-günü değil).
+- **Referanssız poz modeli:** kalem bedeli = seçilen fiyat (`poz.*.fiyat`/`kademe`, ya da `malzeme.<grup>.fiyat.<seçenek>`) × miktar × (1 + `isc`); taban/fark/`opsiyon` mantığı yoktur. Miktar = `miktar` (birim / sürücü) × sürücü (`alan` m² ya da `daire` sayısı = `g.malik`, boşsa `alan ÷ dis.malikM2`, yuvarlanmaz). `ins ₺/m² = R·Fy·Fh·Yf·Σ ins kalem` (`Yf` = kat tablosu × blok × nizam). `calc` girdisi **kimliktir** (`g.sec = {grup: seçenek}`), kimlik → fiyat çevirisi `model.js` içindedir; `alanlar.js` yalnız form → kimlik haritasını üretir. `calc` çıktısı `kalemler[]` (miktar, fiyat, ₺/m², pay) verir; **İnşaat kırılımı** (`r.insKir`) kalem gruplarının toplamıdır. `tabanBirimleri(C)` A paketi için kalem toplamıdır (test/katalog).
+- Süre `a + b·ln(alan)` ile; adam-gün m² başına (alandan bağımsız; malzeme `ag` + segment "paket dışı"); işçi sayısını süre belirler.
 - Dış maliyetler `DIS_MALIYET` bayrağıyla açılır/kapanır; nakit akışı, adam-gün, GG/KDV yalnız inşaattır.
 - Nakit akışı: aylık üretim şekli `prof.*` (13 noktalık sabit profil) süreye yeniden örneklenir (`resample`).
 

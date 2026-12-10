@@ -69,7 +69,7 @@ export function GirdiFormu({ f, mod, ayarla, paket, dis, C, duzenle }) {
         <div className="r2">{sayi('gg', 'GG %')}{sayi('kdv', 'KDV %')}</div>
         <div className="hint">KDV %20; ancak genel giderin %65'i (stopaj/tevkifat) KDV matrahından hariç tutulur.</div>
         {DIS_MALIYET && <details open><summary>Dış maliyetler (kira yardımı, taşınma)</summary>
-          <div className="r3">{sayi('malik', 'Malik sayısı')}{sayi('kiraAy', 'Kira süresi (ay)')}{sayi('kira', 'Kira ₺/ay (malik başı)')}</div>
+          <div className="r3">{sayi('malik', 'Daire / malik sayısı')}{sayi('kiraAy', 'Kira süresi (ay)')}{sayi('kira', 'Kira ₺/ay (malik başı)')}</div>
           {sayi('tasinma', 'Taşınma ₺ (malik başı, tek sefer)')}
           {dis && <div className="hint" id="disHint">
             Kira yardımı = {fmt(dis.kiraBirim)} ₺ × {dis.malik} malik × {dis.kiraAy} ay = <b>{fmt(dis.kira)} ₺</b><br />

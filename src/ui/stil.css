@@ -224,7 +224,7 @@ body.panel-acik #kpanel{display:flex}
 .segiki .segrow{break-inside:avoid}
 .segalt{column-count:auto;display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:8px}
 .seggov{overflow:auto;margin-top:12px;padding-right:4px}
-.segrow{display:grid;grid-template-columns:1fr 160px;gap:8px;align-items:center;padding:4px 0}
+.segrow{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px;align-items:center;padding:4px 0}
 .segrow label{margin:0;font-size:13px}
 .segrow select,.segrow input{height:32px;font-size:12px}
 .seglabel{display:flex;justify-content:space-between;align-items:center}
@@ -232,3 +232,5 @@ body.panel-acik #kpanel{display:flex}
 .segayar:hover{background:var(--raised);color:var(--ink)}
 #seg{flex-wrap:nowrap}#seg .pill{white-space:nowrap}
 #kmsg:empty{display:none}
+#kpanel .ozet{margin:8px 0 2px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-size:12px;line-height:18px;background:var(--bg2,transparent)}
+#kpanel .ozet b{font-weight:600}
