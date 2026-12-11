@@ -251,6 +251,7 @@ body.panel-acik #kpanel{display:flex}
 .mgrid.m2{grid-template-columns:1fr 1fr;padding:8px;margin-bottom:8px;background:var(--raised);border-radius:6px}
 .mgrid.m2 label{margin:0;font-size:11px;line-height:14px}.mgrid.m2 label .kgirdi{margin-top:4px}
 .mgrid.m3{grid-template-columns:minmax(80px,1fr) 1.2fr 1fr}
+.mgrid .magc{display:flex;align-items:center;gap:6px}.mgrid .magc .kgirdi{flex:1;min-width:0}.mgrid .magc small{white-space:nowrap;font-size:11px}
 .mgrid .mh{font-size:11px;color:var(--mut);font-weight:500}
 .mgrid .msec{font-size:12px;line-height:16px}
 

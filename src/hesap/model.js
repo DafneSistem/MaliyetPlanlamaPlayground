@@ -3,15 +3,15 @@
  * Saf fonksiyon: calc(girdi, katsayilar) -> sonuç nesnesi (toplam, süre, nakit akışı, adam-gün, kırılım…).
  * Arayüzden bağımsızdır; React ve Netlify fonksiyonları aynı dosyayı kullanır.
  *
- * POZ + MALZEME TABANLI (ileri hesap): taban birimler kalemlerin toplamıdır. Katsayı setindeki bloklar:
- *   poz      fiyatlı temel birimler: 'birim' (mutlak ₺) ya da 'oranli' (oran × baz poz)
- *   kalem    inşaat/mek/elk ₺/m² satırı: bedel = fiyat × miktar × (1 + ek gider oranı `isc`);  kat: 'tam' (ins: yapı çarpanı Yf) | 'yok' (mek/elk)
- *            poz kalemi: fiyat = pozFiyat(poz, segment), miktar = kalem.miktar (demir: beton m³/m² × demirKg/1000 × fire)
- *            malzeme kalemi: fiyat = SEÇİLEN malzemenin birim fiyatı (g.sec[grup], boşsa segment paketi), miktar = grup miktarı (birim / sürücü), isc = grubun isc'si
- *            ov: formdaki açık birim fiyat (fbeton…) seçilen fiyatın yerine geçer;  otopark: otopark yoksa kalem düşer;  ges: bedel × çatı/kat sınırı
- *   malzeme  seçilebilir malzemelerin BİRİM FİYATLARI: malzeme.<grup> = { birim, surucu ('alan' m² inşaat | 'daire' daire sayısı), miktar (birim / sürücü), isc, ag: {seçenek: adam-gün/birim}, fiyat: {seçenek: ₺/birim} }
- *            Taban/referans seçim YOK: her seçenek tam bedeliyle girer. Daire sayısı = girilen (malik) ya da alan ÷ dis.malikM2 (yuvarlanmaz); tek kaynak.
- *   segment  = malzeme seçimi kombinasyonu + süre (ay) + paket dışı adam-gün (agIns/agMek/agElk, mutlak adam-gün/m²)
+ * ÜÇ KATMANLI YAPI (Malzeme · Poz · Segment): taban birimler kalemlerin toplamıdır. Katsayı setindeki bloklar:
+ *   malzeme  yalnız BİRİM FİYAT: malzeme.<grup> = { birim, isc (0; fiyat bitmiş), ag: {seçenek: adam-gün/birim}, fiyat: {seçenek: ₺/birim, işçilik DAHİL} }
+ *            Kalite = seçenek (varyant). Tek seçenekli grup (fiyat.tek) = eski "poz": seçim gerekmez. Taban/referans seçim YOK.
+ *   kalem    POZ = çarpan × sürücü + hangi malzeme grubu: bedel = fiyat × miktar × sürücü × (1 + isc);  kat: 'tam' (ins: yapı çarpanı Yf) | 'yok' (mek/elk)
+ *            fiyat = SEÇİLEN malzemenin birim fiyatı (g.sec[grup], boşsa segment paketi; tek seçenekli grupta tek fiyat)
+ *            miktar = kalem.miktar (birim / sürücü), surucu: 'alan' (m² inşaat) | 'daire' (daire sayısı = girilen malik ya da alan ÷ dis.malikM2, yuvarlanmaz; tek kaynak)
+ *            demir: miktar = beton kalemi miktarı (m³/m²) × demirKg/1000 × fire
+ *            ov: formdaki açık birim fiyat (fbeton…, işçilik dahil) seçilen fiyatın yerine geçer;  otopark: otopark yoksa kalem düşer;  ges: bedel × çatı/kat sınırı
+ *   segment  = malzeme seçimi sepeti (kalite sınıfı = seçilen varyantlar) + süre (ay) + paket dışı adam-gün (agIns/agMek/agElk, mutlak adam-gün/m²)
  * Birimler ₺/m² (bölgesiz, İstanbul = 1):
  *
  *   R      = ölçek(alan)       ins ₺/m² = a + b·ln(alan), 500 m² .. tavan arası; tavan üstü sabit; 500 m² altı tablo. R = ölçek(alan)/ölçek(ref.alan)
@@ -66,31 +66,25 @@ export function olcekDegeri(alan, O) {
   return ys[i] + (ys[i + 1] - ys[i]) * t;
 }
 
-/* poz fiyatı: 'birim' = mutlak ₺, 'oranli' = oran × baz poz fiyatı (bütçe yalnız baz pozu günceller) */
-export function pozFiyat(P, id, seg = 'A', derin = 0) {
-  const p = P[id];
-  if (!p || derin > 5) return 0;
-  return p.tur === 'oranli' ? p.oran * pozFiyat(P, p.baz, seg, derin + 1) : p.fiyat || 0;
+/* malzeme birim fiyatı (₺/birim, işçilik dahil); tek seçenekli grupta seçim gerekmez */
+export function malzemeFiyat(C, grup, anahtar) {
+  const F = C.malzeme?.[grup]?.fiyat, ks = F ? Object.keys(F) : [];
+  return F ? (F[anahtar] ?? (ks.length === 1 ? F[ks[0]] : 0)) : 0;
 }
-/* malzeme birim fiyatı (₺/birim) */
-export const malzemeFiyat = (C, grup, anahtar) => C.malzeme?.[grup]?.fiyat?.[anahtar] ?? 0;
-/* malzeme grubunun m² inşaat alanı başına miktarı: miktar (birim / sürücü) × sürücü oranı. Sürücü 'daire' ise daire sayısı / alan (daire sayısı: girilen ya da alan ÷ dis.malikM2, yuvarlanmaz) */
-export function malzemeMiktari(C, grup, alan, daire) {
-  const M = C.malzeme[grup];
-  if (M.surucu !== 'daire') return M.miktar;
-  return M.miktar * (alan > 0 ? (daire ?? alan / C.dis.malikM2) / alan : 1 / C.dis.malikM2);
+/* kalemin m² inşaat alanı başına miktarı: miktar (birim / sürücü) × sürücü oranı. Sürücü 'daire' ise daire sayısı / alan (daire sayısı: girilen ya da alan ÷ dis.malikM2, yuvarlanmaz) */
+export function kalemMiktari(C, k, alan, daire) {
+  if (k.surucu !== 'daire') return k.miktar;
+  return k.miktar * (alan > 0 ? (daire ?? alan / C.dis.malikM2) / alan : 1 / C.dis.malikM2);
 }
 /* seçim kimliğinin anahtarı: grubun bağlı olduğu form alanı (ıslak hacim inşaat + tesisat tek seçim) ya da grubun kendisi */
 const secimAnahtari = (C, grup) => C.malzeme[grup].alan || grup;
-/* ek gider oranı: malzeme bağlı kalemde grubun, poz kalemde kalemin kendi yaprağı (yoksa 0) */
-const iscOrani = (C, k) => (k.malzeme ? C.malzeme[k.malzeme].isc : k.isc) || 0;
-/* kalemin birim fiyatı ve m² inşaat başına miktarı. o = { sec: seçim kimlikleri, seg, alan, daire, demir } */
+/* ek gider oranı: grubun isc'si (şemada 0: fiyatlar bitmiş; ileride işçilik ayrıştırılırsa kullanılır) */
+const iscOrani = (C, k) => C.malzeme[k.malzeme].isc || 0;
+/* kalemin birim fiyatı ve m² inşaat başına miktarı. o = { sec: seçim kimlikleri, alan, daire, demir } */
 function kalemFM(C, k, o) {
-  if (k.malzeme) return [malzemeFiyat(C, k.malzeme, o.sec[secimAnahtari(C, k.malzeme)]), malzemeMiktari(C, k.malzeme, o.alan, o.daire)];
-  const f = pozFiyat(C.poz, k.poz, o.seg);
-  return [f, k.demirKg != null ? C.malzeme.beton.miktar * (o.demir || k.demirKg) / 1000 * k.fire : k.miktar];   // demir: beton m³/m² × kg/m³ × fire
+  return [malzemeFiyat(C, k.malzeme, o.sec[secimAnahtari(C, k.malzeme)]), k.demirKg != null ? C.kalem.beton.miktar * (o.demir || k.demirKg) / 1000 * k.fire : kalemMiktari(C, k, o.alan, o.daire)];   // demir: beton m³/m² × kg/m³ × fire
 }
-const taban = C => ({ sec: C.segment.A.secimler, seg: 'A', alan: C.ref.alan, daire: null, demir: 0 });
+const taban = C => ({ sec: C.segment.A.secimler, alan: C.ref.alan, daire: null, demir: 0 });
 
 /* kalem bedeli (₺/m², A paketi, varsayılan seçimler, fiyat bazı projesi): fiyat × miktar × (1 + ek gider oranı) */
 export function kalemBedeli(C, k, o = taban(C)) { const [f, m] = kalemFM(C, k, o); return f * m * (1 + iscOrani(C, k)); }
@@ -109,7 +103,7 @@ function calc(g, C) {
   const otpVar = g.otp !== 'yok', sg = C.segment[g.seg] || C.segment.A, H = C.hiz[g.hiz] || C.hiz.normal;
   const sec = { ...sg.secimler, ...g.sec };   // seçilen malzeme kimlikleri (formdan; boşsa segment paketi)
   const daireSay = g.malik != null ? Math.max(0, +g.malik) : alan / C.dis.malikM2;   // miktar sürücüsü: daire sayısı (yuvarlanmaz; dış maliyet yuvarlısını kullanır)
-  const o = { sec, seg: g.seg in C.segment ? g.seg : 'A', alan, daire: daireSay, demir: g.demir };
+  const o = { sec, alan, daire: daireSay, demir: g.demir };
 
   // --- ölçek, kat, blok, kat yüksekliği ---
   const R = olcekDegeri(Math.max(alan, 1), C.olcek) / olcekDegeri(R0.alan, C.olcek);
@@ -128,7 +122,7 @@ function calc(g, C) {
     if (f !== f0) { const d = (f - f0) * mk * isc; if (k.id === 'beton') betonFark = d; else if (k.id === 'demir') demirFark = d; else hafriyatFark = d; }
     L[k.dis] += b;
     if (k.dis === 'ins') gKal[k.grup] += b;
-    if (k.malzeme) agM[k.dis === 'ins' && C.malzeme[k.malzeme].agKatsiz ? 'insS' : k.dis] += (C.malzeme[k.malzeme].ag?.[sec[secimAnahtari(C, k.malzeme)]] || 0) * mk;   // adam-gün/m²
+    agM[k.dis === 'ins' && C.malzeme[k.malzeme].agKatsiz ? 'insS' : k.dis] += (C.malzeme[k.malzeme].ag?.[sec[secimAnahtari(C, k.malzeme)]] || 0) * mk;   // adam-gün/m²
     KB.push({ k, b, f, mk });
   }
 

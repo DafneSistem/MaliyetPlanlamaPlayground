@@ -8,7 +8,7 @@
  * Katsayılar globaldir: Hızlı Tahmin ve Detaylı Analiz aynı listeyi ve aynı değerleri kullanır. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-export const FORMAT = 'maliyet-katsayi-seti/2', FORMAT_ON = 'maliyet-katsayi-seti/', KEY = 'maliyet.katsayi.v4';
+export const FORMAT = 'maliyet-katsayi-seti/2', FORMAT_ON = 'maliyet-katsayi-seti/', KEY = 'maliyet.katsayi.v5';
 export const META = ['ad', 'varyasyon', 'yer', 'donem', 'yonetmelik', 'yazar', 'tarih', 'aciklama'];
 
 const dosyalar = import.meta.glob('./setler/*.json', { eager: true, import: 'default' });

@@ -59,6 +59,9 @@ export function GirdiFormu({ f, mod, ayarla, paket, dis, C, duzenle }) {
         <details><summary>Cephe, doğrama, iç imalat</summary>
           <div className="r2">{sec('cephe')}{sec('dograma')}</div>
           <div className="r2">{sec('korkuluk')}{sec('parke')}</div>
+          <div className="r2">{sec('seramik')}{sec('boya')}</div>
+          <div className="r2">{sec('mutfak')}{sec('ortakAlan')}</div>
+          <div className="r2">{sec('isitma')}{sec('aydinlatma')}</div>
           <div className="r2">{sec('islak')}{sec('cati')}</div>
           {sec('asansor')}</details>
         <details><summary>İlaveler (₺/m²)</summary>

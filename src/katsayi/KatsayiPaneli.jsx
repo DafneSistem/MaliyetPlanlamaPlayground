@@ -1,10 +1,11 @@
 import { useMemo, useRef, useState } from 'react';
 import { bolumOf, etiketle, gizliYaprak } from './katsayi-etiketleri.js';
 import { esit, getP, yapraklar } from './katsayilar.js';
-import { SEC } from '../hesap/alanlar.js';
+import { SEC, SEGAD, paketUygula, girdiyeCevir, varsayilanForm } from '../hesap/alanlar.js';
+import { calc } from '../hesap/model.js';
 
-// segmentler panelde değil, formdaki "Segment ayarları" penceresinde düzenlenir
-const BOLUM_SIRA = [['Birim fiyatlar (pozlar)', 'Pozlar'], ['Kalemler (metraj)', 'Kalemler'], ['Malzemeler (birim fiyatlar)', 'Malzemeler'], ['Ticari kurallar', 'Ticari'], ['Model katsayıları', 'Model']];
+// segment seçimleri ve süre farkı formdaki "Segment ayarları" penceresinde; paket dışı adam-gün (agIns/agMek/agElk) Model katsayıları → Adam-gün bölümünde
+const BOLUM_SIRA = [['Pozlar (çarpan)', 'Pozlar'], ['Malzemeler (birim fiyatlar)', 'Malzemeler'], ['Ticari kurallar', 'Ticari'], ['Model katsayıları', 'Model']];
 const fmtY = (x, n = 1) => x.toLocaleString('tr-TR', { maximumFractionDigits: n });
 const BOS_FORM = { ad: '', varyasyon: '', yer: '', donem: '', yonetmelik: '', yazar: '', tarih: '', aciklama: '' };
 
@@ -42,24 +43,24 @@ function Satir({ p, v, taban, duzenle, geriAl, C, kal }) {
   );
 }
 
-/* Malzeme kartı: bir malzeme grubunun tüm bilgisi tek yerde — çarpan + ek gider oranı, altında seçenek başına birim fiyat ve adam-gün */
+/* Malzeme kartı: yalnız birim fiyat cetveli — seçenek (varyant) başına bitmiş (işçilik dahil) birim fiyat ve adam-gün. Çarpan/sürücü pozdadır (Pozlar bölümü). */
 function MalzemeKarti({ g, L, C, taban, duzenle, geriAl, kal }) {
-  const M = C.malzeme[g], sur = M.surucu === 'daire' ? 'daire' : 'm² inşaat', gi = p => <Girdi p={p} v={getP(C, p)} taban={taban} duzenle={duzenle} geriAl={geriAl} />;
+  const M = C.malzeme[g], gi = p => <Girdi p={p} v={getP(C, p)} taban={taban} duzenle={duzenle} geriAl={geriAl} />;
   const var_ = p => L.includes(p), secimler = Object.keys(M.fiyat || {}).filter(s => var_(`malzeme.${g}.fiyat.${s}`) || var_(`malzeme.${g}.ag.${s}`));
-  const sad = s => SEC[M.alan || g]?.sec.find(x => x.k === s)?.ad || s;
+  const sad = s => SEC[M.alan || g]?.sec.find(x => x.k === s)?.ad || (s === 'tek' ? 'Birim fiyat' : s);
+  const sirali = SEC[M.alan || g]?.sec.map(x => x.k).filter(s => s in (M.fiyat || {}) && s !== 'yok' && s !== 'radye') || [];   // kalite sırası = form listesi sırası
+  const agler = secimler.map(s => M.ag?.[s]).filter(v => v > 0), agMin = Math.min(...agler);   // adam-gün oranı: grubun en düşük varyantına göre (yalnız gösterim)
+  const bozuk = sirali.filter((s, i) => i > 0 && M.fiyat[s] < M.fiyat[sirali[i - 1]]);
   return (
     <div className="mkart" data-g={g}>
       <div className="mbas"><b>{M.ad}</b><span className="mut"> · {M.birim}</span>{kal && <span className="mnow">Şu an: {fmtY(kal.bedelM2)} ₺/m² · %{fmtY(kal.pay * 100)} pay</span>}</div>
       {M.not && <div className="mnot" title={M.not}>{M.not}</div>}
-      {(var_(`malzeme.${g}.miktar`) || var_(`malzeme.${g}.isc`)) && <div className="mgrid m2">
-        {var_(`malzeme.${g}.miktar`) && <label>Kullanım çarpanı <span className="mut">({M.birim} / {sur})</span>{gi(`malzeme.${g}.miktar`)}</label>}
-        {var_(`malzeme.${g}.isc`) && <label>Ek gider oranı <span className="mut">(× fiyat)</span>{gi(`malzeme.${g}.isc`)}</label>}
-      </div>}
+      {bozuk.length > 0 && <div className="mnot" style={{ color: 'var(--bad)' }}>Fiyat sırası bozuk: {bozuk.map(s => `${sad(s)} < ${sad(sirali[sirali.indexOf(s) - 1])}`).join('; ')} (veri hatası olabilir; engellenmez)</div>}
       {secimler.length > 0 && <div className="mgrid m3">
         <span className="mh">Seçenek</span><span className="mh">Birim fiyat (₺/{M.birim})</span><span className="mh">Adam-gün/{M.birim}</span>
         {secimler.map(s => [<span key={s + 'a'} className="msec">{sad(s)}</span>,
           <div key={s + 'f'}>{var_(`malzeme.${g}.fiyat.${s}`) ? gi(`malzeme.${g}.fiyat.${s}`) : null}</div>,
-          <div key={s + 'g'}>{var_(`malzeme.${g}.ag.${s}`) ? gi(`malzeme.${g}.ag.${s}`) : null}</div>])}
+          <div key={s + 'g'} className="magc">{var_(`malzeme.${g}.ag.${s}`) ? gi(`malzeme.${g}.ag.${s}`) : null}{agler.length > 1 && M.ag?.[s] > 0 && <small className="mut" title="Grubun en düşük adam-günlü seçeneğine göre oran">×{fmtY(M.ag[s] / agMin, 2)}</small>}</div>])}
       </div>}
     </div>
   );
@@ -129,12 +130,14 @@ export function KatsayiPaneli({ K, r }) {
   }, [katsayilar, taban, ara, sadeceFark]);
   const kalemler = useMemo(() => Object.fromEntries((r?.kalemler || []).map(x => [x.id, x])), [r]);
   const kalemId = p => { const a = p.split('.'); if (a[0] === 'kalem') return a[1]; if (a[0] === 'malzeme') return Object.keys(katsayilar.kalem).find(id => katsayilar.kalem[id].malzeme === a[1]); return null; };
-  const kalSatir = p => { const son = p.split('.').slice(2).join('.'); return /^(miktar|isc)$/.test(son) ? kalemler[kalemId(p)] : null; };
+  const kalSatir = p => (/^kalem\.[^.]+\.miktar$/.test(p) ? kalemler[kalemId(p)] : null);
+  // canlı sınıf toplamları: bu katsayılarla, referans proje (varsayılan form: 3000 m², 5 kat) için üç segment paketi
+  const sinif = useMemo(() => { try { const F = varsayilanForm(katsayilar); return Object.keys(SEGAD).map(sk => [sk, calc(girdiyeCevir(paketUygula(F, sk, katsayilar), 'pro', katsayilar), katsayilar).toplam]); } catch (e) { return []; } }, [katsayilar]);
   // bölümlere ayır: bölüm sırası sabit; her bölümde alt başlıklara göre gruplanır
   const bolumler = useMemo(() => {
     const harita = new Map();
-    // malzeme: önce çarpan (miktar, işçilik), sonra her seçenek için fiyat + adam-gün yan yana
-    const sira = p => { const a = p.split('.'); if (a[0] !== 'malzeme') return 0; if (a[2] === 'miktar') return 0; if (a[2] === 'isc') return 1; const i = Object.keys(katsayilar.malzeme[a[1]]?.fiyat || {}).indexOf(a[3]); return 2 + 2 * i + (a[2] === 'ag' ? 1 : 0); };
+    // malzeme: her seçenek için fiyat + adam-gün yan yana
+    const sira = p => { const a = p.split('.'); if (a[0] !== 'malzeme') return 0; const i = Object.keys(katsayilar.malzeme[a[1]]?.fiyat || {}).indexOf(a[3]); return 2 * i + (a[2] === 'ag' ? 1 : 0); };
     for (const p of [...satirlar].sort((x, y) => sira(x) - sira(y))) { const [b, a] = bolumOf(p, katsayilar); if (!harita.has(b)) harita.set(b, new Map()); const m = harita.get(b); if (!m.has(a)) m.set(a, []); m.get(a).push(p); }
     return BOLUM_SIRA.map(([b]) => [b, [...(harita.get(b) || [])], [...(harita.get(b)?.values() || [])].reduce((t, L) => t + L.length, 0)]);
   }, [satirlar, katsayilar]);
@@ -177,6 +180,7 @@ export function KatsayiPaneli({ K, r }) {
         </div>}
         <div id="kmsg" className={K.mesaj?.kotu ? 'bad' : 'ok'}>{K.mesaj?.t}</div>
       </div>
+      {sinif.length > 0 && <div className="mut" id="ksinif" style={{ padding: '4px 12px', fontSize: 12 }} title="Bu katsayılarla, varsayılan referans proje için sınıf toplamları (inşaat + GG + KDV)">Sınıf toplamları (ref. proje): {sinif.map(([sk, t]) => `${SEGAD[sk]} ${fmtY(t / 1e6)} M₺`).join(' · ')}</div>}
       <div className="karama"><input type="search" id="kara" placeholder="Tüm katsayılarda ara…" value={ara} onChange={e => setAra(e.target.value)} />
         <label><input type="checkbox" id="kfark" checked={sadeceFark} onChange={e => setSadeceFark(e.target.checked)} /> değişenler</label></div>
       {!aramada && <div className="ksekme" role="tablist">{bolumler.map(([b, , n]) => <button key={b} role="tab" aria-selected={b === sekme} className={'ktab' + (b === sekme ? ' on' : '')} onClick={() => setSekme(b)}>{BOLUM_SIRA.find(x => x[0] === b)[1]} <span className="mut">{n}</span></button>)}</div>}
@@ -185,7 +189,7 @@ export function KatsayiPaneli({ K, r }) {
         {gorunen.length && gorunen.some(b => b[2]) ? gorunen.map(([ad, altlar, n]) => (
           <div key={ad} className="kbolum">{aramada && <div className="kbaslik">{ad} <span className="mut">({n})</span></div>}
             {altlar.map(([alt, L]) => <div key={alt}>{alt && <div className="kalt">{alt}</div>}
-              <div className={'kizgara' + (ad.startsWith('Malzemeler') ? ' mliste' : '')}>{!ad.startsWith('Malzemeler') && !/^(Model|Ticari)/.test(ad) ? L.map(p => <Satir key={p} p={p} v={getP(katsayilar, p)} taban={taban} duzenle={K.duzenle} geriAl={K.geriAl} C={katsayilar} kal={kalSatir(p)} />) : ad.startsWith('Malzemeler') ? [...new Set(L.filter(p => p.startsWith('malzeme.')).map(p => p.split('.')[1]))].map(g => <MalzemeKarti key={g} g={g} L={L} C={katsayilar} taban={taban} duzenle={K.duzenle} geriAl={K.geriAl} kal={kalSatir('malzeme.' + g + '.miktar')} />) : aileleriGrupla(L).map(x => x.aile ? <AileKarti key={x.aile} a={x.aile} L={x.L} C={katsayilar} taban={taban} duzenle={K.duzenle} geriAl={K.geriAl} baslik={AILE_AD[x.aile] !== alt} /> : <Satir key={x.p} p={x.p} v={getP(katsayilar, x.p)} taban={taban} duzenle={K.duzenle} geriAl={K.geriAl} C={katsayilar} kal={kalSatir(x.p)} />)}</div></div>)}
+              <div className={'kizgara' + (ad.startsWith('Malzemeler') ? ' mliste' : '')}>{!ad.startsWith('Malzemeler') && !/^(Model|Ticari)/.test(ad) ? L.map(p => <Satir key={p} p={p} v={getP(katsayilar, p)} taban={taban} duzenle={K.duzenle} geriAl={K.geriAl} C={katsayilar} kal={kalSatir(p)} />) : ad.startsWith('Malzemeler') ? [...new Set(L.filter(p => p.startsWith('malzeme.')).map(p => p.split('.')[1]))].map(g => <MalzemeKarti key={g} g={g} L={L} C={katsayilar} taban={taban} duzenle={K.duzenle} geriAl={K.geriAl} kal={kalemler[kalemId('malzeme.' + g)]} />) : aileleriGrupla(L).map(x => x.aile ? <AileKarti key={x.aile} a={x.aile} L={x.L} C={katsayilar} taban={taban} duzenle={K.duzenle} geriAl={K.geriAl} baslik={AILE_AD[x.aile] !== alt} /> : <Satir key={x.p} p={x.p} v={getP(katsayilar, x.p)} taban={taban} duzenle={K.duzenle} geriAl={K.geriAl} C={katsayilar} kal={kalSatir(x.p)} />)}</div></div>)}
           </div>))
           : <div className="mut" style={{ padding: '12px 0' }}>Eşleşen katsayı yok.</div>}
       </div>

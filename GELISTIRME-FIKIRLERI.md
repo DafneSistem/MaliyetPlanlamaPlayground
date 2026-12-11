@@ -47,7 +47,7 @@ Ekrana yönetici gözüyle bakıp sorulan sorular. Durum: ✓ yanıtlıyor · �
 |---|---|---|---|
 | 1 | "Cephede ne kullanalım? Mantolamaya kaç para yazdın?" | ◐ | Form seçeneğinde birim fiyat görünür ("Mantolama (3.961 ₺/m² cephe)"); kalemin toplam ₺'si ve payı yalnız katsayı panelinde ("Şu an"). **Seçenekler arası toplam farkı** ("seramik seçersen +X ₺") ekranda yok; elle değiştirip bakılır. |
 | 2 | "En pahalı kalemler hangileri?" | ◐ | Ana ekranda 4 kırılım grubu (%). Kalem sıralaması `r.kalemler`'de hesaplı ama ekranda gösterilmiyor. |
-| 3 | "Bu projede ıslak hacimler fazla; hesaba kattın mı?" | ◐ | Islak hacim kalitesi (ekonomik/orta/lüks) formda var. **Adet** ise daire başı 2 sabit katsayıdır (`malzeme.islak.miktar`), projeye özel girdi yok; panelden global değişir, o proje için ayrı tutulamaz. |
+| 3 | "Bu projede ıslak hacimler fazla; hesaba kattın mı?" | ◐ | Islak hacim kalitesi (ekonomik/orta/lüks) formda var. **Adet** ise daire başı 2 sabit katsayıdır (`kalem.islak.miktar`), projeye özel girdi yok; panelden global değişir, o proje için ayrı tutulamaz. |
 | 4 | "Tüm katta aynı parke mi? Salonun parkesi farklı." | ✗ | Parke tek seçim, tüm alana tek miktar (0,45 m²/m²). Karma kullanım (salon %20 lamine + kalan laminat) ya da mekan bazlı seçim yok. "Salon lamine" tek başına bir seçenek, karışım değil. |
 | 5 | "Zemin kat / lobi / ortak alanlar lüks olacak." | ✗ | Tek kalite tüm binaya. Daire dışı alan yalnız maliyet çarpanı (0,5) alır; alan türüne göre ayrı kalite yok. |
 | 6 | "Daire tipi karması 1+1 / 2+1 / 3+1; ıslak hacim, mutfak sayısı buna göre değişir." | ✗ | Daire sayısı = alan ÷ ortalama daire alanı (120 m²) ya da girilen sayı; tip karması yok. Daire sayısı ıslak hacim, asansör, mutfak, klima miktarını yönetir. |
@@ -68,7 +68,7 @@ Ekrana yönetici gözüyle bakıp sorulan sorular. Durum: ✓ yanıtlıyor · �
 Küçükten büyüğe, bağımlılıklarıyla:
 1. **Seçenek karşılaştırma (S1, S2 → #1):** her seçimin yanında "bu seçenek yerine X: ±₺" (aynı girdiyle `calc` iki kez). Yeni hesap mantığı gerekmez.
 2. **Ana ekranda kalem dökümü (#2):** en pahalı 10 kalem, ₺/m², ₺ ve % pay (`r.kalemler` hazır). Tepe işçi sayısı kartı (#13).
-3. **Proje bazlı çarpan girdileri (#3):** formda ayrıntı alanları: daire başı ıslak hacim, mutfak tezgâhı mtül, asansör adedi (`malzeme.*.miktar`'ı proje için ezen girdi). Miktar zaten sürücüden türediği için küçük iş; teknik ofis hangi alanların açılacağına karar verir.
+3. **Proje bazlı çarpan girdileri (#3):** formda ayrıntı alanları: daire başı ıslak hacim, mutfak tezgâhı mtül, asansör adedi (`kalem.*.miktar`'ı proje için ezen girdi). Miktar zaten sürücüden türediği için küçük iş; teknik ofis hangi alanların açılacağına karar verir.
 4. **Karma seçim / alan payı (#4):** bir malzeme grubuna ikinci seçenek ve pay (%): parke salon %20 + kalan %80; bedel ağırlıklı ortalama. `g.sec[grup]` = liste `[{k, pay}]`; orta büyüklükte.
 5. **Alan türüne göre kalite (#5):** zemin kat, ortak alan ve daire alanları için ayrı seçim ve alan payı. Mimari karar: alan bölümlemesi (kat tablosu/blok eğrileri ile uyumu A3 ile birlikte düşünülmeli). Büyük iş.
 6. **Daire tipi karması (#6):** tip başına adet ve alan; ıslak hacim/mutfak/klima miktarları buradan türer. Büyük iş, #3 ve #5 ile birlikte tasarlanmalı.

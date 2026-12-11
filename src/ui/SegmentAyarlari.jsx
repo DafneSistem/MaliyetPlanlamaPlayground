@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { SEC, SECIM_ALANLARI, SEGAD, secimMetni } from '../hesap/alanlar.js';
 
-const SURE = [['ay', 'Süre farkı (ay)'], ['agIns', 'Paket dışı adam-gün/m² · inşaat'], ['agMek', 'Paket dışı adam-gün/m² · mekanik'], ['agElk', 'Paket dışı adam-gün/m² · elektrik']];
 
-/* Segment ön ayarlarının düzenlendiği pencere: segment = malzeme seçimleri + süre + paket dışı adam-gün.
+/* Segment ön ayarlarının düzenlendiği pencere: segment = malzeme seçimleri + süre farkı (paket dışı adam-gün katsayı panelinde: Model katsayıları → Adam-gün).
  * Değişiklik katsayı setine (segment.<id>.*) yazılır; "Özel" form durumu buraya bağlı değildir. */
 export function SegmentAyarlari({ C, duzenle, ilk, kapat }) {
   const [s, setS] = useState(ilk);
@@ -24,8 +23,9 @@ export function SegmentAyarlari({ C, duzenle, ilk, kapat }) {
           </div>
           <div className="segiki segalt">
             <div className="mut">Segmentin kalite etkisi yalnız malzeme seçimlerinden gelir; poz fiyatları segmentten bağımsızdır.</div>
-            <div><div className="kalt">Süre ve paket dışı adam-gün</div>
-              {SURE.map(([k, ad]) => <div className="segrow" key={k}><label>{ad}</label>{sayi(p(k), sg[k])}</div>)}</div>
+            <div><div className="kalt">Süre</div>
+              <div className="segrow"><label>Süre farkı (ay)</label>{sayi(p('ay'), sg.ay)}</div>
+              <small className="mut">Formül süresine eklenir: + uzatır, − kısaltır</small></div>
           </div>
         </div>
         <div className="btnrow"><button className="act" onClick={kapat}>Tamam</button></div>

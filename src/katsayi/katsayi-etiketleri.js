@@ -75,15 +75,13 @@ import { SEC } from '../hesap/alanlar.js';
 const SEG_AD = { B: 'Ekonomik+', A: 'Standart', Aplus: 'A+ Lüks' };
 const DIS_AD = { ins: 'inşaat', mek: 'mekanik', elk: 'elektrik' };
 const SEG_ALAN = { ay: 'süre farkı (ay)', agIns: 'paket dışı inşaat adam-gün/m²', agMek: 'paket dışı mekanik adam-gün/m²', agElk: 'paket dışı elektrik adam-gün/m²' };
-const YAPISAL = new Set(['ad', 'birim', 'tur', 'baz', 'grup', 'dis', 'kat', 'poz', 'ilave', 'otopark', 'kalite_', 'secim', 'ov', 'olcek', 'ges']);
 
 /** Yapısal (kimlik/bağ) alanları panelde gizlenir; yalnız fiyat/oran/miktar/ek ve değerler düzenlenir. */
 export const gizliYaprak = p => {
   const a = p.split('.');
-  if (a[0] === 'poz') return a[2] !== 'fiyat' && a[2] !== 'oran';
-  if (a[0] === 'kalem') return !['miktar', 'isc', 'demirKg', 'fire'].includes(a[2]);
-  if (a[0] === 'malzeme') return !['miktar', 'isc', 'fiyat', 'ag'].includes(a[2]);   // ad/birim/surucu/alan/not/agKatsiz yapısaldır
-  if (a[0] === 'segment') return true;   // segment ön ayarları katsayı panelinde değil, "Segment ayarları" penceresinde düzenlenir
+  if (a[0] === 'kalem') return !['miktar', 'demirKg', 'fire'].includes(a[2]);   // poz = çarpan (miktar); ad/grup/dis/kat/malzeme/surucu/ov/otopark/ges yapısaldır
+  if (a[0] === 'malzeme') return !['fiyat', 'ag'].includes(a[2]);   // yalnız birim fiyat ve adam-gün; isc (0, fiyat bitmiş) ve ad/birim/alan/not/agKatsiz yapısal/gizli
+  if (a[0] === 'segment') return !['agIns', 'agMek', 'agElk'].includes(a[2]);   // yalnız paket dışı adam-gün panelde (Model katsayıları); seçimler ve süre farkı "Segment ayarları" penceresinde
   return p === 'kirilim.gruplar';
 };
 
@@ -92,31 +90,24 @@ export function etiketle(p, C) {
   const e = KATSAYI_ETIKET[p];
   if (e) return e;
   const a = p.split('.'), T = (ad, ac, d = 'varsayim', et = '') => [ad, ac, d, et || (d === 'varsayim' ? 'Teknik ofis teyidi bekleyen taslak değer' : '')];
-  if (a[0] === 'poz') {
-    const z = C?.poz?.[a[1]] || {}, ad = z.ad || a[1];
-    if (a[2] === 'fiyat') return T(ad + ' — birim fiyat (₺/' + (z.birim || 'birim') + ')', 'Poz birim fiyatı. Bütçe birimi piyasaya göre günceller; kalem bedeli = fiyat × miktar × (1 + ek gider oranı). Fiyat bazı: 3000 m², 5 kat, A, İstanbul.', /^P-0[2-4]$/.test(a[1]) ? 'kalibre' : 'varsayim', 'Taslak kalem tutarı (₺/m²); teknik ofis teyidi');
-    if (a[2] === 'oran') return T(ad + ' — oran', 'Baz pozun fiyatına oran.', 'kalibre');
-    return T(ad + ' — ' + a[2], 'Poz tanım alanı.', 'kalibre');
-  }
   if (a[0] === 'kalem') {
     const k = C?.kalem?.[a[1]] || {}, ad = (k.ad || a[1]) + ' (' + (DIS_AD[k.dis] || '') + ')';
-    if (a[2] === 'miktar') return T(ad + ' — miktar (birim/m²)', 'Kalemin 1 m² inşaat alanı başına poz miktarı. Bedel = poz fiyatı × miktar × (1 + ek gider oranı).', 'kalibre');
-    if (a[2] === 'isc') return T(ad + ' — ek gider oranı', 'Poz fiyatına eklenen yerinde ek gider oranı (0,4582 = %45,82). Bu kalemin kendi tek kaynağıdır.', 'varsayim', 'Kalemin ek gider oranı');
+    if (a[2] === 'miktar') { const M = C?.malzeme?.[k.malzeme] || {}, sur = k.surucu === 'daire' ? 'daire' : 'm² inşaat'; return T(ad + ' — çarpan (' + (M.birim || 'birim') + ' / ' + sur + ')', 'POZ ÇARPANI: ' + sur + ' başına ' + (M.birim || 'birim') + ' kullanım miktarı. Net metraj bilinmediği için operatörce sezgisel kalibre edilir. Bedel = seçilen malzeme fiyatı × çarpan × sürücü' + (k.surucu === 'daire' ? ' (daire sayısı)' : ' (m² inşaat)') + '. ' + (M.not || ''), 'varsayim', 'Tahmini metraj çarpanı (' + sur + ' başına)'); }
     if (a[2] === 'demirKg') return T(ad + ' — demir yoğunluğu (kg/m³ beton)', 'Demir miktarı = beton m³/m² × kg/m³ ÷ 1000 × fire. Formdaki "Demir (kg/m³)" boşsa bu kullanılır.', 'kalibre');
     if (a[2] === 'fire') return T(ad + ' — fire/bindirme çarpanı', 'Demir miktarına uygulanan fire/bindirme çarpanı (1,0204).', 'kalibre');
     return T(ad + ' — ' + a[2], 'Kalem tanım alanı.', 'kalibre');
   }
   if (a[0] === 'malzeme') {
-    const M = C?.malzeme?.[a[1]] || {}, ad = M.ad || a[1], sec = SEC[M.alan || a[1]]?.sec.find(x => x.k === a[3]), sur = M.surucu === 'daire' ? 'daire' : 'm² inşaat alanı';
-    if (a[2] === 'miktar') return T(ad + ' — kullanım çarpanı (' + (M.birim || 'birim') + ' / ' + sur + ')', (M.not || '') + ' Proje bazlı çarpan ileride eklenecek.', 'varsayim', 'Tahmini kullanım miktarı (' + sur + ' başına)');
-    if (a[2] === 'isc') return T(ad + ' — ek gider oranı', 'Malzeme bedeline eklenen yerinde ek gider oranı: kalem bedeli = fiyat × çarpan × (1 + oran). Bu grubun kendi tek kaynağıdır.', 'varsayim', 'Grubun ek gider oranı');
+    const M = C?.malzeme?.[a[1]] || {}, ad = M.ad || a[1], sec = SEC[M.alan || a[1]]?.sec.find(x => x.k === a[3]) || (a[3] === 'tek' ? { ad: 'birim fiyat' } : null);
+    if (a[2] === 'isc') return T(ad + ' — ek gider oranı (fiyat bitmiş: 0)', 'Fiyatlar işçilik dahil bitmiş birim fiyattır; bu oran 0 kalır (ileride işçilik ayrıştırılırsa kullanılır). Kalem bedeli = fiyat × çarpan × (1 + oran).', 'varsayim', 'Grubun ek gider oranı');
     if (a[2] === 'ag') return T(ad + ' — ' + (sec?.ad || a[3]) + ' · adam-gün (adam-gün/' + (M.birim || 'birim') + ')', 'Birim malzeme başına adam-gün. Toplam adam-gün = Σ adam-gün/birim × kullanım çarpanı.', 'varsayim', 'Malzemenin birim başına adam-günü');
-    return T(ad + ' — ' + (sec?.ad || a[3]) + ' · birim fiyat (₺/' + (M.birim || 'birim') + ')', 'Malzemenin (işçilik hariç) birim fiyatı. Seçilirse kalem bedeli = fiyat × kullanım çarpanı × (1 + ek gider oranı); taban/fark ayrımı yoktur, her seçenek tam bedeliyle girer.', 'varsayim', 'Malzeme birim fiyatı (teknik ofis teyidi)');
+    return T(ad + ' — ' + (sec?.ad || a[3]) + ' · birim fiyat (₺/' + (M.birim || 'birim') + ')', 'Malzemenin işçilik DAHİL bitmiş birim fiyatı; kalite sınıfı seçilen varyantlardan gelir. Seçilirse kalem bedeli = fiyat × poz çarpanı × sürücü; taban/fark ayrımı yoktur.', ['demir', 'hafriyat'].includes(a[1]) ? 'kalibre' : 'varsayim', 'Malzeme birim fiyatı (teknik ofis teyidi)');
   }
   if (a[0] === 'segment') {
     const sg = SEG_AD[a[1]] || a[1];
     if (a[2] === 'secimler') return T('Segment ' + sg + ' — seçim: ' + (SEC[a[3]]?.ad || a[3]), 'Segment seçilince forma yazılan seçim (ön ayar).', 'kalibre');
-    return T('Segment ' + sg + ' — ' + (SEG_ALAN[a[2]] || a[2]), 'Segmentin süre ayarı ya da paket dışı işler adam-günü (m² başına, seçilen malzemelerin adam-günü ayrıca eklenir).', 'kalibre');
+    if (a[2] === 'ay') return T('Segment ' + sg + ' — ' + SEG_ALAN.ay, 'Segmentin inşaat süresi farkı (ay).', 'kalibre');
+    return T('Segment ' + sg + ' — ' + SEG_ALAN[a[2]], 'ADAM-GÜN VARSAYILANI: malzeme grubunda adam-gün (ag) tanımı olmayan tüm işlerin disiplin başına ortak adam-günü (m² başına). Seçilen malzemelerin ag değeri bunun üstüne eklenir.', 'varsayim', 'ag tanımsız işlerin ortak adam-günü');
   }
   if (a[0] === 'kirilim') return T(p === 'kirilim.peyzaj' ? 'Kırılım — peyzajın yazıldığı grup' : 'Kırılım grupları', p === 'kirilim.peyzaj' ? 'Peyzaj bedeli hangi kırılım grubuna eklenir (0 Kaba Yapı … 3 Cephe & Doğrama).' : 'Kalem gruplarının adları (kalem.*.grup sırasıyla).', 'varsayim', 'Peyzajın kırılım grafiğindeki kalemi');
   return null;
@@ -125,11 +116,10 @@ export function etiketle(p, C) {
 /** Yol → [bölüm, alt başlık]: katsayı panelindeki gruplama (grup 3 birim fiyatlar · 4 ticari kurallar · 5 model katsayıları). */
 export function bolumOf(p, C) {
   const a = p.split('.');
-  if (a[0] === 'poz') return ['Birim fiyatlar (pozlar)', 'İnşai pozlar'];
-  if (p === 'dis.kiraAylik' || p === 'dis.tasinmaBirim') return ['Birim fiyatlar (pozlar)', 'Kira ve taşınma'];
-  if (a[0] === 'kalem') return ['Kalemler (metraj)', { ins: 'İnşaat', mek: 'Mekanik', elk: 'Elektrik' }[C?.kalem?.[a[1]]?.dis] || 'Kalemler'];
+  if (p === 'dis.kiraAylik' || p === 'dis.tasinmaBirim') return ['Ticari kurallar', 'Kira ve taşınma'];
+  if (a[0] === 'kalem') return ['Pozlar (çarpan)', { ins: 'İnşaat', mek: 'Mekanik', elk: 'Elektrik' }[C?.kalem?.[a[1]]?.dis] || 'Kalemler'];
   if (a[0] === 'malzeme') return ['Malzemeler (birim fiyatlar)', C?.malzeme?.[a[1]]?.ad || a[1]];
-  if (a[0] === 'segment') return ['Segmentler (ön ayar)', C?.segment?.[a[1]]?.ad || a[1]];
+  if (a[0] === 'segment') return ['Model katsayıları', 'Adam-gün ve işçi profili'];
   if (a[0] === 'ggKdvDisi' || a[0] === 'odeme' || p === 'dis.kiraSureOrani' || p === 'dis.malikM2') return ['Ticari kurallar', a[0] === 'odeme' ? 'Ödeme' : 'GG / KDV / dış maliyet'];
   const alt = { ref: 'Fiyat bazı (kalibrasyon noktası)', olcek: 'Ölçek eğrisi', kat: 'Kat ve blok', bina: 'Kat ve blok', katy: 'Küçük çarpanlar', nizam: 'Küçük çarpanlar', hiz: 'Küçük çarpanlar', otp: 'Küçük çarpanlar', nondaireCarpan: 'Küçük çarpanlar',
     peyzaj: 'Küçük çarpanlar', bolge: 'Bölge çarpanları', sure: 'Süre', ag: 'Adam-gün ve işçi profili', prof: 'Adam-gün ve işçi profili', isGunuAy: 'Adam-gün ve işçi profili', ges: 'GES', kirilim: 'Kırılım ve sürüm', ver: 'Kırılım ve sürüm' }[a[0]] || 'Diğer';

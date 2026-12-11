@@ -16,9 +16,9 @@ export const SAYI = {   // sayı kutuları; ai: [alt, üst] yapay zekâ çıktı
   arsa:      { ad: 'Arsa alanı (m², isteğe bağlı; peyzaj hesabı için)', ai: [0, 200000], attr: {}, v: '0' },
   nondaire:  { ad: 'Daire niteliğinde olmayan alan (m²; otopark/depo/sığınak)', ai: [0, 100000], attr: { min: 0, step: 10 }, v: '0' },
   demir:     { ad: 'Demir (kg/m³)', ai: [60, 200], attr: { placeholder: 'oto' }, v: '', pro: true },
-  fbeton:    { ad: 'Beton ₺/m³ (açık override)', ai: [1, 100000], attr: { placeholder: 'oto' }, v: '', pro: true, fiyat: true },
-  fdemir:    { ad: 'Demir ₺/ton (açık override)', ai: [1, 1000000], attr: { placeholder: 'oto' }, v: '', pro: true, fiyat: true },
-  fhafriyat: { ad: 'Hafriyat ₺/m³ (açık override)', ai: [1, 100000], attr: { placeholder: 'oto' }, v: '', pro: true, fiyat: true },
+  fbeton:    { ad: 'Beton ₺/m³ (işçilik dahil, açık override)', ai: [1, 100000], attr: { placeholder: 'oto' }, v: '', pro: true, fiyat: true },
+  fdemir:    { ad: 'Demir ₺/ton (işçilik dahil, açık override)', ai: [1, 1000000], attr: { placeholder: 'oto' }, v: '', pro: true, fiyat: true },
+  fhafriyat: { ad: 'Hafriyat ₺/m³ (işçilik dahil, açık override)', ai: [1, 100000], attr: { placeholder: 'oto' }, v: '', pro: true, fiyat: true },
   gg:        { ad: 'Genel gider %', ai: [0, 40], attr: { step: 0.5 }, v: '11', pro: true, fiyat: true },
   kdv:       { ad: 'KDV %', ai: [0, 40], attr: {}, v: '20', pro: true, fiyat: true },
   // dış maliyetler: boş = otomatik (katsayı: dis.*). fiyat:true → AI bunları kendiliğinden tahmin etmez; istemci hatırlatma notu ekler (AiCubugu).
@@ -37,6 +37,12 @@ export const SEC = {    // açılır listeler
   cephe:    { ad: 'Cephe', v: 'mantolama', pro: true, sec: [o('boya', 'Boya/sıva'), o('mantolama', 'Mantolama'), o('seramik', 'Seramik'), o('prekast', 'Prekast'), o('cam', 'Cam giydirme')] },
   dograma:  { ad: 'Doğrama', v: 'aluminyum', pro: true, sec: [o('pvc', 'PVC'), o('aluminyum', 'Alüminyum')] },
   korkuluk: { ad: 'Korkuluk', v: 'cam', pro: true, sec: [o('metal', 'Metal'), o('cam', 'Cam')] },
+  seramik:  { ad: 'Seramik / kaplama', v: 'granit', pro: true, sec: [o('yerli', 'Yerli seramik'), o('granit', 'Rektifiyeli granit'), o('porselen', 'İthal porselen / mermer')] },
+  mutfak:   { ad: 'Mutfak dolapları', v: 'akrilik', pro: true, sec: [o('melamin', 'Melamin kapak'), o('akrilik', 'Akrilik / membran'), o('lake', 'Lake / ahşap kaplama')] },
+  boya:     { ad: 'Boya', v: 'ipek', pro: true, sec: [o('plastik', 'Plastik boya'), o('ipek', 'İpek mat'), o('ithal', 'İthal su bazlı')] },
+  isitma:   { ad: 'Isıtma', v: 'merkezi', pro: true, sec: [o('kombi', 'Kombi + panel'), o('merkezi', 'Merkezi / havlu radyatör'), o('yerden', 'Yerden ısıtma')] },
+  aydinlatma:{ ad: 'Anahtar-priz serisi', v: 'tasarim', pro: true, sec: [o('standart', 'Yerli standart'), o('tasarim', 'Yerli tasarım'), o('ithal', 'İthal cam/metal')] },
+  ortakAlan:{ ad: 'Ortak alanlar', v: 'granit', pro: true, sec: [o('mermer', 'Mermer, demir korkuluk'), o('granit', 'Granit, alüminyum korkuluk'), o('ithal', 'İthal mermer, dekoratif')] },
   parke:    { ad: 'Parke', v: 'laminat', pro: true, sec: [o('laminat', 'Laminat'), o('salon', 'Salon lamine'), o('lamine', 'Lamine'), o('masif', 'Masif')] },
   islak:    { ad: 'Islak hacim', v: 'orta', pro: true, sec: [o('ekonomik', 'Ekonomik'), o('orta', 'Orta'), o('luks', 'Lüks')] },
   cati:     { ad: 'Çatı', v: 'teras', pro: true, sec: [o('teras', 'Teras'), o('kiremit', 'Kiremit'), o('kenet', 'Kenet')] },
@@ -109,7 +115,7 @@ export function girdiyeCevir(f, mod, C) {
   g.peyzaj = secimDegeri('peyzaj', f.peyzaj);
   g.bolge = C.bolge?.[f.bolge] ?? 1;   // bölge çarpanı katsayı setinden (bolge.<kimlik>)
   const sm = mod === 'hak' ? C.segment[f.seg].secimler : f;   // hızlı kipte seçimler segment paketinden
-  g.sec = Object.fromEntries(Object.keys(C.malzeme).map(gid => [gid, sm[C.malzeme[gid].alan || gid]]));   // her malzeme grubu: seçilen malzemenin kimliği
+  g.sec = Object.fromEntries(Object.keys(C.malzeme).filter(gid => sm[C.malzeme[gid].alan || gid] !== undefined).map(gid => [gid, sm[C.malzeme[gid].alan || gid]]));   // her malzeme grubu: seçilen malzemenin kimliği (form alanı olmayan tek seçenekli gruplar atlanır)
   if (mod === 'hak') Object.assign(g, { fbeton: 0, fdemir: 0, fhafriyat: 0, demir: 0, gg: 11, kdv: 20, malik: null, kiraAy: null, kira: null, tasinma: null });
   return g;
 }
